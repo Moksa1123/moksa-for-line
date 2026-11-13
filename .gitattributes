@@ -1,11 +1,17 @@
+# Source ships with LF endings. Without this a Windows checkout (core.autocrlf=true)
+# rewrites every file to CRLF, which then travels into the release zip and trips
+# Generic.Files.LineEndings across the whole codebase.
+* text=auto eol=lf
+
 # Shell scripts must keep LF endings or they will not run on Linux.
 *.sh text eol=lf
 
-# Normalise text files in the repository, checkout native.
-*.php text
-*.js text
-*.css text
-*.md text
-*.txt text
-*.po text
-*.pot text
+# Binary / already-encoded assets must never be touched.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.mo binary
+*.tar.gz binary
+*.zip binary
