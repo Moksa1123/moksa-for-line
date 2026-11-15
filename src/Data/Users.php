@@ -48,7 +48,9 @@ class Users {
 
 		$table = self::table();
 
-		return Db::get_row( Db::prepare( 'SELECT * FROM %i WHERE wp_user_id = %d', $table, $wp_user_id ) );
+		// Newest binding first, so a stray duplicate never decides who gets
+		// an order notice.
+		return Db::get_row( Db::prepare( 'SELECT * FROM %i WHERE wp_user_id = %d ORDER BY id DESC LIMIT 1', $table, $wp_user_id ) );
 	}
 
 	/**

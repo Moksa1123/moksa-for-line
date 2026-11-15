@@ -529,6 +529,19 @@ class LoginModule {
 			$by_email = get_user_by( 'email', $profile['email'] );
 
 			if ( $by_email instanceof WP_User ) {
+				// Only a plain customer account, not yet tied to another LINE
+				// account, is linked by email. Anything with more than read
+				// access -- an administrator, a shop manager, an editor -- has
+				// to sign in with its password and link from its profile.
+				if ( self::has_more_than_read( $by_email ) || Users::by_wp_id( $by_email->ID ) ) {
+					Logger::warning( 'Refused to link a LINE account by email to a privileged or already linked account', array( 'user' => $by_email->ID ), 'login' );
+
+					return new WP_Error(
+						'mofoline_link_by_email_refused',
+						__( 'An account with this email already exists. Sign in with your password first, then link LINE from your profile.', 'moksa-for-line' )
+					);
+				}
+
 				Users::link( $line_user_id, $by_email->ID );
 
 				return $by_email->ID;
@@ -628,6 +641,15 @@ class LoginModule {
 			);
 		}
 
+		$current = Users::by_wp_id( $wp_user_id );
+
+		if ( $current && (string) $current->line_user_id !== $line_user_id ) {
+			return new WP_Error(
+				'mofoline_account_has_line',
+				__( 'This account is already linked to a different LINE account. Unlink it first, then link the new one.', 'moksa-for-line' )
+			);
+		}
+
 		Users::link( $line_user_id, $wp_user_id );
 
 		if ( Options::get( 'sync_profile' ) ) {
@@ -635,6 +657,20 @@ class LoginModule {
 		}
 
 		return $wp_user_id;
+	}
+
+	/**
+	 * Whether a user can do anything beyond reading.
+	 *
+	 * @param WP_User $user The user.
+	 */
+	private static function has_more_than_read( WP_User $user ): bool {
+		$caps = array_keys( array_filter( (array) $user->allcaps ) );
+
+		// Role names appear in allcaps too; they grant nothing by themselves.
+		$caps = array_diff( $caps, array( 'read', 'level_0' ), (array) $user->roles );
+
+		return ! empty( $caps );
 	}
 
 	/**
