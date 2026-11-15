@@ -679,13 +679,12 @@ defined( 'ABSPATH' ) || exit;
 						),
 						__( 'Must match both your LINE Pay merchant currency and the WooCommerce store currency, or the gateway hides itself at checkout.', 'moksa-for-line' )
 					);
-					$checkbox( 'pay_capture', __( 'Capture immediately', 'moksa-for-line' ), __( 'Take the money as soon as the customer confirms', 'moksa-for-line' ) );
 					?>
 					<tr>
 						<th scope="row"></th>
 						<td>
 							<p class="description">
-								<?php esc_html_e( 'With immediate capture off, payments are only authorised. You then have to capture or void each one, and an order cancelled in WooCommerce releases its authorisation automatically.', 'moksa-for-line' ); ?>
+								<?php esc_html_e( 'Payments are captured as soon as the customer confirms. If money arrives for an order that is no longer waiting for payment (for example, one already cancelled), it is refunded automatically and a note is added to the order.', 'moksa-for-line' ); ?>
 							</p>
 						</td>
 					</tr>

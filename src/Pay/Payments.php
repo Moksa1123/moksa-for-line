@@ -106,15 +106,71 @@ class Payments {
 	/**
 	 * Find by WooCommerce order id, newest attempt first.
 	 *
-	 * @param int $order_id WooCommerce order id.
+	 * @param int      $order_id WooCommerce order id.
+	 * @param string[] $statuses Only rows in one of these states; empty for any.
 	 * @return object|null
 	 */
-	public static function by_wc_order( int $order_id ) {
+	public static function by_wc_order( int $order_id, array $statuses = array() ) {
 		$table = self::table();
 
-		return Db::get_row( Db::prepare( 'SELECT * FROM %i WHERE wc_order_id = %d ORDER BY id DESC', $table, $order_id ) );
+		if ( empty( $statuses ) ) {
+			return Db::get_row( Db::prepare( 'SELECT * FROM %i WHERE wc_order_id = %d ORDER BY id DESC LIMIT 1', $table, $order_id ) );
+		}
+
+		$statuses     = array_values( array_map( 'strval', $statuses ) );
+		$placeholders = implode( ',', array_fill( 0, count( $statuses ), '%s' ) );
+
+		return Db::get_row(
+			Db::prepare(
+				"SELECT * FROM %i WHERE wc_order_id = %d AND status IN ($placeholders) ORDER BY id DESC LIMIT 1",
+				$table,
+				$order_id,
+				...$statuses
+			)
+		);
 	}
 
+	/**
+	 * Retire the other unfinished reservations for an order when a new one is
+	 * started, so an old payment page left open cannot be confirmed as well.
+	 *
+	 * @param int $order_id WooCommerce order id.
+	 * @param int $keep_id  The reservation just made.
+	 */
+	public static function supersede_others( int $order_id, int $keep_id ): void {
+		$table = self::table();
+
+		Db::query(
+			Db::prepare(
+				"UPDATE %i SET status = 'superseded', updated_at = %s
+				 WHERE wc_order_id = %d AND id <> %d AND status IN ('created','pending')",
+				$table,
+				current_time( 'mysql', true ),
+				$order_id,
+				$keep_id
+			)
+		);
+	}
+
+	/**
+	 * Rows 1.0.0 may have recorded wrongly: held but never captured, or
+	 * marked captured with no LINE Pay reply stored (its 1165 path).
+	 *
+	 * @return object[]
+	 */
+	public static function suspicious_rows(): array {
+		$table = self::table();
+
+		return (array) Db::get_results(
+			Db::prepare(
+				"SELECT * FROM %i
+				 WHERE wc_order_id > 0
+				   AND ( status = 'authorized' OR ( status = 'captured' AND ( raw IS NULL OR raw = '' ) ) )
+				 ORDER BY id DESC LIMIT 100",
+				$table
+			)
+		);
+	}
 	/**
 	 * Claim a payment for confirmation.
 	 *

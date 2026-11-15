@@ -344,10 +344,10 @@ class LinePayClient {
 			'1150' => __( 'No such transaction exists.', 'moksa-for-line' ),
 			'1155' => __( 'That transaction id does not belong to this merchant.', 'moksa-for-line' ),
 			'1163' => __( 'This payment has already been refunded, or the refund window has closed.', 'moksa-for-line' ),
-			'1165' => __( 'This payment has already been captured.', 'moksa-for-line' ),
-			'1170' => __( 'The customer has insufficient balance.', 'moksa-for-line' ),
+			'1165' => __( 'This payment has already been refunded.', 'moksa-for-line' ),
+			'1170' => __( 'The LINE Pay balance changed during payment. Ask the customer to try again.', 'moksa-for-line' ),
 			'1172' => __( 'A payment for this order id already exists.', 'moksa-for-line' ),
-			'1177' => __( 'The customer has not completed authentication.', 'moksa-for-line' ),
+			'1177' => __( 'Too many transactions were requested at once (the limit is 100).', 'moksa-for-line' ),
 			'1198' => __( 'LINE Pay is processing a duplicate request. Try again shortly.', 'moksa-for-line' ),
 			'9000' => __( 'LINE Pay had an internal error. Try again shortly.', 'moksa-for-line' ),
 		);

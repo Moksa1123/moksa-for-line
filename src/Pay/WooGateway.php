@@ -117,6 +117,16 @@ class WooGateway extends WC_Payment_Gateway {
 			return false;
 		}
 
+		// "Pay for order" can show an order created in another currency (an
+		// admin-made order, or a multi-currency plugin).
+		if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-pay' ) ) {
+			$order = wc_get_order( absint( get_query_var( 'order-pay' ) ) );
+
+			if ( $order && $order->get_currency() !== (string) Options::get( 'pay_currency' ) ) {
+				return false;
+			}
+		}
+
 		return true;
 	}
 
@@ -136,7 +146,16 @@ class WooGateway extends WC_Payment_Gateway {
 		}
 
 		$currency = (string) Options::get( 'pay_currency' );
-		$amount   = LinePayClient::format_amount( (float) $order->get_total(), $currency );
+
+		// The amount is sent as a number in the LINE Pay currency; an order in
+		// any other currency would be charged the wrong amount.
+		if ( $order->get_currency() !== $currency ) {
+			wc_add_notice( __( 'LINE Pay cannot be used for an order in this currency.', 'moksa-for-line' ), 'error' );
+
+			return array( 'result' => 'failure' );
+		}
+
+		$amount = LinePayClient::format_amount( (float) $order->get_total(), $currency );
 
 		if ( $amount <= 0 ) {
 			wc_add_notice( __( 'This order has nothing to pay.', 'moksa-for-line' ), 'error' );
@@ -186,9 +205,9 @@ class WooGateway extends WC_Payment_Gateway {
 				),
 				'options'      => array(
 					'payment' => array(
-						// When capture is off the payment is only authorised,
-						// and must be captured (or voided) later.
-						'capture' => (bool) Options::get( 'pay_capture' ),
+						// Always captured on confirm (1.0.1). Authorise-only
+						// needs a capture step 1.0.0 never had.
+						'capture' => true,
 					),
 				),
 			)
@@ -217,6 +236,10 @@ class WooGateway extends WC_Payment_Gateway {
 			)
 		);
 
+		// An older payment page for this order, still open in another tab,
+		// must not be confirmable as well.
+		Payments::supersede_others( (int) $order_id, $payment_id );
+
 		$order->update_meta_data( '_mofoline_pay_order_ref', $order_ref );
 		$order->update_meta_data( '_mofoline_pay_transaction_id', $transaction_id );
 		$order->update_status( 'pending', __( 'Waiting for the customer to complete payment on LINE Pay.', 'moksa-for-line' ) );
@@ -243,7 +266,9 @@ class WooGateway extends WC_Payment_Gateway {
 	 * @return bool|\WP_Error
 	 */
 	public function process_refund( $order_id, $amount = null, $reason = '' ) {
-		$payment = Payments::by_wc_order( (int) $order_id );
+		// The captured attempt, not merely the newest one: a later abandoned
+		// attempt would otherwise make the paid one unrefundable.
+		$payment = Payments::by_wc_order( (int) $order_id, array( 'captured', 'partially_refunded' ) );
 
 		if ( ! $payment || '' === (string) $payment->transaction_id ) {
 			return new \WP_Error(

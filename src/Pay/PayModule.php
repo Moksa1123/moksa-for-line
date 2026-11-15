@@ -35,6 +35,9 @@ class PayModule {
 		add_filter( 'woocommerce_payment_gateways', array( $this, 'register_gateway' ) );
 		add_action( 'woocommerce_blocks_payment_method_type_registration', array( $this, 'register_block_method' ) );
 		add_action( 'woocommerce_order_status_cancelled', array( $this, 'void_on_cancel' ) );
+		add_filter( 'woocommerce_order_actions', array( $this, 'order_actions' ), 10, 2 );
+		add_action( 'woocommerce_order_action_mofoline_pay_capture', array( $this, 'capture_from_order' ) );
+		add_action( 'admin_notices', array( $this, 'suspicious_notice' ) );
 
 		// The order screen, and the customer's own view of an unfinished payment.
 		add_action( 'add_meta_boxes', array( $this, 'add_order_meta_box' ) );
@@ -202,7 +205,7 @@ class PayModule {
 				</p>
 			<?php elseif ( 'authorized' === $status ) : ?>
 				<p class="description">
-					<?php esc_html_e( 'The money is held, not taken. Capture it from the order actions, or it is released when the order is cancelled.', 'moksa-for-line' ); ?>
+					<?php esc_html_e( 'The money is held, not taken. Capture it with the order action "Capture LINE Pay payment" before shipping, or it is released when the order is cancelled. An expired authorisation can no longer be captured.', 'moksa-for-line' ); ?>
 				</p>
 			<?php endif; ?>
 
@@ -381,7 +384,9 @@ class PayModule {
 
 		// Only a payment that has not been taken can be cancelled from the
 		// browser; a paid or held one is settled through the order.
-		if ( $payment && in_array( (string) $payment->status, array( 'created', 'pending', 'confirming' ), true ) ) {
+		// 'confirming' is left alone: LINE Pay may already have taken the
+		// money, and a cancelled row is never looked at again by reconcile().
+		if ( $payment && in_array( (string) $payment->status, array( 'created', 'pending' ), true ) ) {
 			Payments::update( (int) $payment->id, array( 'status' => 'cancelled' ) );
 
 			if ( (int) $payment->wc_order_id && function_exists( 'wc_get_order' ) ) {
@@ -409,9 +414,7 @@ class PayModule {
 	 * @return true|WP_Error
 	 */
 	public static function complete( int $payment_id, string $transaction_id = '' ) {
-		$table = Payments::table();
-
-		$payment = Db::get_row( Db::prepare( 'SELECT * FROM %i WHERE id = %d', $table, $payment_id ) );
+		$payment = self::row( $payment_id );
 
 		if ( ! $payment ) {
 			return new WP_Error( 'mofoline_pay_missing', __( 'That payment could not be found.', 'moksa-for-line' ) );
@@ -420,6 +423,37 @@ class PayModule {
 		if ( in_array( $payment->status, array( 'captured', 'authorized' ), true ) ) {
 			return true;
 		}
+
+		$order_id = (int) $payment->wc_order_id;
+
+		// One confirmation per order at a time: two tabs, or a tab and the
+		// hourly reconcile, must not both take money for the same order.
+		if ( $order_id > 0 && ! self::lock_order( $order_id ) ) {
+			return new WP_Error(
+				'mofoline_pay_in_progress',
+				__( 'This payment is already being confirmed. Please wait a moment and refresh.', 'moksa-for-line' )
+			);
+		}
+
+		try {
+			return self::confirm_locked( $payment, $transaction_id );
+		} finally {
+			if ( $order_id > 0 ) {
+				self::unlock_order( $order_id );
+			}
+		}
+	}
+
+	/**
+	 * The body of complete(), run while the order lock is held.
+	 *
+	 * @param object $payment        Payment row.
+	 * @param string $transaction_id Transaction id from LINE Pay, if supplied.
+	 * @return true|WP_Error
+	 */
+	private static function confirm_locked( $payment, string $transaction_id ) {
+		$payment_id = (int) $payment->id;
+		$order_id   = (int) $payment->wc_order_id;
 
 		if ( '' === $transaction_id ) {
 			$transaction_id = (string) $payment->transaction_id;
@@ -433,11 +467,7 @@ class PayModule {
 		}
 
 		// The transaction was named when the payment was reserved; the one in
-		// the return URL has to be that one. LINE's confirm only checks the
-		// amount, so without this a transaction reserved for one order could
-		// be presented against another of the same total. Nothing is gained by
-		// doing that -- the money is still paid once -- but the binding is ours
-		// to enforce, not LINE's to happen to catch.
+		// the return URL has to be that one.
 		if ( '' !== (string) $payment->transaction_id && $transaction_id !== (string) $payment->transaction_id ) {
 			Logger::warning(
 				'A LINE Pay return named a different transaction from the one reserved',
@@ -455,9 +485,35 @@ class PayModule {
 			);
 		}
 
+		// Read the order fresh, under the lock: a payment for an order that is
+		// already paid is never confirmed. An unconfirmed reservation is not a
+		// charge, so leaving it is enough -- LINE Pay lets it lapse.
+		if ( $order_id > 0 ) {
+			$order = self::fresh_order( $order_id );
+
+			if ( $order && $order->is_paid() ) {
+				Payments::update( $payment_id, array( 'status' => 'superseded' ) );
+
+				$order->add_order_note(
+					sprintf(
+						/* translators: %s: LINE Pay order reference. */
+						__( 'A second LINE Pay payment (%s) was started for this order after it was already paid. It was not confirmed, so the customer was not charged twice.', 'moksa-for-line' ),
+						(string) $payment->order_ref
+					)
+				);
+
+				Logger::warning( 'Skipped confirming a LINE Pay payment for an order that is already paid', array( 'order_ref' => (string) $payment->order_ref ), 'pay' );
+
+				return new WP_Error(
+					'mofoline_pay_already_paid',
+					__( 'This order has already been paid. This payment was not taken.', 'moksa-for-line' )
+				);
+			}
+		}
+
 		if ( ! Payments::claim_for_confirm( $payment_id ) ) {
 			// Someone else is confirming, or already has.
-			$fresh = Db::get_row( Db::prepare( 'SELECT status FROM %i WHERE id = %d', $table, $payment_id ) );
+			$fresh = self::row( $payment_id );
 
 			if ( $fresh && in_array( $fresh->status, array( 'captured', 'authorized' ), true ) ) {
 				return true;
@@ -476,19 +532,26 @@ class PayModule {
 		);
 
 		if ( is_wp_error( $result ) ) {
-			// 1165 means LINE Pay already captured it; that is a success from
-			// the shop's point of view, not a failure to retry.
+			// 1165 is "already refunded": the money went back, so the order
+			// must not be marked paid.
 			if ( 'mofoline_pay_1165' === $result->get_error_code() ) {
 				Payments::update(
 					$payment_id,
 					array(
-						'status'         => 'captured',
+						'status'         => 'refunded',
 						'transaction_id' => $transaction_id,
 					)
 				);
-				self::settle( $payment_id );
 
-				return true;
+				if ( $order_id > 0 ) {
+					$order = self::fresh_order( $order_id );
+
+					if ( $order ) {
+						$order->add_order_note( __( 'LINE Pay reports this payment as already refunded, so the order was not marked as paid.', 'moksa-for-line' ) );
+					}
+				}
+
+				return $result;
 			}
 
 			Payments::release( $payment_id );
@@ -496,13 +559,13 @@ class PayModule {
 			return $result;
 		}
 
-		$captured = Options::get( 'pay_capture' );
-
+		// Payments are always captured on confirm (1.0.1): a reservation that
+		// is only authorised needs a capture step 1.0.0 never provided.
 		Payments::update(
 			$payment_id,
 			array(
 				'transaction_id' => $transaction_id,
-				'status'         => $captured ? 'captured' : 'authorized',
+				'status'         => 'captured',
 				'raw'            => $result,
 			)
 		);
@@ -513,7 +576,59 @@ class PayModule {
 	}
 
 	/**
+	 * Take the per-order lock.
+	 *
+	 * @param int $order_id WooCommerce order id.
+	 */
+	private static function lock_order( int $order_id ): bool {
+		if ( ! class_exists( 'WP_Upgrader' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		}
+
+		return \WP_Upgrader::create_lock( 'mofoline_pay_order_' . $order_id, 120 );
+	}
+
+	/**
+	 * Release the per-order lock.
+	 *
+	 * @param int $order_id WooCommerce order id.
+	 */
+	private static function unlock_order( int $order_id ): void {
+		\WP_Upgrader::release_lock( 'mofoline_pay_order_' . $order_id );
+	}
+
+	/**
+	 * Load an order bypassing the object cache, so a status another request
+	 * wrote a moment ago is seen.
+	 *
+	 * @param int $order_id WooCommerce order id.
+	 * @return \WC_Order|null
+	 */
+	private static function fresh_order( int $order_id ) {
+		if ( ! function_exists( 'wc_get_order' ) ) {
+			return null;
+		}
+
+		clean_post_cache( $order_id );
+		wp_cache_delete( $order_id, 'orders' );
+
+		if ( class_exists( '\Automattic\WooCommerce\Caches\OrderCache' ) && function_exists( 'wc_get_container' ) ) {
+			wc_get_container()->get( \Automattic\WooCommerce\Caches\OrderCache::class )->remove( $order_id );
+		}
+
+		$order = wc_get_order( $order_id );
+
+		return $order instanceof \WC_Order ? $order : null;
+	}
+
+	/**
 	 * Mark whatever the payment belongs to as paid.
+	 *
+	 * Only an order still waiting for payment (pending or on-hold) is moved
+	 * on. Money that arrives for an order in any other state -- cancelled,
+	 * refunded, failed, or already paid by another payment -- is handed back
+	 * automatically, because stock and coupon use were already released when
+	 * the order left the waiting states, and reviving it would oversell.
 	 *
 	 * @param int $payment_id Payment row id.
 	 */
@@ -525,20 +640,114 @@ class PayModule {
 		}
 
 		if ( (int) $payment->wc_order_id > 0 && function_exists( 'wc_get_order' ) ) {
-			$order = wc_get_order( (int) $payment->wc_order_id );
+			$order = self::fresh_order( (int) $payment->wc_order_id );
 
-			if ( $order && ! $order->is_paid() ) {
-				$order->payment_complete( (string) $payment->transaction_id );
-				$order->add_order_note(
-					sprintf(
-						/* translators: %s: LINE Pay transaction id. */
-						__( 'LINE Pay confirmed. Transaction %s.', 'moksa-for-line' ),
-						(string) $payment->transaction_id
-					)
-				);
+			if ( ! $order ) {
+				return;
 			}
+
+			$waiting = in_array( $order->get_status(), array( 'pending', 'on-hold' ), true );
+
+			if ( ! $waiting || $order->is_paid() ) {
+				self::give_back( $payment, $order );
+
+				return;
+			}
+
+			if ( 'authorized' === $payment->status ) {
+				// Left over from 1.0.0 with capture turned off: the money is
+				// only held. Keep the order on hold until it is captured.
+				$order->update_status( 'on-hold', __( 'LINE Pay authorised the payment but it has not been captured. Use the order action "Capture LINE Pay payment" before shipping.', 'moksa-for-line' ) );
+
+				return;
+			}
+
+			$order->payment_complete( (string) $payment->transaction_id );
+			$order->add_order_note(
+				sprintf(
+					/* translators: %s: LINE Pay transaction id. */
+					__( 'LINE Pay confirmed. Transaction %s.', 'moksa-for-line' ),
+					(string) $payment->transaction_id
+				)
+			);
 		}
 
+		self::announce( $payment );
+	}
+
+	/**
+	 * Hand back money that arrived for an order no longer waiting for it.
+	 *
+	 * @param object    $payment Payment row.
+	 * @param \WC_Order $order   The order.
+	 */
+	private static function give_back( $payment, \WC_Order $order ): void {
+		$status = $order->get_status();
+
+		if ( 'authorized' === $payment->status ) {
+			$result = LinePayClient::void( (string) $payment->transaction_id );
+			$done   = 'void';
+		} else {
+			$result = LinePayClient::refund( (string) $payment->transaction_id, null, (string) $payment->currency );
+			$done   = 'refunded';
+		}
+
+		if ( is_wp_error( $result ) ) {
+			$order->add_order_note(
+				sprintf(
+					/* translators: 1: order status, 2: amount and currency, 3: error message. */
+					__( 'LINE Pay took %2$s for this order while it was %1$s, and the automatic refund failed: %3$s Refund it by hand in the LINE Pay merchant centre.', 'moksa-for-line' ),
+					wc_get_order_status_name( $status ),
+					self::money( (float) $payment->amount, (string) $payment->currency ),
+					$result->get_error_message()
+				)
+			);
+
+			Logger::error(
+				'Could not hand back a LINE Pay payment for an order that was not waiting for payment',
+				array(
+					'order_ref' => (string) $payment->order_ref,
+					'status'    => $status,
+				),
+				'pay'
+			);
+
+			return;
+		}
+
+		Payments::update(
+			(int) $payment->id,
+			array(
+				'status'   => $done,
+				'refunded' => 'refunded' === $done ? (float) $payment->amount : 0,
+			)
+		);
+
+		$order->add_order_note(
+			sprintf(
+				/* translators: 1: order status, 2: amount and currency. */
+				__( 'LINE Pay took %2$s for this order while it was %1$s. The order was left as it was and the money was returned to the customer automatically.', 'moksa-for-line' ),
+				wc_get_order_status_name( $status ),
+				self::money( (float) $payment->amount, (string) $payment->currency )
+			)
+		);
+
+		Logger::warning(
+			'Returned a LINE Pay payment for an order that was not waiting for payment',
+			array(
+				'order_ref' => (string) $payment->order_ref,
+				'status'    => $status,
+			),
+			'pay'
+		);
+	}
+
+	/**
+	 * Send the receipt and fire the completion hook.
+	 *
+	 * @param object $payment Payment row.
+	 */
+	private static function announce( $payment ): void {
 		// Tell the customer in LINE when we know who they are.
 		if ( '' !== (string) $payment->line_user_id ) {
 			$receipt = MessagingClient::text(
@@ -590,6 +799,28 @@ class PayModule {
 	 */
 	public function reconcile(): void {
 		foreach ( Payments::stale() as $payment ) {
+			// A customer who approved the payment on LINE Pay but never came
+			// back is not visible to the payments lookup until it is
+			// confirmed; the request-status check is what sees it.
+			if ( in_array( (string) $payment->status, array( 'created', 'pending' ), true ) && '' !== (string) $payment->transaction_id ) {
+				$check = LinePayClient::check_status( (string) $payment->transaction_id );
+
+				if ( ! is_wp_error( $check ) ) {
+					$done = self::complete( (int) $payment->id, (string) $payment->transaction_id );
+
+					Logger::info(
+						'Confirmed a payment the customer approved but never returned from',
+						array(
+							'order_ref' => (string) $payment->order_ref,
+							'result'    => is_wp_error( $done ) ? $done->get_error_code() : 'ok',
+						),
+						'pay'
+					);
+
+					continue;
+				}
+			}
+
 			$details = LinePayClient::details( (string) $payment->transaction_id, (string) $payment->order_ref );
 
 			if ( is_wp_error( $details ) ) {
@@ -609,16 +840,28 @@ class PayModule {
 			$status         = isset( $entry['payStatus'] ) ? (string) $entry['payStatus'] : '';
 
 			if ( in_array( $status, array( 'CAPTURE', 'AUTHORIZATION' ), true ) ) {
-				Payments::update(
-					(int) $payment->id,
-					array(
-						'transaction_id' => $transaction_id,
-						'status'         => 'CAPTURE' === $status ? 'captured' : 'authorized',
-						'raw'            => $entry,
-					)
-				);
+				$order_id = (int) $payment->wc_order_id;
 
-				self::settle( (int) $payment->id );
+				if ( $order_id > 0 && ! self::lock_order( $order_id ) ) {
+					continue;
+				}
+
+				try {
+					Payments::update(
+						(int) $payment->id,
+						array(
+							'transaction_id' => $transaction_id,
+							'status'         => 'CAPTURE' === $status ? 'captured' : 'authorized',
+							'raw'            => $entry,
+						)
+					);
+
+					self::settle( (int) $payment->id );
+				} finally {
+					if ( $order_id > 0 ) {
+						self::unlock_order( $order_id );
+					}
+				}
 
 				Logger::info(
 					'Recovered a payment the customer never returned from',
@@ -641,9 +884,9 @@ class PayModule {
 	 * @param int $order_id WooCommerce order id.
 	 */
 	public function void_on_cancel( $order_id ): void {
-		$payment = Payments::by_wc_order( (int) $order_id );
+		$payment = Payments::by_wc_order( (int) $order_id, array( 'authorized' ) );
 
-		if ( ! $payment || 'authorized' !== $payment->status || '' === (string) $payment->transaction_id ) {
+		if ( ! $payment || '' === (string) $payment->transaction_id ) {
 			return;
 		}
 
@@ -656,6 +899,174 @@ class PayModule {
 		}
 
 		Payments::update( (int) $payment->id, array( 'status' => 'void' ) );
+	}
+
+	// --- Authorisations left over from 1.0.0 -------------------------------------
+
+	/**
+	 * Offer "Capture LINE Pay payment" on an order whose payment is only held.
+	 *
+	 * @param array          $actions Order actions.
+	 * @param \WC_Order|null $order   The order (WC 8.1+ passes it).
+	 * @return array
+	 */
+	public function order_actions( $actions, $order = null ) {
+		if ( ! $order instanceof \WC_Order ) {
+			global $theorder;
+			$order = $theorder instanceof \WC_Order ? $theorder : null;
+		}
+
+		if ( $order && Payments::by_wc_order( (int) $order->get_id(), array( 'authorized' ) ) ) {
+			$actions['mofoline_pay_capture'] = __( 'Capture LINE Pay payment', 'moksa-for-line' );
+		}
+
+		return $actions;
+	}
+
+	/**
+	 * Capture a held payment from the order screen.
+	 *
+	 * The order action runs inside the order save, which has already checked
+	 * the nonce and the edit capability for this order.
+	 *
+	 * @param \WC_Order $order The order.
+	 */
+	public function capture_from_order( $order ): void {
+		if ( ! $order instanceof \WC_Order || ! current_user_can( 'edit_shop_orders' ) ) {
+			return;
+		}
+
+		$order_id = (int) $order->get_id();
+		$payment  = Payments::by_wc_order( $order_id, array( 'authorized' ) );
+
+		if ( ! $payment ) {
+			return;
+		}
+
+		if ( ! self::lock_order( $order_id ) ) {
+			return;
+		}
+
+		try {
+			$result = LinePayClient::capture( (string) $payment->transaction_id, (float) $payment->amount, (string) $payment->currency );
+
+			if ( is_wp_error( $result ) ) {
+				$message = sprintf(
+					/* translators: %s: error message from LINE Pay. */
+					__( 'LINE Pay could not capture this payment: %s If the authorisation has expired, the money can no longer be taken -- collect payment from the customer again.', 'moksa-for-line' ),
+					$result->get_error_message()
+				);
+
+				$order->add_order_note( $message );
+
+				if ( class_exists( 'WC_Admin_Meta_Boxes' ) ) {
+					\WC_Admin_Meta_Boxes::add_error( $message );
+				}
+
+				return;
+			}
+
+			Payments::update(
+				(int) $payment->id,
+				array(
+					'status' => 'captured',
+					'raw'    => $result,
+				)
+			);
+
+			$fresh = self::fresh_order( $order_id );
+
+			if ( $fresh && ! $fresh->is_paid() && in_array( $fresh->get_status(), array( 'pending', 'on-hold' ), true ) ) {
+				$fresh->payment_complete( (string) $payment->transaction_id );
+			}
+
+			( $fresh ? $fresh : $order )->add_order_note( __( 'LINE Pay payment captured.', 'moksa-for-line' ) );
+		} finally {
+			self::unlock_order( $order_id );
+		}
+	}
+
+	/**
+	 * Payments 1.0.0 may have recorded wrongly. Listed for the shop to check;
+	 * nothing is changed automatically.
+	 *
+	 * - Held, not captured, on an order marked paid (capture was turned off,
+	 *   and 1.0.0 had no way to capture).
+	 * - Marked captured with no LINE Pay response stored: 1.0.0 took return
+	 *   code 1165 to mean "already captured" when it means "already refunded",
+	 *   and that path saved no response.
+	 *
+	 * @return array<int,array{order_id:int,order_ref:string,reason:string}>
+	 */
+	public static function suspicious(): array {
+		$found = array();
+
+		if ( ! function_exists( 'wc_get_order' ) ) {
+			return $found;
+		}
+
+		foreach ( Payments::suspicious_rows() as $row ) {
+			$order = wc_get_order( (int) $row->wc_order_id );
+
+			if ( ! $order || ! $order->is_paid() ) {
+				continue;
+			}
+
+			$found[] = array(
+				'order_id'  => (int) $row->wc_order_id,
+				'order_ref' => (string) $row->order_ref,
+				'reason'    => 'authorized' === $row->status
+					? __( 'Authorised but never captured -- the money may never have been taken.', 'moksa-for-line' )
+					: __( 'Recorded as paid from a LINE Pay reply that actually means "already refunded".', 'moksa-for-line' ),
+			);
+		}
+
+		return $found;
+	}
+
+	/**
+	 * Tell the shop about those payments on the WooCommerce and LINE screens.
+	 */
+	public function suspicious_notice(): void {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			return;
+		}
+
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+		if ( ! $screen || false === strpos( (string) $screen->id, 'moksa-for-line' ) ) {
+			return;
+		}
+
+		$found = get_transient( 'mofoline_pay_suspicious' );
+
+		if ( false === $found ) {
+			$found = self::suspicious();
+			set_transient( 'mofoline_pay_suspicious', $found, HOUR_IN_SECONDS );
+		}
+
+		if ( empty( $found ) ) {
+			return;
+		}
+
+		echo '<div class="notice notice-warning"><p><strong>' . esc_html__( 'Moksa for LINE: please check these LINE Pay orders', 'moksa-for-line' ) . '</strong></p><p>'
+			. esc_html__( 'Version 1.0.0 could mark some LINE Pay orders as paid when the money was not taken. Compare each one with the LINE Pay merchant centre. Nothing has been changed.', 'moksa-for-line' )
+			. '</p><ul>';
+
+		foreach ( $found as $item ) {
+			$order = wc_get_order( (int) $item['order_id'] );
+			$link  = $order ? $order->get_edit_order_url() : '';
+
+			printf(
+				'<li><a href="%1$s">#%2$s</a> (%3$s) &mdash; %4$s</li>',
+				esc_url( $link ),
+				esc_html( $order ? $order->get_order_number() : (string) $item['order_id'] ),
+				esc_html( $item['order_ref'] ),
+				esc_html( $item['reason'] )
+			);
+		}
+
+		echo '</ul></div>';
 	}
 
 	// --- Standalone payment links ------------------------------------------------
