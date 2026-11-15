@@ -82,11 +82,20 @@ class WebhookModule {
 			return true;
 		}
 
-		Logger::warning(
-			'Rejected a webhook delivery with a bad signature',
-			array( 'length' => strlen( $raw ) ),
-			'webhook'
-		);
+		// One log line per address per minute: anyone can post here, and
+		// each rejected request must not cost a database row.
+		$address  = (string) filter_input( INPUT_SERVER, 'REMOTE_ADDR', FILTER_VALIDATE_IP );
+		$throttle = 'mofoline_badsig_' . substr( hash( 'sha256', $address ), 0, 24 );
+
+		if ( false === get_transient( $throttle ) ) {
+			set_transient( $throttle, 1, MINUTE_IN_SECONDS );
+
+			Logger::warning(
+				'Rejected a webhook delivery with a bad signature',
+				array( 'length' => strlen( $raw ) ),
+				'webhook'
+			);
+		}
 
 		// 403 rather than 401: there is no credential to re-present.
 		return new WP_Error( 'mofoline_bad_signature', 'invalid signature', array( 'status' => 403 ) );

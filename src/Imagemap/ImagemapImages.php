@@ -243,7 +243,9 @@ class ImagemapImages {
 		header( 'ETag: ' . $etag );
 		header( 'Last-Modified: ' . gmdate( 'D, d M Y H:i:s', $modified ) . ' GMT' );
 
-		$editor->set_quality( 90 );
+		// The same quality the 1 MB check was made at when the tile was cut;
+		// a higher one here could push a tile over LINE's limit.
+		$editor->set_quality( 82 );
 		$editor->stream( 'image/jpeg' );
 		exit;
 	}

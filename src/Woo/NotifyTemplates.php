@@ -59,8 +59,23 @@ class NotifyTemplates {
 				// dashboard and produced a second entry with the same name as
 				// the history screen. AdminModule places it explicitly instead.
 				'show_in_menu'    => false,
+				// Messages sent to customers in the shop's name: only people
+				// who can manage WooCommerce may write, change or delete them,
+				// not every editor.
 				'capability_type' => 'post',
-				'capabilities'    => array( 'create_posts' => 'manage_woocommerce' ),
+				'capabilities'    => array(
+					'create_posts'           => 'manage_woocommerce',
+					'edit_posts'             => 'manage_woocommerce',
+					'edit_others_posts'      => 'manage_woocommerce',
+					'edit_published_posts'   => 'manage_woocommerce',
+					'edit_private_posts'     => 'manage_woocommerce',
+					'publish_posts'          => 'manage_woocommerce',
+					'read_private_posts'     => 'manage_woocommerce',
+					'delete_posts'           => 'manage_woocommerce',
+					'delete_others_posts'    => 'manage_woocommerce',
+					'delete_published_posts' => 'manage_woocommerce',
+					'delete_private_posts'   => 'manage_woocommerce',
+				),
 				'map_meta_cap'    => true,
 				'supports'        => array( 'title' ),
 				'has_archive'     => false,
@@ -349,6 +364,7 @@ class NotifyTemplates {
 		// The content is Flex JSON and must survive intact, so it is validated
 		// rather than sanitised into something that no longer parses.
 		$decoded = Ajax::json_verbatim( 'moksa_notify_content' );
+		$content = Ajax::textarea( 'moksa_notify_content' );
 
 		if ( is_array( $decoded ) ) {
 			update_post_meta(

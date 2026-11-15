@@ -48,16 +48,36 @@ class Migrator {
 			return;
 		}
 
-		// Copies first, so that dbDelta upgrades the copied tables the same way
-		// it upgrades everything else.
-		if ( '' === $installed || '0' === $installed ) {
-			self::copy_from_legacy();
+		// One upgrade at a time: right after an update several requests can
+		// arrive together. add_option() is a single INSERT, so only one of
+		// them gets the lock; a lock older than ten minutes is from a request
+		// that died and is taken over.
+		$lock = 'mofoline_upgrading';
+
+		if ( ! add_option( $lock, time(), '', false ) ) {
+			$since = (int) get_option( $lock );
+
+			if ( $since > time() - ( 10 * MINUTE_IN_SECONDS ) ) {
+				return;
+			}
+
+			update_option( $lock, time(), false );
 		}
 
-		self::install();
-		self::migrate_from_legacy( $installed );
+		try {
+			// Copies first, so that dbDelta upgrades the copied tables the
+			// same way it upgrades everything else.
+			if ( '' === $installed || '0' === $installed ) {
+				self::copy_from_legacy();
+			}
 
-		Options::set( 'db_version', self::DB_VERSION );
+			self::install();
+			self::migrate_from_legacy( $installed );
+
+			Options::set( 'db_version', self::DB_VERSION );
+		} finally {
+			delete_option( $lock );
+		}
 	}
 
 	/**
