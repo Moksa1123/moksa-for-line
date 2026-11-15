@@ -61,21 +61,64 @@ class LiffModule {
 			return (int) $cached;
 		}
 
-		// Written out rather than assembled: the two shortcodes are a fixed
-		// pair, and a query with no string building in it is one the
-		// directory's scan can read as well as we can.
-		$id = (int) Db::get_var(
-			Db::prepare(
-				"SELECT ID FROM %i WHERE post_type = 'page' AND post_status = 'publish' AND ( post_content LIKE %s OR post_content LIKE %s ) ORDER BY ID ASC LIMIT 1",
-				Db::core_table( 'posts' ),
-				'%' . Db::esc_like( '[' . self::SHORTCODES[0] ) . '%',
-				'%' . Db::esc_like( '[' . self::SHORTCODES[1] ) . '%'
-			)
-		);
+		// The page this plugin created is remembered by id. A page the shop
+		// made by hand is found with WordPress's own search, then checked for
+		// the shortcode, since search also matches titles and partial words.
+		$id     = 0;
+		$stored = (int) get_option( 'mofoline_liff_page_id' );
+
+		if ( $stored > 0 && self::is_endpoint_page( $stored ) ) {
+			$id = $stored;
+		}
+
+		if ( 0 === $id ) {
+			foreach ( self::SHORTCODES as $shortcode ) {
+				$found = get_posts(
+					array(
+						'post_type'        => 'page',
+						'post_status'      => 'publish',
+						's'                => '[' . $shortcode,
+						'orderby'          => 'ID',
+						'order'            => 'ASC',
+						'posts_per_page'   => 20,
+						'fields'           => 'ids',
+						'suppress_filters' => true,
+					)
+				);
+
+				foreach ( $found as $candidate ) {
+					if ( self::is_endpoint_page( (int) $candidate ) ) {
+						$id = (int) $candidate;
+						break 2;
+					}
+				}
+			}
+		}
 
 		set_transient( 'mofoline_liff_page', $id, HOUR_IN_SECONDS );
 
 		return $id;
+	}
+
+	/**
+	 * Whether a page is published and carries one of the LIFF shortcodes.
+	 *
+	 * @param int $page_id Page id.
+	 */
+	private static function is_endpoint_page( int $page_id ): bool {
+		$page = get_post( $page_id );
+
+		if ( ! $page || 'page' !== $page->post_type || 'publish' !== $page->post_status ) {
+			return false;
+		}
+
+		foreach ( self::SHORTCODES as $shortcode ) {
+			if ( has_shortcode( (string) $page->post_content, $shortcode ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -117,6 +160,7 @@ class LiffModule {
 
 		Ajax::bail( $id, 'Could not create the LIFF page', 'liff' );
 
+		update_option( 'mofoline_liff_page_id', (int) $id, false );
 		delete_transient( 'mofoline_liff_page' );
 
 		wp_send_json_success(

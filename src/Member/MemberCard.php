@@ -15,8 +15,6 @@
 
 namespace Mofoline\Member;
 
-use Mofoline\Support\Db;
-
 defined( 'ABSPATH' ) || exit;
 
 class MemberCard {
@@ -69,9 +67,10 @@ class MemberCard {
 		// than trust the odds. At a hundred bits this loop runs once.
 		do {
 			$code = self::random_code();
-		} while ( 0 !== self::user_for_code( $code ) );
+		} while ( MemberIndex::lookup( $code ) > 0 );
 
 		update_user_meta( $user_id, self::META, $code );
+		MemberIndex::index( $user_id, $code );
 
 		return $code;
 	}
@@ -80,7 +79,8 @@ class MemberCard {
 	 * Which customer a code belongs to.
 	 *
 	 * @param string $code A scanned or typed code.
-	 * @return int User id, or 0 when nothing matches.
+	 * @return int User id; 0 when nothing matches; MemberIndex::UPDATING
+	 *             while codes from before 1.0.1 are still being indexed.
 	 */
 	public static function user_for_code( string $code ): int {
 		$code = self::normalise( $code );
@@ -89,25 +89,7 @@ class MemberCard {
 			return 0;
 		}
 
-		// The code lives in user meta, and the lookup is by value. It runs
-		// once, when a member of staff scans a card -- never in a page render
-		// or a loop -- so an index would buy nothing that is felt.
-		$users = Db::get_col(
-			Db::prepare(
-				'SELECT user_id FROM %i WHERE meta_key = %s AND meta_value = %s LIMIT 2',
-				Db::core_table( 'usermeta' ),
-				self::META,
-				$code
-			)
-		);
-
-		// Two users on one code should be impossible; if it ever happens,
-		// refusing is better than picking one of them.
-		if ( 1 !== count( $users ) ) {
-			return 0;
-		}
-
-		return (int) $users[0];
+		return MemberIndex::lookup( $code );
 	}
 
 	/**

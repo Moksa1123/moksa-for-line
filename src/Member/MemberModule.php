@@ -39,6 +39,8 @@ class MemberModule {
 			return;
 		}
 
+		MemberIndex::register();
+
 		add_action( 'init', array( $this, 'add_rewrite' ) );
 		add_filter( 'query_vars', array( $this, 'add_query_var' ) );
 		add_action( 'template_redirect', array( $this, 'maybe_render' ) );
@@ -148,6 +150,11 @@ class MemberModule {
 					exit;
 				}
 
+				if ( MemberIndex::UPDATING === $found ) {
+					$this->render_lookup( __( 'Member records are being updated. Please try again in a few minutes', 'moksa-for-line' ) );
+					exit;
+				}
+
 				$this->render_lookup( __( 'No member has that code. Check it and try again', 'moksa-for-line' ) );
 				exit;
 			}
@@ -157,6 +164,12 @@ class MemberModule {
 		}
 
 		$user_id = MemberCard::user_for_code( $requested );
+
+		if ( MemberIndex::UPDATING === $user_id ) {
+			status_header( 503 );
+			$this->render_lookup( __( 'Member records are being updated. Please try again in a few minutes', 'moksa-for-line' ) );
+			exit;
+		}
 
 		if ( $user_id <= 0 ) {
 			status_header( 404 );
