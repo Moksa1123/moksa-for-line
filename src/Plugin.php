@@ -70,6 +70,7 @@ final class Plugin {
 			'shortcode' => Frontend\ShortcodeModule::class,
 			'member'    => Member\MemberModule::class,
 			'admin'     => Admin\AdminModule::class,
+			'privacy'   => Support\Privacy::class,
 		);
 
 		// The WooCommerce module checks for WooCommerce itself and does nothing
