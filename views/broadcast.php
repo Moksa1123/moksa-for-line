@@ -54,6 +54,7 @@ defined( 'ABSPATH' ) || exit;
 		<div class="moksa-split moksa-split--wide">
 		<div class="moksa-split__main">
 		<form class="moksa-panel" data-moksa-broadcast>
+			<input type="hidden" name="send_key" value="<?php echo esc_attr( wp_generate_uuid4() ); ?>" />
 			<p>
 				<label for="moksa-broadcast-message"><?php esc_html_e( 'Message', 'moksa-for-line' ); ?></label>
 				<textarea id="moksa-broadcast-message" name="message" rows="5" class="widefat"

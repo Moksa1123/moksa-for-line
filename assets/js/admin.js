@@ -1204,15 +1204,31 @@
 			$button.prop('disabled', true);
 			feedback($form, strings.working, 'busy');
 
+			var sentMode = $form.find('select[name=mode]').val();
+
 			post('broadcast', formData($form)).then(function (result) {
 				$button.prop('disabled', false);
 				feedback($form, result.message, 'ok');
 				$form.find('input[name=confirm]').val('');
+
+				// A new key only once a real send went through; a failed or
+				// timed-out attempt keeps the old one so a retry is collapsed.
+				if (sentMode !== 'test') {
+					$form.find('input[name=send_key]').val(newSendKey());
+				}
 			}, function (error) {
 				$button.prop('disabled', false);
 				feedback($form, error.message, 'bad', error.problems);
 			});
 		});
+	}
+
+	function newSendKey() {
+		if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+			return window.crypto.randomUUID();
+		}
+
+		return 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2);
 	}
 
 	// --- Payment links -----------------------------------------------------------------

@@ -168,6 +168,11 @@ class Client {
 
 		if ( 401 === $status ) {
 			$code = 'mofoline_unauthorized';
+		} elseif ( 409 === $status && '' !== (string) wp_remote_retrieve_header( $response, 'x-line-accepted-request-id' ) ) {
+			// Same X-Line-Retry-Key as a request LINE already accepted: the
+			// messages went out the first time and were not sent again.
+			$code    = 'mofoline_already_accepted';
+			$message = __( 'LINE had already accepted this send, so it was not sent again.', 'moksa-for-line' );
 		} elseif ( 429 === $status ) {
 			$code    = 'mofoline_rate_limited';
 			$message = __( 'LINE is rate limiting this channel. Try again shortly.', 'moksa-for-line' );

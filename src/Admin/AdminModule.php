@@ -902,8 +902,18 @@ class AdminModule {
 			wp_send_json_error( array( 'message' => __( 'Type SEND in the confirmation box to go ahead.', 'moksa-for-line' ) ) );
 		}
 
+		// The form carries a key minted when it was rendered, renewed only
+		// after a send succeeds. A double click, or a retry after a timeout,
+		// reuses it, and LINE refuses to send the same retry key twice.
+		$send_key = Ajax::key( 'send_key' );
+		$seed     = '' !== $send_key ? 'broadcast-' . get_current_user_id() . '-' . $mode . '-' . $send_key : '';
+
 		if ( 'all' === $mode ) {
-			$result = \Mofoline\Api\MessagingClient::broadcast( $messages );
+			$result = \Mofoline\Api\MessagingClient::broadcast( $messages, $seed );
+
+			if ( is_wp_error( $result ) && 'mofoline_already_accepted' === $result->get_error_code() ) {
+				wp_send_json_success( array( 'message' => $result->get_error_message() ) );
+			}
 
 			Ajax::bail( $result );
 
@@ -918,7 +928,7 @@ class AdminModule {
 			wp_send_json_error( array( 'message' => __( 'No friends have been recorded on this site yet.', 'moksa-for-line' ) ) );
 		}
 
-		$report = \Mofoline\Api\MessagingClient::multicast( $recipients, $messages );
+		$report = \Mofoline\Api\MessagingClient::multicast( $recipients, $messages, $seed );
 
 		if ( $report['failed'] > 0 ) {
 			wp_send_json_error(

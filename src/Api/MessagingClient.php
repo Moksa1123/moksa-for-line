@@ -174,7 +174,7 @@ class MessagingClient {
 	 * @param mixed    $messages   Messages to send.
 	 * @return array{sent:int,failed:int,errors:string[]}
 	 */
-	public static function multicast( array $recipients, $messages ): array {
+	public static function multicast( array $recipients, $messages, string $retry_seed = '' ): array {
 		$recipients = array_values( array_unique( array_filter( $recipients ) ) );
 		$normalized = self::normalize( $messages );
 
@@ -191,7 +191,9 @@ class MessagingClient {
 			return $report;
 		}
 
-		foreach ( array_chunk( $recipients, self::MAX_MULTICAST ) as $chunk ) {
+		foreach ( array_chunk( $recipients, self::MAX_MULTICAST ) as $index => $chunk ) {
+			// A stable key per chunk when the caller names the send, so a
+			// retried request is collapsed by LINE instead of billed twice.
 			$result = Client::request(
 				'POST',
 				'/message/multicast',
@@ -199,8 +201,13 @@ class MessagingClient {
 					'to'       => $chunk,
 					'messages' => $normalized,
 				),
-				array( 'retry_key' => wp_generate_uuid4() )
+				array( 'retry_key' => '' !== $retry_seed ? self::retry_key( $retry_seed . '-' . $index ) : wp_generate_uuid4() )
 			);
+
+			if ( is_wp_error( $result ) && 'mofoline_already_accepted' === $result->get_error_code() ) {
+				$report['sent'] += count( $chunk );
+				continue;
+			}
 
 			if ( is_wp_error( $result ) ) {
 				$report['failed']  += count( $chunk );
@@ -220,7 +227,7 @@ class MessagingClient {
 	 * @param mixed $messages Messages to send.
 	 * @return array|WP_Error
 	 */
-	public static function broadcast( $messages ) {
+	public static function broadcast( $messages, string $retry_seed = '' ) {
 		$normalized = self::normalize( $messages );
 
 		if ( is_wp_error( $normalized ) ) {
@@ -231,7 +238,7 @@ class MessagingClient {
 			'POST',
 			'/message/broadcast',
 			array( 'messages' => $normalized ),
-			array( 'retry_key' => wp_generate_uuid4() )
+			array( 'retry_key' => '' !== $retry_seed ? self::retry_key( $retry_seed ) : wp_generate_uuid4() )
 		);
 	}
 
