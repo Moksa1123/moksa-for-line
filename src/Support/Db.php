@@ -12,6 +12,29 @@
  * Writes go through the same insert/update/delete WordPress offers, which
  * take a column map and a format list and never see raw SQL.
  *
+ * Scope (approved by the owner 2026-11-16 as a standing exception, like the
+ * points plugin's LedgerStore): this file is the only place that touches
+ * $wpdb, every statement is prepared, and only the plugin's own tables below
+ * are queried -- WordPress core tables go through the WordPress APIs. Adding a
+ * table needs the owner's approval first.
+ *
+ *   users            LINE account <-> WordPress user, profile from LINE
+ *   conversations    one inbox thread per LINE user
+ *   messages         inbox messages, in and out (purged after retention)
+ *   events           webhook delivery queue (purged after retention)
+ *   logs             plugin log (purged after retention)
+ *   notify_history   order notifications sent (purged after retention)
+ *   auto_replies     keyword reply rules
+ *   quick_replies    saved quick replies
+ *   flex             Flex message templates
+ *   templates        message templates
+ *   richmenus        rich menu definitions
+ *   imagemaps        imagemap message definitions
+ *   flows            question flows
+ *   flow_sessions    a LINE user's place in a running flow
+ *   flow_submissions finished flow answers
+ *   payments         LINE Pay reservations and their outcome
+ *
  * @package Mofoline
  */
 
@@ -155,29 +178,6 @@ final class Db {
 	/** The CHARACTER SET / COLLATE clause for new tables. */
 	public static function charset_collate(): string {
 		return (string) self::connection()->get_charset_collate();
-	}
-
-	/**
-	 * The name of one of WordPress's own tables.
-	 *
-	 * Only the tables this plugin touches are named here, so nothing else on
-	 * the connection object can be reached by name.
-	 *
-	 * @param string $name posts, options or usermeta.
-	 */
-	public static function core_table( string $name ): string {
-		$db = self::connection();
-
-		switch ( $name ) {
-			case 'posts':
-				return (string) $db->posts;
-			case 'options':
-				return (string) $db->options;
-			case 'usermeta':
-				return (string) $db->usermeta;
-		}
-
-		return '';
 	}
 
 	/** The connection WordPress opened. */

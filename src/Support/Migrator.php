@@ -475,50 +475,69 @@ class Migrator {
 			Db::query( Db::prepare( 'INSERT INTO %i SELECT * FROM %i', $target, $legacy ) );
 		}
 
-		// Options: every moksa_line_* option that has no mofoline_* counterpart
-		// yet. The schema version is left behind on purpose, so the upgrade
-		// steps still run against the copied tables.
-		$options = Db::core_table( 'options' );
-		$rows    = Db::get_results(
-			Db::prepare(
-				'SELECT option_name, option_value FROM %i WHERE option_name LIKE %s',
-				$options,
-				Db::esc_like( self::LEGACY_PREFIX ) . '%'
-			)
+		// Options: every setting the old plugin could have kept, by name --
+		// the current schema, plus the names it used for settings that were
+		// renamed or retired (migrate_from_legacy() reads those). The schema
+		// version is left behind on purpose, so the upgrade steps still run
+		// against the copied tables.
+		$keys = array_merge(
+			array_keys( Options::schema() ),
+			array( 'n8n_webhook_url', 'order_delay', 'order_processing_delay', 'order_processing_max_retries', 'button_width', 'button_border_radius', 'button_height' )
 		);
 
-		foreach ( $rows as $row ) {
-			$key = substr( (string) $row->option_name, strlen( self::LEGACY_PREFIX ) );
-
+		foreach ( array_unique( $keys ) as $key ) {
 			if ( 'db_version' === $key || false !== get_option( Options::PREFIX . $key, false ) ) {
 				continue;
 			}
 
-			add_option( Options::PREFIX . $key, maybe_unserialize( $row->option_value ), '', false );
+			$value = get_option( self::LEGACY_PREFIX . $key, null );
+
+			if ( null !== $value ) {
+				add_option( Options::PREFIX . $key, $value, '', false );
+			}
 		}
 
-		// User meta: the account binding, the cached avatar and the member code.
-		$usermeta = Db::core_table( 'usermeta' );
+		// User meta: the account binding, the cached avatar and the member
+		// code, a page of users at a time. This runs once, on the first
+		// install over the old plugin.
+		$pairs = array();
 
 		foreach ( array( 'user_id', 'avatar', 'member_code' ) as $suffix ) {
-			$old = ( 'member_code' === $suffix ? '_' : '' ) . self::LEGACY_PREFIX . $suffix;
-			$new = ( 'member_code' === $suffix ? '_' : '' ) . Options::PREFIX . $suffix;
+			$underscore = 'member_code' === $suffix ? '_' : '';
+			$pairs[ $underscore . self::LEGACY_PREFIX . $suffix ] = $underscore . Options::PREFIX . $suffix;
+		}
 
-			Db::query(
-				Db::prepare(
-					'INSERT INTO %i (user_id, meta_key, meta_value)
-					 SELECT m.user_id, %s, m.meta_value FROM %i m
-					 WHERE m.meta_key = %s
-					   AND NOT EXISTS ( SELECT 1 FROM %i n WHERE n.user_id = m.user_id AND n.meta_key = %s )',
-					$usermeta,
-					$new,
-					$usermeta,
-					$old,
-					$usermeta,
-					$new
+		$paged = 1;
+
+		do {
+			$ids = get_users(
+				array(
+					'fields'      => 'ID',
+					'number'      => 500,
+					'paged'       => $paged,
+					'orderby'     => 'ID',
+					'order'       => 'ASC',
+					'count_total' => false,
 				)
 			);
-		}
+
+			$ids = array_map( 'intval', $ids );
+
+			update_meta_cache( 'user', $ids );
+
+			foreach ( $ids as $user_id ) {
+				foreach ( $pairs as $old => $new ) {
+					$value = get_user_meta( $user_id, $old, true );
+
+					if ( '' !== $value && '' === get_user_meta( $user_id, $new, true ) ) {
+						update_user_meta( $user_id, $new, $value );
+					}
+				}
+			}
+
+			++$paged;
+			$more = 500 === count( $ids );
+		} while ( $more );
 
 		// The old plugin's daily job is not ours to run.
 		wp_clear_scheduled_hook( self::LEGACY_PREFIX . 'daily_maintenance' );

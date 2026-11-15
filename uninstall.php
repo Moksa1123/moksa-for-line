@@ -21,14 +21,51 @@ require_once __DIR__ . '/src/Support/Migrator.php';
 require_once __DIR__ . '/src/Support/Options.php';
 require_once __DIR__ . '/src/Support/Crypto.php';
 
-use Mofoline\Support\Db;
 use Mofoline\Support\Migrator;
 
 Migrator::drop_all();
 
-Db::query( Db::prepare( 'DELETE FROM %i WHERE option_name LIKE %s', Db::core_table( 'options' ), 'mofoline_%' ) );
-Db::query( Db::prepare( 'DELETE FROM %i WHERE meta_key IN (%s, %s, %s)', Db::core_table( 'usermeta' ), 'mofoline_user_id', 'mofoline_avatar', '_mofoline_member_code' ) );
-Db::query( Db::prepare( 'DELETE FROM %i WHERE option_name LIKE %s OR option_name LIKE %s', Db::core_table( 'options' ), '_transient_mofoline_%', '_transient_timeout_mofoline_%' ) );
+// Options, by name: every setting in the schema plus the bookkeeping
+// options the plugin writes itself.
+$mofoline_options = array_map(
+	static function ( $key ) {
+		return Mofoline\Support\Options::PREFIX . $key;
+	},
+	array_keys( Mofoline\Support\Options::schema() )
+);
+
+$mofoline_options = array_merge(
+	$mofoline_options,
+	array( 'mofoline_account_endpoint', 'mofoline_liff_page_id', 'mofoline_member_index', 'mofoline_member_rewrite', 'mofoline_upgrading', 'woocommerce_mofoline_pay_settings' )
+);
+
+foreach ( array_unique( $mofoline_options ) as $mofoline_option ) {
+	delete_option( $mofoline_option );
+}
+
+foreach ( array( 'mofoline_liff_page', 'mofoline_pay_suspicious', 'mofoline_profile_warned', 'mofoline_reachable', 'mofoline_schema_ok', 'mofoline_settings_warning' ) as $mofoline_transient ) {
+	delete_transient( $mofoline_transient );
+}
+
+// User meta, for every user, through the metadata API.
+foreach ( array( 'mofoline_user_id', 'mofoline_avatar', '_mofoline_member_code' ) as $mofoline_meta_key ) {
+	delete_metadata( 'user', 0, $mofoline_meta_key, '', true );
+}
+
+// The membership card index.
+register_taxonomy( 'mofoline_member_code', 'user', array( 'public' => false ) );
+
+$mofoline_terms = get_terms(
+	array(
+		'taxonomy'   => 'mofoline_member_code',
+		'hide_empty' => false,
+		'fields'     => 'ids',
+	)
+);
+
+foreach ( is_array( $mofoline_terms ) ? $mofoline_terms : array() as $mofoline_term ) {
+	wp_delete_term( (int) $mofoline_term, 'mofoline_member_code' );
+}
 
 wp_clear_scheduled_hook( 'mofoline_daily_maintenance' );
 wp_clear_scheduled_hook( 'mofoline_process_events' );
