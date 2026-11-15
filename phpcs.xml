@@ -100,10 +100,10 @@
 	</rule>
 	<!--
 		Bot/AutoReply.php：店家自訂的正規表示式編譯失敗時 PCRE 會丟 warning，
-		回傳 false 才是要的答案。只在那一次 preg_match 前後掛 set_error_handler
-		吞掉 warning、馬上 restore，不是除錯碼。
+		回傳 false 才是要的答案，所以只在那一次 preg_match 用 @。
+		（改用 set_error_handler 會被 Plugin Check 報 warning，11-16 實測。）
 	-->
-	<rule ref="WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler">
+	<rule ref="WordPress.PHP.NoSilencedErrors.Discouraged">
 		<exclude-pattern>*/src/Bot/AutoReply\.php</exclude-pattern>
 	</rule>
 	<rule ref="PHPCompatibilityWP"/>

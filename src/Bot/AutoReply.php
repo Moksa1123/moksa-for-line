@@ -480,10 +480,8 @@ class AutoReply {
 
 		// PCRE reports a pattern it cannot compile with a warning and a false
 		// return. The return is the answer; the warning is not, so it is
-		// swallowed by a handler scoped to this one call.
-		set_error_handler( static fn() => true );
-		$result = preg_match( $pattern, $text );
-		restore_error_handler();
+		// silenced here and nowhere else.
+		$result = @preg_match( $pattern, $text );
 
 		if ( false === $result ) {
 			return null;
