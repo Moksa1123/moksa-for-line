@@ -84,6 +84,8 @@ class EventQueue {
 	public static function drain( int $limit = 25 ): int {
 		$table = self::table();
 
+		self::retire_stuck();
+
 		$rows = Db::get_results(
 			Db::prepare(
 				"SELECT * FROM %i WHERE status = 'pending' AND attempts < %d ORDER BY id ASC LIMIT %d",
@@ -100,8 +102,9 @@ class EventQueue {
 			// the cron fallback) must not both handle the same event.
 			$claimed = Db::query(
 				Db::prepare(
-					"UPDATE %i SET status = 'running', attempts = attempts + 1 WHERE id = %d AND status = 'pending'",
+					"UPDATE %i SET status = 'running', attempts = attempts + 1, processed_at = %s WHERE id = %d AND status = 'pending'",
 					$table,
+					current_time( 'mysql', true ),
 					(int) $row->id
 				)
 			);
@@ -140,6 +143,30 @@ class EventQueue {
 		}
 
 		return $handled;
+	}
+
+	/**
+	 * Close out events whose handler never finished -- the request was killed
+	 * or timed out mid-way. They are marked failed, not retried: the reply
+	 * token is long expired, and a retry could send an answer twice.
+	 * processed_at holds the claim time while an event is running.
+	 */
+	private static function retire_stuck(): void {
+		$table   = self::table();
+		$cutoff  = gmdate( 'Y-m-d H:i:s', time() - ( 10 * MINUTE_IN_SECONDS ) );
+		$retired = (int) Db::query(
+			Db::prepare(
+				"UPDATE %i SET status = 'failed', error = %s
+				 WHERE status = 'running' AND ( processed_at IS NULL OR processed_at < %s )",
+				$table,
+				'The handler did not finish (the request timed out or was stopped).',
+				$cutoff
+			)
+		);
+
+		if ( $retired > 0 ) {
+			Logger::warning( 'Webhook events stopped part-way were marked failed', array( 'count' => $retired ), 'webhook' );
+		}
 	}
 
 	/**
