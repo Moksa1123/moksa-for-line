@@ -83,6 +83,11 @@ main() {
 	find "${STAGE}" -name '.*' -not -name '.' -prune -exec rm -rf {} + 2>/dev/null || true
 	find "${STAGE}" \( -name '*.log' -o -name '*.yml' -o -name '*.map' -o -name '*.zip' \) -delete 2>/dev/null || true
 
+	# Translations live on translate.wordpress.org, not in the package: only
+	# the .pot template ships (owner's decision, 2026-11-16). A .po without a
+	# .mo was never loaded by WordPress anyway.
+	find "${STAGE}/languages" \( -name '*.po' -o -name '*.mo' -o -name '*.l10n.php' \) -delete 2>/dev/null || true
+
 	# Syntax check what is actually going out, not what is in the working copy.
 	if ! command -v php >/dev/null 2>&1; then
 		echo "php is not on PATH, so the package cannot be syntax checked." >&2
