@@ -53,10 +53,10 @@ defined( 'ABSPATH' ) || exit;
 		)
 	);
 
-	$logs   = $page['rows'];
-	$total  = $page['total'];
-	$pages  = $page['pages'];
-	$paged  = $page['page'];
+	$logs  = $page['rows'];
+	$total = $page['total'];
+	$pages = $page['pages'];
+	$paged = $page['page'];
 
 	$events    = EventQueue::recent( 50 );
 	$retention = max( 1, (int) Options::get( 'log_retention_days' ) );

@@ -102,7 +102,7 @@ class Client {
 			$args['body'] = wp_json_encode( $body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
 		}
 
-		$response = wp_remote_request( $url, $args );
+		$response = wp_safe_remote_request( $url, $args );
 
 		if ( is_wp_error( $response ) ) {
 			Logger::error(
@@ -112,7 +112,10 @@ class Client {
 					$method . ' ' . $path,
 					$response->get_error_message()
 				),
-				array( 'path' => $path, 'detail' => $response->get_error_message() ),
+				array(
+					'path'   => $path,
+					'detail' => $response->get_error_message(),
+				),
 				'api'
 			);
 
@@ -185,11 +188,23 @@ class Client {
 				$status,
 				$message
 			),
-			array( 'path' => $path, 'status' => $status, 'detail' => $message, 'body' => $data ),
+			array(
+				'path'   => $path,
+				'status' => $status,
+				'detail' => $message,
+				'body'   => $data,
+			),
 			'api'
 		);
 
-		return new WP_Error( $code, $message, array( 'status' => $status, 'body' => $data ) );
+		return new WP_Error(
+			$code,
+			$message,
+			array(
+				'status' => $status,
+				'body'   => $data,
+			)
+		);
 	}
 
 	/**
@@ -207,7 +222,7 @@ class Client {
 			return $token;
 		}
 
-		$response = wp_remote_post(
+		$response = wp_safe_remote_post(
 			self::DATA_HOST . '/v2/bot' . $path,
 			array(
 				'timeout' => 45,
@@ -239,7 +254,7 @@ class Client {
 			return $token;
 		}
 
-		$response = wp_remote_get(
+		$response = wp_safe_remote_get(
 			self::DATA_HOST . '/v2/bot/message/' . rawurlencode( $message_id ) . '/content',
 			array(
 				'timeout' => 45,

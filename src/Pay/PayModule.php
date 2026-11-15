@@ -124,10 +124,10 @@ class PayModule {
 	}
 
 	/**
-	 * @param \WP_Post|\WC_Order $object Whatever the screen hands over.
+	 * @param \WP_Post|\WC_Order $post_or_order Whatever the screen hands over.
 	 */
-	public function render_order_meta_box( $object ): void {
-		$order = $object instanceof \WC_Order ? $object : wc_get_order( $object->ID ?? 0 );
+	public function render_order_meta_box( $post_or_order ): void {
+		$order = $post_or_order instanceof \WC_Order ? $post_or_order : wc_get_order( $post_or_order->ID ?? 0 );
 
 		if ( ! $order ) {
 			return;
@@ -302,7 +302,10 @@ class PayModule {
 				// cookies.
 				'permission_callback' => array( $this, 'verify_order_ref' ),
 				'args'                => array(
-					'order_ref' => array( 'required' => true, 'type' => 'string' ),
+					'order_ref' => array(
+						'required' => true,
+						'type'     => 'string',
+					),
 				),
 			)
 		);
@@ -315,7 +318,10 @@ class PayModule {
 				'callback'            => array( $this, 'handle_cancel' ),
 				'permission_callback' => array( $this, 'verify_order_ref' ),
 				'args'                => array(
-					'order_ref' => array( 'required' => true, 'type' => 'string' ),
+					'order_ref' => array(
+						'required' => true,
+						'type'     => 'string',
+					),
 				),
 			)
 		);
@@ -405,7 +411,7 @@ class PayModule {
 	public static function complete( int $payment_id, string $transaction_id = '' ) {
 		$table = Payments::table();
 
-		$payment = Db::get_row( Db::prepare( "SELECT * FROM %i WHERE id = %d", $table, $payment_id ) );
+		$payment = Db::get_row( Db::prepare( 'SELECT * FROM %i WHERE id = %d', $table, $payment_id ) );
 
 		if ( ! $payment ) {
 			return new WP_Error( 'mofoline_pay_missing', __( 'That payment could not be found.', 'moksa-for-line' ) );
@@ -435,7 +441,11 @@ class PayModule {
 		if ( '' !== (string) $payment->transaction_id && $transaction_id !== (string) $payment->transaction_id ) {
 			Logger::warning(
 				'A LINE Pay return named a different transaction from the one reserved',
-				array( 'payment' => $payment_id, 'reserved' => (string) $payment->transaction_id, 'presented' => $transaction_id ),
+				array(
+					'payment'   => $payment_id,
+					'reserved'  => (string) $payment->transaction_id,
+					'presented' => $transaction_id,
+				),
 				'pay'
 			);
 
@@ -447,7 +457,7 @@ class PayModule {
 
 		if ( ! Payments::claim_for_confirm( $payment_id ) ) {
 			// Someone else is confirming, or already has.
-			$fresh = Db::get_row( Db::prepare( "SELECT status FROM %i WHERE id = %d", $table, $payment_id ) );
+			$fresh = Db::get_row( Db::prepare( 'SELECT status FROM %i WHERE id = %d', $table, $payment_id ) );
 
 			if ( $fresh && in_array( $fresh->status, array( 'captured', 'authorized' ), true ) ) {
 				return true;
@@ -469,7 +479,13 @@ class PayModule {
 			// 1165 means LINE Pay already captured it; that is a success from
 			// the shop's point of view, not a failure to retry.
 			if ( 'mofoline_pay_1165' === $result->get_error_code() ) {
-				Payments::update( $payment_id, array( 'status' => 'captured', 'transaction_id' => $transaction_id ) );
+				Payments::update(
+					$payment_id,
+					array(
+						'status'         => 'captured',
+						'transaction_id' => $transaction_id,
+					)
+				);
 				self::settle( $payment_id );
 
 				return true;
@@ -561,7 +577,7 @@ class PayModule {
 	private static function row( int $payment_id ) {
 		$table = Payments::table();
 
-		return Db::get_row( Db::prepare( "SELECT * FROM %i WHERE id = %d", $table, $payment_id ) );
+		return Db::get_row( Db::prepare( 'SELECT * FROM %i WHERE id = %d', $table, $payment_id ) );
 	}
 
 	// --- Reconciliation --------------------------------------------------------------
@@ -726,7 +742,10 @@ class PayModule {
 			return new WP_Error( 'mofoline_pay_no_url', __( 'LINE Pay did not return a payment URL.', 'moksa-for-line' ) );
 		}
 
-		return array( 'url' => $url, 'order_ref' => $order_ref );
+		return array(
+			'url'       => $url,
+			'order_ref' => $order_ref,
+		);
 	}
 
 	/**
@@ -797,17 +816,17 @@ class PayModule {
 				$display
 			),
 			array(
-				'type' => 'bubble',
-				'body' => array(
+				'type'   => 'bubble',
+				'body'   => array(
 					'type'     => 'box',
 					'layout'   => 'vertical',
 					'spacing'  => 'md',
 					'contents' => array(
 						array(
-							'type'   => 'text',
-							'text'   => __( 'Payment request', 'moksa-for-line' ),
-							'size'   => 'sm',
-							'color'  => '#888888',
+							'type'  => 'text',
+							'text'  => __( 'Payment request', 'moksa-for-line' ),
+							'size'  => 'sm',
+							'color' => '#888888',
 						),
 						array(
 							'type'   => 'text',

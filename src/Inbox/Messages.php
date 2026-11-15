@@ -63,7 +63,7 @@ class Messages {
 
 		$rows = (array) Db::get_results(
 			Db::prepare(
-				"SELECT * FROM %i WHERE conversation_id = %d ORDER BY id DESC LIMIT %d",
+				'SELECT * FROM %i WHERE conversation_id = %d ORDER BY id DESC LIMIT %d',
 				$table,
 				$conversation_id,
 				$limit

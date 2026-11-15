@@ -76,18 +76,18 @@ class ShortcodeModule {
 			array(
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'strings' => array(
-					'confirmUnlink' => __( 'Unlink your LINE account? Order updates will stop coming to LINE', 'moksa-for-line' ),
-					'unlinkAction'  => _x( 'Unlink', 'confirmation button', 'moksa-for-line' ),
-					'confirmYes'    => __( 'Yes, do it', 'moksa-for-line' ),
-					'confirmNo'     => __( 'Cancel', 'moksa-for-line' ),
+					'confirmUnlink'  => __( 'Unlink your LINE account? Order updates will stop coming to LINE', 'moksa-for-line' ),
+					'unlinkAction'   => _x( 'Unlink', 'confirmation button', 'moksa-for-line' ),
+					'confirmYes'     => __( 'Yes, do it', 'moksa-for-line' ),
+					'confirmNo'      => __( 'Cancel', 'moksa-for-line' ),
 					'confirmReissue' => __( 'Replace your membership card? The code you have now stops working', 'moksa-for-line' ),
 					'reissueAction'  => _x( 'Replace it', 'confirmation button', 'moksa-for-line' ),
-					'copied'        => __( 'Copied', 'moksa-for-line' ),
+					'copied'         => __( 'Copied', 'moksa-for-line' ),
 					// Context, because "Close" is already translated elsewhere
 					// in this plugin as ending a conversation in the inbox,
 					// which is what the dialog's button ended up saying.
-					'close'         => _x( 'Close', 'dialog button', 'moksa-for-line' ),
-					'failed'        => __( 'That did not work', 'moksa-for-line' ),
+					'close'          => _x( 'Close', 'dialog button', 'moksa-for-line' ),
+					'failed'         => __( 'That did not work', 'moksa-for-line' ),
 				),
 			)
 		);
@@ -101,11 +101,11 @@ class ShortcodeModule {
 	public function login_button( $atts ): string {
 		$atts = shortcode_atts(
 			array(
-				'label'         => __( 'Log in with LINE', 'moksa-for-line' ),
-				'logged_in'     => '',
-				'redirect'      => '',
-				'class'         => '',
-				'size'          => 'medium',
+				'label'     => __( 'Log in with LINE', 'moksa-for-line' ),
+				'logged_in' => '',
+				'redirect'  => '',
+				'class'     => '',
+				'size'      => 'medium',
 			),
 			(array) $atts,
 			'mofoline_login'
@@ -277,8 +277,8 @@ class ShortcodeModule {
 	 * @param \WP_User $user User being edited.
 	 */
 	public function profile_section( $user ): void {
-		$record   = Users::by_wp_id( (int) $user->ID );
-		$is_self  = get_current_user_id() === (int) $user->ID;
+		$record  = Users::by_wp_id( (int) $user->ID );
+		$is_self = get_current_user_id() === (int) $user->ID;
 		?>
 		<h2><?php esc_html_e( 'LINE account', 'moksa-for-line' ); ?></h2>
 		<table class="form-table" role="presentation">

@@ -86,9 +86,9 @@ class Logger {
 		self::error(
 			$message,
 			array(
-				'code'    => $maybe_error->get_error_code(),
-				'detail'  => $maybe_error->get_error_message(),
-				'data'    => $maybe_error->get_error_data(),
+				'code'   => $maybe_error->get_error_code(),
+				'detail' => $maybe_error->get_error_message(),
+				'data'   => $maybe_error->get_error_data(),
 			),
 			$channel
 		);
@@ -257,7 +257,7 @@ class Logger {
 
 		return (int) Db::query(
 			Db::prepare(
-				"DELETE FROM %i WHERE created_at < %s",
+				'DELETE FROM %i WHERE created_at < %s',
 				$table,
 				gmdate( 'Y-m-d H:i:s', time() - ( $days * DAY_IN_SECONDS ) )
 			)

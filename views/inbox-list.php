@@ -10,12 +10,12 @@
 
 defined( 'ABSPATH' ) || exit;
 
-( static function ( array $list, array $status_labels ): void {
-	if ( empty( $list['rows'] ) ) : ?>
+( static function ( array $page, array $status_labels ): void {
+	if ( empty( $page['rows'] ) ) : ?>
 		<p class="moksa-inbox__empty"><?php esc_html_e( 'No conversations yet.', 'moksa-for-line' ); ?></p>
 	<?php endif; ?>
 
-	<?php foreach ( $list['rows'] as $conversation ) : ?>
+	<?php foreach ( $page['rows'] as $conversation ) : ?>
 		<button type="button" class="moksa-conv" data-conversation="<?php echo esc_attr( (string) $conversation->id ); ?>">
 			<?php
 			$conv_name    = '' !== $conversation->display_name ? (string) $conversation->display_name : (string) $conversation->line_user_id;

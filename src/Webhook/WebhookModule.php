@@ -102,7 +102,7 @@ class WebhookModule {
 		$raw       = (string) $request->get_body();
 		$signature = (string) $request->get_header( 'x-line-signature' );
 		$payload   = json_decode( $raw, true );
-		$events  = is_array( $payload ) && ! empty( $payload['events'] ) ? $payload['events'] : array();
+		$events    = is_array( $payload ) && ! empty( $payload['events'] ) ? $payload['events'] : array();
 
 		// The Console's "Verify" button sends an empty events array. Answering
 		// 200 is what makes that button turn green.

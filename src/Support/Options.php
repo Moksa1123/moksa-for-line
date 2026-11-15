@@ -35,102 +35,279 @@ class Options {
 	public static function schema(): array {
 		return array(
 			// --- LINE Login channel ---------------------------------------------
-			'channel_id'           => array( 'type' => 'string', 'default' => '' ),
-			'channel_secret'       => array( 'type' => 'string', 'default' => '', 'secret' => true ),
-			'auto_register'        => array( 'type' => 'bool', 'default' => true ),
-			'sync_profile'         => array( 'type' => 'bool', 'default' => true ),
-			'new_user_role'        => array( 'type' => 'string', 'default' => 'subscriber' ),
-			'login_redirect'       => array( 'type' => 'url', 'default' => '' ),
+			'channel_id'            => array(
+				'type'    => 'string',
+				'default' => '',
+			),
+			'channel_secret'        => array(
+				'type'    => 'string',
+				'default' => '',
+				'secret'  => true,
+			),
+			'auto_register'         => array(
+				'type'    => 'bool',
+				'default' => true,
+			),
+			'sync_profile'          => array(
+				'type'    => 'bool',
+				'default' => true,
+			),
+			'new_user_role'         => array(
+				'type'    => 'string',
+				'default' => 'subscriber',
+			),
+			'login_redirect'        => array(
+				'type'    => 'url',
+				'default' => '',
+			),
 
 			// How long someone stays signed in after using LINE. 'default'
 			// leaves WordPress to decide, which is 14 days.
-			'login_duration'       => array( 'type' => 'enum', 'default' => 'default', 'enum' => array( 'browser', 'default', '30', '90' ) ),
-			'bot_prompt'           => array( 'type' => 'enum', 'default' => 'none', 'enum' => array( 'none', 'normal', 'aggressive' ) ),
+			'login_duration'        => array(
+				'type'    => 'enum',
+				'default' => 'default',
+				'enum'    => array( 'browser', 'default', '30', '90' ),
+			),
+			'bot_prompt'            => array(
+				'type'    => 'enum',
+				'default' => 'none',
+				'enum'    => array( 'none', 'normal', 'aggressive' ),
+			),
 
 			// --- Login button appearance ------------------------------------------
 			// These keys match the ones the previous plugin used, so a site that
 			// had styled its button keeps that styling without touching anything.
-			'button_text'          => array( 'type' => 'string', 'default' => '' ),
-			'button_bg_color'      => array( 'type' => 'string', 'default' => '#06C755' ),
-			'button_text_color'    => array( 'type' => 'string', 'default' => '#FFFFFF' ),
+			'button_text'           => array(
+				'type'    => 'string',
+				'default' => '',
+			),
+			'button_bg_color'       => array(
+				'type'    => 'string',
+				'default' => '#06C755',
+			),
+			'button_text_color'     => array(
+				'type'    => 'string',
+				'default' => '#FFFFFF',
+			),
 
 			// Where the button sits, not what it looks like. Corner radius,
 			// width and height used to be settings here; they belonged to the
 			// theme, and a shop that set them ended up with one button that
 			// matched nothing else on the page.
-			'button_position'      => array( 'type' => 'enum', 'default' => 'above', 'enum' => array( 'above', 'below' ) ),
-			'button_align'         => array( 'type' => 'enum', 'default' => 'start', 'enum' => array( 'start', 'center', 'full' ) ),
-			'button_divider'       => array( 'type' => 'bool', 'default' => true ),
-			'request_email'        => array( 'type' => 'bool', 'default' => false ),
+			'button_position'       => array(
+				'type'    => 'enum',
+				'default' => 'above',
+				'enum'    => array( 'above', 'below' ),
+			),
+			'button_align'          => array(
+				'type'    => 'enum',
+				'default' => 'start',
+				'enum'    => array( 'start', 'center', 'full' ),
+			),
+			'button_divider'        => array(
+				'type'    => 'bool',
+				'default' => true,
+			),
+			'request_email'         => array(
+				'type'    => 'bool',
+				'default' => false,
+			),
 			// Merging by email lets anyone who controls a LINE account with a
 			// matching address take over the WordPress account, so it is off
 			// unless an administrator deliberately turns it on.
-			'link_by_email'        => array( 'type' => 'bool', 'default' => false ),
+			'link_by_email'         => array(
+				'type'    => 'bool',
+				'default' => false,
+			),
 
 			// --- Messaging API channel -------------------------------------------
-			'messaging_channel_id' => array( 'type' => 'string', 'default' => '' ),
-			'messaging_secret'     => array( 'type' => 'string', 'default' => '', 'secret' => true ),
+			'messaging_channel_id'  => array(
+				'type'    => 'string',
+				'default' => '',
+			),
+			'messaging_secret'      => array(
+				'type'    => 'string',
+				'default' => '',
+				'secret'  => true,
+			),
 			// Long-lived token: only kept for sites that have not moved to stateless.
-			'messaging_token'      => array( 'type' => 'string', 'default' => '', 'secret' => true ),
-			'token_mode'           => array( 'type' => 'enum', 'default' => 'stateless', 'enum' => array( 'stateless', 'long_lived' ) ),
-			'webhook_forward_url'  => array( 'type' => 'url', 'default' => '' ),
-			'greeting_message'     => array( 'type' => 'text', 'default' => '' ),
-			'bot_basic_id'         => array( 'type' => 'string', 'default' => '' ),
+			'messaging_token'       => array(
+				'type'    => 'string',
+				'default' => '',
+				'secret'  => true,
+			),
+			'token_mode'            => array(
+				'type'    => 'enum',
+				'default' => 'stateless',
+				'enum'    => array( 'stateless', 'long_lived' ),
+			),
+			'webhook_forward_url'   => array(
+				'type'    => 'url',
+				'default' => '',
+			),
+			'greeting_message'      => array(
+				'type'    => 'text',
+				'default' => '',
+			),
+			'bot_basic_id'          => array(
+				'type'    => 'string',
+				'default' => '',
+			),
 
 			// --- LIFF --------------------------------------------------------------
-			'liff_id'              => array( 'type' => 'string', 'default' => '' ),
-			'liff_chat_id'         => array( 'type' => 'string', 'default' => '' ),
-			'liff_pay_id'          => array( 'type' => 'string', 'default' => '' ),
+			'liff_id'               => array(
+				'type'    => 'string',
+				'default' => '',
+			),
+			'liff_chat_id'          => array(
+				'type'    => 'string',
+				'default' => '',
+			),
+			'liff_pay_id'           => array(
+				'type'    => 'string',
+				'default' => '',
+			),
 
 			// --- AI ----------------------------------------------------------------
-			'ai_enabled'           => array( 'type' => 'bool', 'default' => false ),
-			'ai_provider'          => array( 'type' => 'enum', 'default' => 'core', 'enum' => array( 'core', 'ai_engine', 'none' ) ),
-			'ai_bot_id'            => array( 'type' => 'string', 'default' => 'default' ),
-			'ai_fallback_only'     => array( 'type' => 'bool', 'default' => true ),
-			'ai_max_chars'         => array( 'type' => 'int', 'default' => 1800 ),
-			'ai_daily_cap'         => array( 'type' => 'int', 'default' => 300 ),
-			'ai_handoff_keyword'   => array( 'type' => 'string', 'default' => '人工客服' ),
+			'ai_enabled'            => array(
+				'type'    => 'bool',
+				'default' => false,
+			),
+			'ai_provider'           => array(
+				'type'    => 'enum',
+				'default' => 'core',
+				'enum'    => array( 'core', 'ai_engine', 'none' ),
+			),
+			'ai_bot_id'             => array(
+				'type'    => 'string',
+				'default' => 'default',
+			),
+			'ai_fallback_only'      => array(
+				'type'    => 'bool',
+				'default' => true,
+			),
+			'ai_max_chars'          => array(
+				'type'    => 'int',
+				'default' => 1800,
+			),
+			'ai_daily_cap'          => array(
+				'type'    => 'int',
+				'default' => 300,
+			),
+			'ai_handoff_keyword'    => array(
+				'type'    => 'string',
+				'default' => '人工客服',
+			),
 
 			// --- LINE Pay -----------------------------------------------------------
-			'pay_enabled'          => array( 'type' => 'bool', 'default' => false ),
-			'pay_channel_id'       => array( 'type' => 'string', 'default' => '' ),
-			'pay_channel_secret'   => array( 'type' => 'string', 'default' => '', 'secret' => true ),
-			'pay_sandbox'          => array( 'type' => 'bool', 'default' => true ),
-			'pay_currency'         => array( 'type' => 'enum', 'default' => 'TWD', 'enum' => array( 'TWD', 'JPY', 'USD', 'THB' ) ),
-			'pay_capture'          => array( 'type' => 'bool', 'default' => true ),
+			'pay_enabled'           => array(
+				'type'    => 'bool',
+				'default' => false,
+			),
+			'pay_channel_id'        => array(
+				'type'    => 'string',
+				'default' => '',
+			),
+			'pay_channel_secret'    => array(
+				'type'    => 'string',
+				'default' => '',
+				'secret'  => true,
+			),
+			'pay_sandbox'           => array(
+				'type'    => 'bool',
+				'default' => true,
+			),
+			'pay_currency'          => array(
+				'type'    => 'enum',
+				'default' => 'TWD',
+				'enum'    => array( 'TWD', 'JPY', 'USD', 'THB' ),
+			),
+			'pay_capture'           => array(
+				'type'    => 'bool',
+				'default' => true,
+			),
 
 			// --- WooCommerce ----------------------------------------------------------
-			'woo_notify'           => array( 'type' => 'bool', 'default' => false ),
+			'woo_notify'            => array(
+				'type'    => 'bool',
+				'default' => false,
+			),
 			// Which order statuses trigger a LINE message, as a JSON array of
 			// status slugs without the wc- prefix.
-			'woo_notify_statuses'  => array( 'type' => 'json', 'default' => array( 'processing', 'completed' ) ),
-			'woo_login_buttons'    => array( 'type' => 'bool', 'default' => true ),
-			'woo_account_tab'      => array( 'type' => 'bool', 'default' => true ),
-			'member_card'          => array( 'type' => 'bool', 'default' => true ),
+			'woo_notify_statuses'   => array(
+				'type'    => 'json',
+				'default' => array( 'processing', 'completed' ),
+			),
+			'woo_login_buttons'     => array(
+				'type'    => 'bool',
+				'default' => true,
+			),
+			'woo_account_tab'       => array(
+				'type'    => 'bool',
+				'default' => true,
+			),
+			'member_card'           => array(
+				'type'    => 'bool',
+				'default' => true,
+			),
 			// Seconds to wait before notifying, so a status set by an
 			// automation has settled before the customer hears about it.
-			'woo_notify_delay'     => array( 'type' => 'int', 'default' => 0 ),
+			'woo_notify_delay'      => array(
+				'type'    => 'int',
+				'default' => 0,
+			),
 			// Shipping notifications are worth delaying until the logistics
 			// plugin has written the tracking number, which it usually does a
 			// moment after the status changes.
-			'woo_wait_for_tracking' => array( 'type' => 'bool', 'default' => true ),
-			'woo_tracking_status'  => array( 'type' => 'string', 'default' => 'processing' ),
-			'woo_tracking_delay'   => array( 'type' => 'int', 'default' => 60 ),
-			'woo_tracking_retries' => array( 'type' => 'int', 'default' => 3 ),
-			'woo_history_days'     => array( 'type' => 'int', 'default' => 180 ),
+			'woo_wait_for_tracking' => array(
+				'type'    => 'bool',
+				'default' => true,
+			),
+			'woo_tracking_status'   => array(
+				'type'    => 'string',
+				'default' => 'processing',
+			),
+			'woo_tracking_delay'    => array(
+				'type'    => 'int',
+				'default' => 60,
+			),
+			'woo_tracking_retries'  => array(
+				'type'    => 'int',
+				'default' => 3,
+			),
+			'woo_history_days'      => array(
+				'type'    => 'int',
+				'default' => 180,
+			),
 
 			// --- Inbox ---------------------------------------------------------------
-			'inbox_enabled'        => array( 'type' => 'bool', 'default' => true ),
-			'inbox_retention_days' => array( 'type' => 'int', 'default' => 180 ),
+			'inbox_enabled'         => array(
+				'type'    => 'bool',
+				'default' => true,
+			),
+			'inbox_retention_days'  => array(
+				'type'    => 'int',
+				'default' => 180,
+			),
 
 			// --- Housekeeping ---------------------------------------------------------
 			// Warning, not error: the failures that actually strand an
 			// administrator during setup -- a rejected webhook signature, a
 			// profile that cannot be fetched, a rate limit -- are warnings.
 			// Defaulting to error hid exactly the messages worth reading.
-			'log_level'            => array( 'type' => 'enum', 'default' => 'warning', 'enum' => array( 'debug', 'info', 'warning', 'error', 'off' ) ),
-			'log_retention_days'   => array( 'type' => 'int', 'default' => 30 ),
-			'db_version'           => array( 'type' => 'string', 'default' => '0' ),
+			'log_level'             => array(
+				'type'    => 'enum',
+				'default' => 'warning',
+				'enum'    => array( 'debug', 'info', 'warning', 'error', 'off' ),
+			),
+			'log_retention_days'    => array(
+				'type'    => 'int',
+				'default' => 30,
+			),
+			'db_version'            => array(
+				'type'    => 'string',
+				'default' => '0',
+			),
 		);
 	}
 
@@ -147,7 +324,10 @@ class Options {
 		}
 
 		$schema  = self::schema();
-		$spec    = isset( $schema[ $key ] ) ? $schema[ $key ] : array( 'type' => 'string', 'default' => '' );
+		$spec    = isset( $schema[ $key ] ) ? $schema[ $key ] : array(
+			'type'    => 'string',
+			'default' => '',
+		);
 		$default = null !== $fallback ? $fallback : $spec['default'];
 
 		$raw = get_option( self::PREFIX . $key, null );
@@ -175,7 +355,10 @@ class Options {
 	 */
 	public static function set( string $key, $value ): bool {
 		$schema = self::schema();
-		$spec   = isset( $schema[ $key ] ) ? $schema[ $key ] : array( 'type' => 'string', 'default' => '' );
+		$spec   = isset( $schema[ $key ] ) ? $schema[ $key ] : array(
+			'type'    => 'string',
+			'default' => '',
+		);
 
 		$clean = self::sanitize( $value, $spec );
 

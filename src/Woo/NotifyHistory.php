@@ -176,7 +176,7 @@ class NotifyHistory {
 
 		return (int) Db::query(
 			Db::prepare(
-				"DELETE FROM %i WHERE created_at < %s",
+				'DELETE FROM %i WHERE created_at < %s',
 				$table,
 				gmdate( 'Y-m-d H:i:s', time() - ( $days * DAY_IN_SECONDS ) )
 			)

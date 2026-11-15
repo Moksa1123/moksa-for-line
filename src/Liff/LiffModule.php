@@ -96,7 +96,12 @@ class LiffModule {
 		$existing = self::endpoint_page_id();
 
 		if ( $existing > 0 ) {
-			wp_send_json_success( array( 'url' => get_permalink( $existing ), 'created' => false ) );
+			wp_send_json_success(
+				array(
+					'url'     => get_permalink( $existing ),
+					'created' => false,
+				)
+			);
 		}
 
 		$id = wp_insert_post(
@@ -114,7 +119,12 @@ class LiffModule {
 
 		delete_transient( 'mofoline_liff_page' );
 
-		wp_send_json_success( array( 'url' => get_permalink( (int) $id ), 'created' => true ) );
+		wp_send_json_success(
+			array(
+				'url'     => get_permalink( (int) $id ),
+				'created' => true,
+			)
+		);
 	}
 
 	public function register_routes(): void {
@@ -126,7 +136,10 @@ class LiffModule {
 				'callback'            => array( $this, 'handle_session' ),
 				'permission_callback' => array( $this, 'verify_visitor' ),
 				'args'                => array(
-					'id_token' => array( 'required' => true, 'type' => 'string' ),
+					'id_token' => array(
+						'required' => true,
+						'type'     => 'string',
+					),
 				),
 			)
 		);
@@ -139,8 +152,14 @@ class LiffModule {
 				'callback'            => array( $this, 'handle_message' ),
 				'permission_callback' => array( $this, 'verify_visitor' ),
 				'args'                => array(
-					'id_token' => array( 'required' => true, 'type' => 'string' ),
-					'message'  => array( 'required' => true, 'type' => 'string' ),
+					'id_token' => array(
+						'required' => true,
+						'type'     => 'string',
+					),
+					'message'  => array(
+						'required' => true,
+						'type'     => 'string',
+					),
 				),
 			)
 		);
@@ -322,7 +341,7 @@ class LiffModule {
 		// the audience -- not the Messaging API one.
 		$channel_id = (string) Options::get( 'channel_id' );
 
-		$response = wp_remote_post(
+		$response = wp_safe_remote_post(
 			self::VERIFY_URL,
 			array(
 				'timeout' => 15,

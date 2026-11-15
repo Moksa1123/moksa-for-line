@@ -118,17 +118,17 @@ class AdminModule {
 	 * Without this, editing a template collapses the LINE menu and highlights
 	 * Posts, because the screen is technically a post type editor.
 	 *
-	 * @param string $parent Current parent menu slug.
+	 * @param string $parent_file Current parent menu slug.
 	 * @return string
 	 */
-	public function keep_menu_open( $parent ) {
+	public function keep_menu_open( $parent_file ) {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 
 		if ( $screen && \Mofoline\Woo\NotifyTemplates::POST_TYPE === $screen->post_type ) {
 			return self::SLUG;
 		}
 
-		return $parent;
+		return $parent_file;
 	}
 
 	/**
@@ -243,137 +243,137 @@ class AdminModule {
 			'mofoline-admin',
 			'mofoline',
 			array(
-				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+				'ajaxUrl'  => admin_url( 'admin-ajax.php' ),
 				'siteName' => get_bloginfo( 'name' ),
 				'siteUrl'  => home_url(),
-				'nonce'   => wp_create_nonce( 'mofoline_admin' ),
-				'strings' => array(
-					'saved'        => __( 'Saved.', 'moksa-for-line' ),
-					'copied'       => __( 'Copied', 'moksa-for-line' ),
-					'templateButton' => __( 'Button', 'moksa-for-line' ),
-					'templateYes'  => __( 'Yes', 'moksa-for-line' ),
-					'templateNo'   => __( 'No', 'moksa-for-line' ),
-					'templateQuestion' => __( 'The question', 'moksa-for-line' ),
-					'templateText' => __( 'Text', 'moksa-for-line' ),
-					'templateAddButton' => __( '+ Add a button', 'moksa-for-line' ),
-					'templateTooMany' => __( 'A carousel holds at most 10 cards.', 'moksa-for-line' ),
-					'templateLastCard' => __( 'A template needs at least one card.', 'moksa-for-line' ),
+				'nonce'    => wp_create_nonce( 'mofoline_admin' ),
+				'strings'  => array(
+					'saved'                 => __( 'Saved.', 'moksa-for-line' ),
+					'copied'                => __( 'Copied', 'moksa-for-line' ),
+					'templateButton'        => __( 'Button', 'moksa-for-line' ),
+					'templateYes'           => __( 'Yes', 'moksa-for-line' ),
+					'templateNo'            => __( 'No', 'moksa-for-line' ),
+					'templateQuestion'      => __( 'The question', 'moksa-for-line' ),
+					'templateText'          => __( 'Text', 'moksa-for-line' ),
+					'templateAddButton'     => __( '+ Add a button', 'moksa-for-line' ),
+					'templateTooMany'       => __( 'A carousel holds at most 10 cards.', 'moksa-for-line' ),
+					'templateLastCard'      => __( 'A template needs at least one card.', 'moksa-for-line' ),
 					// The inbox updates a conversation's state without reloading,
 					// so it needs the same words the server-rendered pill uses.
-					'conversationStatus' => array(
+					'conversationStatus'    => array(
 						'bot'    => __( 'bot', 'moksa-for-line' ),
 						'human'  => __( 'human', 'moksa-for-line' ),
 						'closed' => __( 'closed', 'moksa-for-line' ),
 					),
 					/* translators: %d: number of cards in the carousel. */
-					'carouselCount' => __( '%d cards. The customer swipes sideways to reach the rest.', 'moksa-for-line' ),
-					'cardTitle'    => __( 'Headline', 'moksa-for-line' ),
-					'productsNone' => __( 'No products found.', 'moksa-for-line' ),
-					'productsOutOfStock' => __( 'Out of stock', 'moksa-for-line' ),
+					'carouselCount'         => __( '%d cards. The customer swipes sideways to reach the rest.', 'moksa-for-line' ),
+					'cardTitle'             => __( 'Headline', 'moksa-for-line' ),
+					'productsNone'          => __( 'No products found.', 'moksa-for-line' ),
+					'productsOutOfStock'    => __( 'Out of stock', 'moksa-for-line' ),
 					/* translators: 1: how many chosen, 2: the limit. */
-					'productsChosen' => __( '%1$d of %2$d chosen', 'moksa-for-line' ),
-					'productsReplace' => __( 'Replace the current cards with these products?', 'moksa-for-line' ),
-					'cardBody'     => __( 'Text under it', 'moksa-for-line' ),
-					'cardHero'     => __( 'Image URL', 'moksa-for-line' ),
-					'cardButtonLabel' => __( 'Button label', 'moksa-for-line' ),
-					'cardButtonUri' => __( 'Button link', 'moksa-for-line' ),
-					'cardButton'   => __( 'Find out more', 'moksa-for-line' ),
-					'cardNewTitle' => __( 'New card', 'moksa-for-line' ),
+					'productsChosen'        => __( '%1$d of %2$d chosen', 'moksa-for-line' ),
+					'productsReplace'       => __( 'Replace the current cards with these products?', 'moksa-for-line' ),
+					'cardBody'              => __( 'Text under it', 'moksa-for-line' ),
+					'cardHero'              => __( 'Image URL', 'moksa-for-line' ),
+					'cardButtonLabel'       => __( 'Button label', 'moksa-for-line' ),
+					'cardButtonUri'         => __( 'Button link', 'moksa-for-line' ),
+					'cardButton'            => __( 'Find out more', 'moksa-for-line' ),
+					'cardNewTitle'          => __( 'New card', 'moksa-for-line' ),
 					/* translators: %d: card position in the carousel. */
-					'cardUntitled' => __( 'Card %d', 'moksa-for-line' ),
-					'cardMoveLeft' => __( 'Move left', 'moksa-for-line' ),
-					'cardMoveRight' => __( 'Move right', 'moksa-for-line' ),
-					'cardDuplicate' => __( 'Duplicate', 'moksa-for-line' ),
-					'cardRemove'   => __( 'Remove this card?', 'moksa-for-line' ),
-					'cardTooMany'  => __( 'A carousel holds at most 12 cards.', 'moksa-for-line' ),
-					'cardDropOthers' => __( 'Keep only the card you are editing and remove the rest?', 'moksa-for-line' ),
-					'cardNone'     => __( 'No cards yet. Add the first one below.', 'moksa-for-line' ),
-					'cardUnreadable' => __( 'This message is not a card or a carousel, so it can only be edited as JSON.', 'moksa-for-line' ),
-					'cardCustom'   => __( 'This card has a layout these fields cannot describe, so it is edited as JSON below. Nothing here will change it.', 'moksa-for-line' ),
-					'cardFieldsNote' => __( 'These cover the common card. Anything else -- extra rows, colours, more buttons -- is edited in the JSON.', 'moksa-for-line' ),
-					'flowPrompt'   => __( 'What the bot asks', 'moksa-for-line' ),
-					'flowAnswerType' => __( 'Answer', 'moksa-for-line' ),
-					'flowKey'      => __( 'Stored as', 'moksa-for-line' ),
-					'flowChoices'  => __( 'Buttons, one per line', 'moksa-for-line' ),
-					'flowMoveUp'   => __( 'Move up', 'moksa-for-line' ),
-					'flowMoveDown' => __( 'Move down', 'moksa-for-line' ),
-					'flowDuplicate' => __( 'Duplicate', 'moksa-for-line' ),
-					'flowDeleteStep' => __( 'Remove this question?', 'moksa-for-line' ),
-					'flowNoSteps'  => __( 'No questions yet. Add the first one below.', 'moksa-for-line' ),
-					'flowPromptMissing' => __( '(no question yet)', 'moksa-for-line' ),
-					'flowSampleText' => __( 'Their answer', 'moksa-for-line' ),
-					'flowCancel'   => __( 'Cancel', 'moksa-for-line' ),
-					'flowBadJson'  => __( 'That JSON cannot be read, so the questions below are not showing it.', 'moksa-for-line' ),
+					'cardUntitled'          => __( 'Card %d', 'moksa-for-line' ),
+					'cardMoveLeft'          => __( 'Move left', 'moksa-for-line' ),
+					'cardMoveRight'         => __( 'Move right', 'moksa-for-line' ),
+					'cardDuplicate'         => __( 'Duplicate', 'moksa-for-line' ),
+					'cardRemove'            => __( 'Remove this card?', 'moksa-for-line' ),
+					'cardTooMany'           => __( 'A carousel holds at most 12 cards.', 'moksa-for-line' ),
+					'cardDropOthers'        => __( 'Keep only the card you are editing and remove the rest?', 'moksa-for-line' ),
+					'cardNone'              => __( 'No cards yet. Add the first one below.', 'moksa-for-line' ),
+					'cardUnreadable'        => __( 'This message is not a card or a carousel, so it can only be edited as JSON.', 'moksa-for-line' ),
+					'cardCustom'            => __( 'This card has a layout these fields cannot describe, so it is edited as JSON below. Nothing here will change it.', 'moksa-for-line' ),
+					'cardFieldsNote'        => __( 'These cover the common card. Anything else -- extra rows, colours, more buttons -- is edited in the JSON.', 'moksa-for-line' ),
+					'flowPrompt'            => __( 'What the bot asks', 'moksa-for-line' ),
+					'flowAnswerType'        => __( 'Answer', 'moksa-for-line' ),
+					'flowKey'               => __( 'Stored as', 'moksa-for-line' ),
+					'flowChoices'           => __( 'Buttons, one per line', 'moksa-for-line' ),
+					'flowMoveUp'            => __( 'Move up', 'moksa-for-line' ),
+					'flowMoveDown'          => __( 'Move down', 'moksa-for-line' ),
+					'flowDuplicate'         => __( 'Duplicate', 'moksa-for-line' ),
+					'flowDeleteStep'        => __( 'Remove this question?', 'moksa-for-line' ),
+					'flowNoSteps'           => __( 'No questions yet. Add the first one below.', 'moksa-for-line' ),
+					'flowPromptMissing'     => __( '(no question yet)', 'moksa-for-line' ),
+					'flowSampleText'        => __( 'Their answer', 'moksa-for-line' ),
+					'flowCancel'            => __( 'Cancel', 'moksa-for-line' ),
+					'flowBadJson'           => __( 'That JSON cannot be read, so the questions below are not showing it.', 'moksa-for-line' ),
 					/* translators: %d: question number. */
-					'flowNoPrompt' => __( 'Question %d has nothing to ask.', 'moksa-for-line' ),
+					'flowNoPrompt'          => __( 'Question %d has nothing to ask.', 'moksa-for-line' ),
 					/* translators: 1: first question number, 2: second question number, 3: the key. */
-					'flowDuplicateKey' => __( 'Questions %1$d and %2$d both store their answer as "%3$s", so the second overwrites the first.', 'moksa-for-line' ),
+					'flowDuplicateKey'      => __( 'Questions %1$d and %2$d both store their answer as "%3$s", so the second overwrites the first.', 'moksa-for-line' ),
 					/* translators: %d: question number. */
-					'flowNoChoices' => __( 'Question %d offers buttons but none are listed.', 'moksa-for-line' ),
+					'flowNoChoices'         => __( 'Question %d offers buttons but none are listed.', 'moksa-for-line' ),
 					/* translators: 1: question number, 2: how many buttons, 3: how many are sent. */
-					'flowTooManyChoices' => __( 'Question %1$d has %2$d buttons. LINE allows 13 including the Cancel button, so only the first %3$d are sent.', 'moksa-for-line' ),
+					'flowTooManyChoices'    => __( 'Question %1$d has %2$d buttons. LINE allows 13 including the Cancel button, so only the first %3$d are sent.', 'moksa-for-line' ),
 					/* translators: 1: the button label, 2: question number, 3: the limit. */
-					'flowLongChoice' => __( 'Button "%1$s" on question %2$d is longer than the %3$d characters LINE shows, and is cut.', 'moksa-for-line' ),
-					'sampleName'   => _x( 'Ming', 'sample customer name shown in previews', 'moksa-for-line' ),
-					'replyEmpty'   => __( 'Nothing to reply with yet.', 'moksa-for-line' ),
+					'flowLongChoice'        => __( 'Button "%1$s" on question %2$d is longer than the %3$d characters LINE shows, and is cut.', 'moksa-for-line' ),
+					'sampleName'            => _x( 'Ming', 'sample customer name shown in previews', 'moksa-for-line' ),
+					'replyEmpty'            => __( 'Nothing to reply with yet.', 'moksa-for-line' ),
 					/* translators: 1: reply type, 2: the chosen item. */
-					'replyReference' => __( '%1$s: %2$s', 'moksa-for-line' ),
+					'replyReference'        => __( '%1$s: %2$s', 'moksa-for-line' ),
 					/* translators: 1: characters used, 2: the limit. */
-					'charactersUsed' => __( '%1$s of %2$s characters', 'moksa-for-line' ),
+					'charactersUsed'        => __( '%1$s of %2$s characters', 'moksa-for-line' ),
 					/* translators: %s: Flex template name. */
-					'flexAttached' => __( 'Plus the Flex card "%s", drawn below this message.', 'moksa-for-line' ),
-					'broadcastEmpty' => __( 'Nothing to send yet.', 'moksa-for-line' ),
-					'sendAgain'    => __( 'Send again', 'moksa-for-line' ),
-					'confirmResend' => __( 'Send this notification to the customer again?', 'moksa-for-line' ),
-					'copyFailed'   => __( 'Could not copy -- select it and copy by hand', 'moksa-for-line' ),
+					'flexAttached'          => __( 'Plus the Flex card "%s", drawn below this message.', 'moksa-for-line' ),
+					'broadcastEmpty'        => __( 'Nothing to send yet.', 'moksa-for-line' ),
+					'sendAgain'             => __( 'Send again', 'moksa-for-line' ),
+					'confirmResend'         => __( 'Send this notification to the customer again?', 'moksa-for-line' ),
+					'copyFailed'            => __( 'Could not copy -- select it and copy by hand', 'moksa-for-line' ),
 					/* translators: %d: how many messages arrived. */
-					'newMessages'  => __( '%d new messages', 'moksa-for-line' ),
-					'confirmClearLogs' => __( 'Delete every entry in the plugin log? The log is only used for diagnosis, so nothing else is lost.', 'moksa-for-line' ),
-					'altTextEmpty' => __( '(no fallback text -- the notification would be blank)', 'moksa-for-line' ),
-					'altTextMissing' => __( 'Fallback text is empty. The chat list and the push notification would show nothing.', 'moksa-for-line' ),
+					'newMessages'           => __( '%d new messages', 'moksa-for-line' ),
+					'confirmClearLogs'      => __( 'Delete every entry in the plugin log? The log is only used for diagnosis, so nothing else is lost.', 'moksa-for-line' ),
+					'altTextEmpty'          => __( '(no fallback text -- the notification would be blank)', 'moksa-for-line' ),
+					'altTextMissing'        => __( 'Fallback text is empty. The chat list and the push notification would show nothing.', 'moksa-for-line' ),
 					/* translators: %d: character count. */
-					'altTextTooLong' => __( 'Fallback text is %d characters. LINE allows 1500 and cuts the rest.', 'moksa-for-line' ),
+					'altTextTooLong'        => __( 'Fallback text is %d characters. LINE allows 1500 and cuts the rest.', 'moksa-for-line' ),
 					/* translators: 1: the text, 2: measured contrast ratio, 3: required ratio. */
-					'contrastWarning' => __( '"%1$s" has a contrast ratio of %2$s against its background; %3$s is the readable minimum.', 'moksa-for-line' ),
-					'failed'       => __( 'That did not work.', 'moksa-for-line' ),
-					'confirmYes'   => __( 'Yes, do it', 'moksa-for-line' ),
-					'confirmDeleteAction' => _x( 'Delete', 'confirmation button', 'moksa-for-line' ),
-					'confirmSendAction' => _x( 'Send', 'confirmation button', 'moksa-for-line' ),
-					'confirmClearAction' => _x( 'Clear', 'confirmation button', 'moksa-for-line' ),
-					'confirmReplaceAction' => _x( 'Replace', 'confirmation button', 'moksa-for-line' ),
+					'contrastWarning'       => __( '"%1$s" has a contrast ratio of %2$s against its background; %3$s is the readable minimum.', 'moksa-for-line' ),
+					'failed'                => __( 'That did not work.', 'moksa-for-line' ),
+					'confirmYes'            => __( 'Yes, do it', 'moksa-for-line' ),
+					'confirmDeleteAction'   => _x( 'Delete', 'confirmation button', 'moksa-for-line' ),
+					'confirmSendAction'     => _x( 'Send', 'confirmation button', 'moksa-for-line' ),
+					'confirmClearAction'    => _x( 'Clear', 'confirmation button', 'moksa-for-line' ),
+					'confirmReplaceAction'  => _x( 'Replace', 'confirmation button', 'moksa-for-line' ),
 					'productsReplaceAction' => _x( 'Replace', 'confirmation button', 'moksa-for-line' ),
-					'confirmClearAreas' => __( 'Remove every area from this menu?', 'moksa-for-line' ),
-					'dismiss'      => __( 'Dismiss', 'moksa-for-line' ),
-					'confirmNo'    => __( 'Cancel', 'moksa-for-line' ),
-					'confirmDelete' => __( 'Delete this permanently?', 'moksa-for-line' ),
-					'confirmDeleteDefault' => __( 'This is the default rich menu. Deleting it takes the menu away from every customer at once, until you make another one the default. Delete it anyway?', 'moksa-for-line' ),
-					'publishing'   => __( 'Publishing to LINE...', 'moksa-for-line' ),
-					'working'      => __( 'Working...', 'moksa-for-line' ),
-					'chooseImage'  => __( 'Rich menu image', 'moksa-for-line' ),
-					'editing'      => __( 'Editing', 'moksa-for-line' ),
-					'menu'         => __( 'Menu', 'moksa-for-line' ),
-					'area'         => __( 'Area', 'moksa-for-line' ),
-					'pickAnArea'   => __( 'Drag on the image to add an area, or click one to edit it.', 'moksa-for-line' ),
-					'actionType'   => __( 'When tapped', 'moksa-for-line' ),
-					'actionLabel'  => __( 'Label', 'moksa-for-line' ),
-					'actionMessage' => __( 'Send a message', 'moksa-for-line' ),
-					'actionUri'    => __( 'Open a link', 'moksa-for-line' ),
-					'actionPostback' => __( 'Send a hidden command (postback)', 'moksa-for-line' ),
-					'actionSwitch' => __( 'Switch to another tab', 'moksa-for-line' ),
-					'actionUriValue' => __( 'Link', 'moksa-for-line' ),
-					'actionText'   => __( 'Message the customer sends', 'moksa-for-line' ),
-					'actionAlias'  => __( 'Tab to switch to', 'moksa-for-line' ),
-					'actionData'   => __( 'Postback data', 'moksa-for-line' ),
-					'noTabs'       => __( 'No other menus in this tab group yet', 'moksa-for-line' ),
-					'deleteArea'   => __( 'Delete this area', 'moksa-for-line' ),
-					'nudgeHint'    => __( 'Arrow keys nudge by 1 pixel, with Shift by 10.', 'moksa-for-line' ),
-					'replaceAreas' => __( 'Replace the current areas with this layout?', 'moksa-for-line' ),
+					'confirmClearAreas'     => __( 'Remove every area from this menu?', 'moksa-for-line' ),
+					'dismiss'               => __( 'Dismiss', 'moksa-for-line' ),
+					'confirmNo'             => __( 'Cancel', 'moksa-for-line' ),
+					'confirmDelete'         => __( 'Delete this permanently?', 'moksa-for-line' ),
+					'confirmDeleteDefault'  => __( 'This is the default rich menu. Deleting it takes the menu away from every customer at once, until you make another one the default. Delete it anyway?', 'moksa-for-line' ),
+					'publishing'            => __( 'Publishing to LINE...', 'moksa-for-line' ),
+					'working'               => __( 'Working...', 'moksa-for-line' ),
+					'chooseImage'           => __( 'Rich menu image', 'moksa-for-line' ),
+					'editing'               => __( 'Editing', 'moksa-for-line' ),
+					'menu'                  => __( 'Menu', 'moksa-for-line' ),
+					'area'                  => __( 'Area', 'moksa-for-line' ),
+					'pickAnArea'            => __( 'Drag on the image to add an area, or click one to edit it.', 'moksa-for-line' ),
+					'actionType'            => __( 'When tapped', 'moksa-for-line' ),
+					'actionLabel'           => __( 'Label', 'moksa-for-line' ),
+					'actionMessage'         => __( 'Send a message', 'moksa-for-line' ),
+					'actionUri'             => __( 'Open a link', 'moksa-for-line' ),
+					'actionPostback'        => __( 'Send a hidden command (postback)', 'moksa-for-line' ),
+					'actionSwitch'          => __( 'Switch to another tab', 'moksa-for-line' ),
+					'actionUriValue'        => __( 'Link', 'moksa-for-line' ),
+					'actionText'            => __( 'Message the customer sends', 'moksa-for-line' ),
+					'actionAlias'           => __( 'Tab to switch to', 'moksa-for-line' ),
+					'actionData'            => __( 'Postback data', 'moksa-for-line' ),
+					'noTabs'                => __( 'No other menus in this tab group yet', 'moksa-for-line' ),
+					'deleteArea'            => __( 'Delete this area', 'moksa-for-line' ),
+					'nudgeHint'             => __( 'Arrow keys nudge by 1 pixel, with Shift by 10.', 'moksa-for-line' ),
+					'replaceAreas'          => __( 'Replace the current areas with this layout?', 'moksa-for-line' ),
 					/* translators: %s: list of overlapping area numbers. */
-					'areasOverlap' => __( 'Areas %s overlap. LINE uses whichever comes first, which is rarely what you want.', 'moksa-for-line' ),
+					'areasOverlap'          => __( 'Areas %s overlap. LINE uses whichever comes first, which is rarely what you want.', 'moksa-for-line' ),
 					/* translators: %d: maximum number of areas. */
-					'tooManyAreas' => __( 'LINE allows at most %d areas; the extra ones will be dropped.', 'moksa-for-line' ),
+					'tooManyAreas'          => __( 'LINE allows at most %d areas; the extra ones will be dropped.', 'moksa-for-line' ),
 					/* translators: %d: number of areas without a destination. */
-					'areasIncomplete' => __( '%d area(s) have no destination set yet.', 'moksa-for-line' ),
+					'areasIncomplete'       => __( '%d area(s) have no destination set yet.', 'moksa-for-line' ),
 				),
 			)
 		);
@@ -496,14 +496,14 @@ class AdminModule {
 				'done'  => \Mofoline\Pay\LinePayClient::is_configured(),
 				'label' => __( 'LINE Pay credentials present', 'moksa-for-line' ),
 				'hint'  => __( 'Add the LINE Pay Channel ID and Channel Secret.', 'moksa-for-line' ),
-			'fix'   => $tab( 'pay' ),
+				'fix'   => $tab( 'pay' ),
 			);
 
 			$items[] = array(
 				'done'  => ! Options::get( 'pay_sandbox' ),
 				'label' => __( 'LINE Pay is in production mode', 'moksa-for-line' ),
 				'hint'  => __( 'Sandbox mode is on, so no real money moves. Turn it off when you go live.', 'moksa-for-line' ),
-			'fix'   => $tab( 'pay' ),
+				'fix'   => $tab( 'pay' ),
 			);
 		}
 
@@ -792,7 +792,7 @@ class AdminModule {
 
 		$table = \Mofoline\Support\Logger::table();
 
-		$removed = (int) Db::query( Db::prepare( "DELETE FROM %i", $table ) );
+		$removed = (int) Db::query( Db::prepare( 'DELETE FROM %i', $table ) );
 
 		wp_send_json_success(
 			array(
@@ -856,10 +856,10 @@ class AdminModule {
 			wp_send_json_error( array( 'message' => __( 'You cannot send broadcasts.', 'moksa-for-line' ) ), 403 );
 		}
 
-		$mode     = Ajax::key( 'mode', 'test' );
-		$body     = Ajax::textarea( 'message' );
-		$flex_id  = Ajax::int( 'flex_id' );
-		$target   = Ajax::text( 'line_user_id' );
+		$mode    = Ajax::key( 'mode', 'test' );
+		$body    = Ajax::textarea( 'message' );
+		$flex_id = Ajax::int( 'flex_id' );
+		$target  = Ajax::text( 'line_user_id' );
 
 		$messages = array();
 

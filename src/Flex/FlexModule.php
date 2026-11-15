@@ -240,8 +240,8 @@ class FlexModule {
 			'card'    => array(
 				'label'    => __( 'Image card with a button', 'moksa-for-line' ),
 				'contents' => array(
-					'type' => 'bubble',
-					'hero' => array(
+					'type'   => 'bubble',
+					'hero'   => array(
 						'type'        => 'image',
 						// The site's own icon, not a third-party placeholder
 						// service: the one this used has since shut down, so
@@ -252,7 +252,7 @@ class FlexModule {
 						'aspectRatio' => '20:13',
 						'aspectMode'  => 'cover',
 					),
-					'body' => array(
+					'body'   => array(
 						'type'     => 'box',
 						'layout'   => 'vertical',
 						'spacing'  => 'sm',
@@ -317,8 +317,18 @@ class FlexModule {
 								'type'     => 'box',
 								'layout'   => 'horizontal',
 								'contents' => array(
-									array( 'type' => 'text', 'text' => __( 'Total', 'moksa-for-line' ), 'size' => 'sm', 'color' => '#767676' ),
-									array( 'type' => 'text', 'text' => 'NT$0', 'size' => 'sm', 'align' => 'end' ),
+									array(
+										'type'  => 'text',
+										'text'  => __( 'Total', 'moksa-for-line' ),
+										'size'  => 'sm',
+										'color' => '#767676',
+									),
+									array(
+										'type'  => 'text',
+										'text'  => 'NT$0',
+										'size'  => 'sm',
+										'align' => 'end',
+									),
 								),
 							),
 						),

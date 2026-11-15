@@ -175,11 +175,11 @@ class EventQueue {
 
 		if ( '' !== $status ) {
 			return (array) Db::get_results(
-				Db::prepare( "SELECT * FROM %i WHERE status = %s ORDER BY id DESC LIMIT %d", $table, $status, $limit )
+				Db::prepare( 'SELECT * FROM %i WHERE status = %s ORDER BY id DESC LIMIT %d', $table, $status, $limit )
 			);
 		}
 
-		return (array) Db::get_results( Db::prepare( "SELECT * FROM %i ORDER BY id DESC LIMIT %d", $table, $limit ) );
+		return (array) Db::get_results( Db::prepare( 'SELECT * FROM %i ORDER BY id DESC LIMIT %d', $table, $limit ) );
 	}
 
 	/**
@@ -239,6 +239,6 @@ class EventQueue {
 	public static function has_any(): bool {
 		$table = self::table();
 
-		return (bool) Db::get_var( Db::prepare( "SELECT id FROM %i LIMIT 1", $table ) );
+		return (bool) Db::get_var( Db::prepare( 'SELECT id FROM %i LIMIT 1', $table ) );
 	}
 }

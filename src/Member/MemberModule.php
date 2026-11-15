@@ -169,8 +169,8 @@ class MemberModule {
 		Logger::info(
 			'A membership card was opened at the counter',
 			array(
-				'member'   => $user_id,
-				'staff'    => get_current_user_id(),
+				'member' => $user_id,
+				'staff'  => get_current_user_id(),
 			),
 			'member'
 		);
@@ -260,7 +260,10 @@ class MemberModule {
 				<?php endif; ?>
 
 				<?php if ( $linked && \Mofoline\Inbox\InboxModule::can_manage() ) : ?>
-					<a class="moksa-scan__action" href="<?php echo esc_url( add_query_arg(
+					<a class="moksa-scan__action" href="
+					<?php
+					echo esc_url(
+						add_query_arg(
 							array(
 								'page' => AdminModule::SLUG . '-inbox',
 								// The inbox has no per-user route; its search
@@ -268,7 +271,10 @@ class MemberModule {
 								's'    => (string) $record->line_user_id,
 							),
 							admin_url( 'admin.php' )
-						) ); ?>">
+						)
+					);
+					?>
+						">
 						<?php esc_html_e( 'Message on LINE', 'moksa-for-line' ); ?>
 					</a>
 				<?php endif; ?>
@@ -484,18 +490,18 @@ class MemberModule {
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<meta name="robots" content="noindex, nofollow" />
 	<title><?php echo esc_html( $title . ' — ' . get_bloginfo( 'name' ) ); ?></title>
-	<?php
-	// Enqueued and then printed, rather than written as a tag. This page has no
-	// theme and calls no wp_head(), so nothing would otherwise print it -- and a
-	// hand-written <link> is one of the things the directory's scan rejects.
-	wp_enqueue_style(
-		'mofoline-member',
-		MOFOLINE_URL . 'assets/css/member.css',
-		array(),
-		AdminModule::asset_version( 'assets/css/member.css' )
-	);
-	wp_print_styles( 'mofoline-member' );
-	?>
+		<?php
+		// Enqueued and then printed, rather than written as a tag. This page has no
+		// theme and calls no wp_head(), so nothing would otherwise print it -- and a
+		// hand-written <link> is one of the things the directory's scan rejects.
+		wp_enqueue_style(
+			'mofoline-member',
+			MOFOLINE_URL . 'assets/css/member.css',
+			array(),
+			AdminModule::asset_version( 'assets/css/member.css' )
+		);
+		wp_print_styles( 'mofoline-member' );
+		?>
 </head>
 <body class="moksa-scan-body">
 		<?php

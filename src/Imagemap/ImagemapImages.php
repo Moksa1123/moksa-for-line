@@ -78,7 +78,7 @@ class ImagemapImages {
 			);
 		}
 
-		$size = @getimagesize( $source );
+		$size = wp_getimagesize( $source );
 
 		if ( ! $size || empty( $size[0] ) ) {
 			return new WP_Error(
@@ -201,7 +201,10 @@ class ImagemapImages {
 		if ( ! file_exists( $file ) ) {
 			Logger::warning(
 				'LINE asked for an imagemap size that has not been cut',
-				array( 'imagemap' => $imagemap_id, 'width' => $width ),
+				array(
+					'imagemap' => $imagemap_id,
+					'width'    => $width,
+				),
 				'imagemap'
 			);
 

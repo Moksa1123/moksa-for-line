@@ -58,7 +58,7 @@ abstract class Repository {
 
 		$table = static::table();
 
-		return Db::get_row( Db::prepare( "SELECT * FROM %i WHERE id = %d", $table, $id ) );
+		return Db::get_row( Db::prepare( 'SELECT * FROM %i WHERE id = %d', $table, $id ) );
 	}
 
 	/**
@@ -139,6 +139,6 @@ abstract class Repository {
 	public static function count(): int {
 		$table = static::table();
 
-		return (int) Db::get_var( Db::prepare( "SELECT COUNT(*) FROM %i", $table ) );
+		return (int) Db::get_var( Db::prepare( 'SELECT COUNT(*) FROM %i', $table ) );
 	}
 }

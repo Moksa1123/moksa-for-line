@@ -32,7 +32,7 @@ class Users {
 	public static function by_line_id( string $line_user_id ) {
 		$table = self::table();
 
-		return Db::get_row( Db::prepare( "SELECT * FROM %i WHERE line_user_id = %s", $table, $line_user_id ) );
+		return Db::get_row( Db::prepare( 'SELECT * FROM %i WHERE line_user_id = %s', $table, $line_user_id ) );
 	}
 
 	/**
@@ -48,7 +48,7 @@ class Users {
 
 		$table = self::table();
 
-		return Db::get_row( Db::prepare( "SELECT * FROM %i WHERE wp_user_id = %d", $table, $wp_user_id ) );
+		return Db::get_row( Db::prepare( 'SELECT * FROM %i WHERE wp_user_id = %d', $table, $wp_user_id ) );
 	}
 
 	/**
@@ -80,8 +80,8 @@ class Users {
 
 		foreach ( $writable as $column => $spec ) {
 			if ( array_key_exists( $column, $fields ) ) {
-				$data[ $column ]  = $fields[ $column ];
-				$format[]         = $spec;
+				$data[ $column ] = $fields[ $column ];
+				$format[]        = $spec;
 			}
 		}
 
@@ -126,7 +126,10 @@ class Users {
 	public static function unlink( int $wp_user_id ): void {
 		Db::update(
 			self::table(),
-			array( 'wp_user_id' => 0, 'updated_at' => current_time( 'mysql', true ) ),
+			array(
+				'wp_user_id' => 0,
+				'updated_at' => current_time( 'mysql', true ),
+			),
 			array( 'wp_user_id' => $wp_user_id ),
 			array( '%d', '%s' ),
 			array( '%d' )
@@ -148,8 +151,14 @@ class Users {
 		self::upsert(
 			$line_user_id,
 			$is_friend
-				? array( 'is_friend' => 1, 'followed_at' => $now )
-				: array( 'is_friend' => 0, 'unfollowed_at' => $now )
+				? array(
+					'is_friend'   => 1,
+					'followed_at' => $now,
+				)
+				: array(
+					'is_friend'     => 0,
+					'unfollowed_at' => $now,
+				)
 		);
 	}
 
@@ -162,7 +171,7 @@ class Users {
 	public static function friend_ids( int $limit = 5000 ): array {
 		$table = self::table();
 
-		$ids = Db::get_col( Db::prepare( "SELECT line_user_id FROM %i WHERE is_friend = 1 LIMIT %d", $table, $limit ) );
+		$ids = Db::get_col( Db::prepare( 'SELECT line_user_id FROM %i WHERE is_friend = 1 LIMIT %d', $table, $limit ) );
 
 		return array_map( 'strval', (array) $ids );
 	}
@@ -239,10 +248,15 @@ class Users {
 	public static function stats(): array {
 		$table = self::table();
 
-		$row = Db::get_row( Db::prepare( "SELECT COUNT(*) AS total,
+		$row = Db::get_row(
+			Db::prepare(
+				'SELECT COUNT(*) AS total,
 				SUM(CASE WHEN wp_user_id > 0 THEN 1 ELSE 0 END) AS linked,
 				SUM(CASE WHEN is_friend = 1 THEN 1 ELSE 0 END) AS friends
-			 FROM %i", $table ) );
+			 FROM %i',
+				$table
+			)
+		);
 
 		return array(
 			'total'   => $row ? (int) $row->total : 0,

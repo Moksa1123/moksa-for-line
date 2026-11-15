@@ -100,7 +100,7 @@ class Payments {
 	public static function by_order_ref( string $order_ref ) {
 		$table = self::table();
 
-		return Db::get_row( Db::prepare( "SELECT * FROM %i WHERE order_ref = %s", $table, $order_ref ) );
+		return Db::get_row( Db::prepare( 'SELECT * FROM %i WHERE order_ref = %s', $table, $order_ref ) );
 	}
 
 	/**
@@ -112,7 +112,7 @@ class Payments {
 	public static function by_wc_order( int $order_id ) {
 		$table = self::table();
 
-		return Db::get_row( Db::prepare( "SELECT * FROM %i WHERE wc_order_id = %d ORDER BY id DESC", $table, $order_id ) );
+		return Db::get_row( Db::prepare( 'SELECT * FROM %i WHERE wc_order_id = %d ORDER BY id DESC', $table, $order_id ) );
 	}
 
 	/**
@@ -174,7 +174,7 @@ class Payments {
 	public static function recent( int $limit = 50 ): array {
 		$table = self::table();
 
-		return (array) Db::get_results( Db::prepare( "SELECT * FROM %i ORDER BY id DESC LIMIT %d", $table, $limit ) );
+		return (array) Db::get_results( Db::prepare( 'SELECT * FROM %i ORDER BY id DESC LIMIT %d', $table, $limit ) );
 	}
 
 	/**

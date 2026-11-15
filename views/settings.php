@@ -59,9 +59,11 @@ defined( 'ABSPATH' ) || exit;
 					name="mofoline[<?php echo esc_attr( $key ); ?>]"
 					value="<?php echo esc_attr( $value ); ?>"
 					class="regular-text"
-					<?php // A text field followed by a password field is what browsers
+					<?php
+					// A text field followed by a password field is what browsers
 					// autofill as a login form, which put an email address into the
-					// Channel ID. new-password is the token they actually honour. ?>
+					// Channel ID. new-password is the token they actually honour.
+					?>
 					autocomplete="<?php echo $secret ? 'new-password' : 'off'; ?>"
 					<?php echo $secret ? 'placeholder="' . esc_attr__( 'Leave unchanged to keep the stored value', 'moksa-for-line' ) . '"' : ''; ?> />
 				<?php if ( '' !== $help ) : ?>
@@ -234,7 +236,11 @@ defined( 'ABSPATH' ) || exit;
 					$choices     = array();
 
 					if ( function_exists( 'wc_get_page_permalink' ) ) {
-						foreach ( array( 'myaccount' => __( 'My account', 'moksa-for-line' ), 'shop' => __( 'Shop', 'moksa-for-line' ), 'cart' => __( 'Cart', 'moksa-for-line' ) ) as $wc_page => $wc_label ) {
+						foreach ( array(
+							'myaccount' => __( 'My account', 'moksa-for-line' ),
+							'shop'      => __( 'Shop', 'moksa-for-line' ),
+							'cart'      => __( 'Cart', 'moksa-for-line' ),
+						) as $wc_page => $wc_label ) {
 							$wc_url = wc_get_page_permalink( $wc_page );
 
 							if ( $wc_url ) {
@@ -245,7 +251,12 @@ defined( 'ABSPATH' ) || exit;
 
 					$choices[ home_url( '/' ) ] = __( 'Home page', 'moksa-for-line' );
 
-					foreach ( get_pages( array( 'sort_column' => 'menu_order,post_title', 'number' => 100 ) ) as $page_option ) {
+					foreach ( get_pages(
+						array(
+							'sort_column' => 'menu_order,post_title',
+							'number'      => 100,
+						)
+					) as $page_option ) {
 						$page_url = get_permalink( $page_option );
 
 						if ( $page_url && ! isset( $choices[ $page_url ] ) ) {
@@ -279,8 +290,6 @@ defined( 'ABSPATH' ) || exit;
 							</p>
 						</td>
 					</tr>
-					<?php
-					?>
 
 					<?php
 					$select(
@@ -662,7 +671,12 @@ defined( 'ABSPATH' ) || exit;
 					$select(
 						'pay_currency',
 						__( 'Currency', 'moksa-for-line' ),
-						array( 'TWD' => 'TWD', 'JPY' => 'JPY', 'USD' => 'USD', 'THB' => 'THB' ),
+						array(
+							'TWD' => 'TWD',
+							'JPY' => 'JPY',
+							'USD' => 'USD',
+							'THB' => 'THB',
+						),
 						__( 'Must match both your LINE Pay merchant currency and the WooCommerce store currency, or the gateway hides itself at checkout.', 'moksa-for-line' )
 					);
 					$checkbox( 'pay_capture', __( 'Capture immediately', 'moksa-for-line' ), __( 'Take the money as soon as the customer confirms', 'moksa-for-line' ) );

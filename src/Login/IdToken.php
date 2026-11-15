@@ -43,7 +43,7 @@ class IdToken {
 			);
 		}
 
-		$response = wp_remote_post(
+		$response = wp_safe_remote_post(
 			self::VERIFY_ENDPOINT,
 			array(
 				'timeout' => 15,

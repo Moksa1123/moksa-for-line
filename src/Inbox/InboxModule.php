@@ -84,14 +84,14 @@ class InboxModule {
 			return $response;
 		}
 
-		$asked        = $data['mofoline_inbox'];
-		$since        = isset( $asked['since'] ) ? (int) $asked['since'] : 0;
-		$open         = isset( $asked['conversation'] ) ? (int) $asked['conversation'] : 0;
-		$status       = isset( $asked['status'] ) ? sanitize_key( (string) $asked['status'] ) : '';
-		$search       = isset( $asked['search'] ) ? sanitize_text_field( (string) $asked['search'] ) : '';
-		$latest       = Messages::latest_id();
-		$new_inbound  = Messages::inbound_since( $since );
-		$answer       = array(
+		$asked       = $data['mofoline_inbox'];
+		$since       = isset( $asked['since'] ) ? (int) $asked['since'] : 0;
+		$open        = isset( $asked['conversation'] ) ? (int) $asked['conversation'] : 0;
+		$status      = isset( $asked['status'] ) ? sanitize_key( (string) $asked['status'] ) : '';
+		$search      = isset( $asked['search'] ) ? sanitize_text_field( (string) $asked['search'] ) : '';
+		$latest      = Messages::latest_id();
+		$new_inbound = Messages::inbound_since( $since );
+		$answer      = array(
 			'latest'  => $latest,
 			'inbound' => $new_inbound,
 		);
@@ -104,7 +104,13 @@ class InboxModule {
 			return $response;
 		}
 
-		$list          = Conversations::paginate( array( 'status' => $status, 'search' => $search, 'per_page' => 50 ) );
+		$list          = Conversations::paginate(
+			array(
+				'status'   => $status,
+				'search'   => $search,
+				'per_page' => 50,
+			)
+		);
 		$status_labels = array(
 			'bot'    => __( 'bot', 'moksa-for-line' ),
 			'human'  => __( 'human', 'moksa-for-line' ),

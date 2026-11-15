@@ -113,7 +113,12 @@ class BotModule {
 			)
 		);
 
-		wp_send_json_success( array( 'id' => $id, 'message' => __( 'Rule saved.', 'moksa-for-line' ) ) );
+		wp_send_json_success(
+			array(
+				'id'      => $id,
+				'message' => __( 'Rule saved.', 'moksa-for-line' ),
+			)
+		);
 	}
 
 	/**
@@ -179,7 +184,12 @@ class BotModule {
 			)
 		);
 
-		wp_send_json_success( array( 'id' => $id, 'message' => __( 'Flow saved.', 'moksa-for-line' ) ) );
+		wp_send_json_success(
+			array(
+				'id'      => $id,
+				'message' => __( 'Flow saved.', 'moksa-for-line' ),
+			)
+		);
 	}
 
 	/**
@@ -224,7 +234,12 @@ class BotModule {
 			)
 		);
 
-		wp_send_json_success( array( 'id' => $id, 'message' => __( 'Quick reply set saved.', 'moksa-for-line' ) ) );
+		wp_send_json_success(
+			array(
+				'id'      => $id,
+				'message' => __( 'Quick reply set saved.', 'moksa-for-line' ),
+			)
+		);
 	}
 
 	/**

@@ -197,7 +197,7 @@ class LinePayClient {
 
 		$signature = base64_encode( hash_hmac( 'sha256', $secret . $path . $json . $nonce, $secret, true ) );
 
-		$response = wp_remote_post(
+		$response = wp_safe_remote_post(
 			self::host() . $path,
 			array(
 				'timeout' => 30,
@@ -235,7 +235,7 @@ class LinePayClient {
 
 		$url = self::host() . $path . ( '' !== $query_string ? '?' . $query_string : '' );
 
-		$response = wp_remote_get(
+		$response = wp_safe_remote_get(
 			$url,
 			array(
 				'timeout' => 30,
@@ -255,10 +255,10 @@ class LinePayClient {
 	 */
 	private static function headers( string $nonce, string $signature ): array {
 		return array(
-			'Content-Type'                => 'application/json',
-			'X-LINE-ChannelId'            => (string) Options::get( 'pay_channel_id' ),
-			'X-LINE-Authorization-Nonce'  => $nonce,
-			'X-LINE-Authorization'        => $signature,
+			'Content-Type'               => 'application/json',
+			'X-LINE-ChannelId'           => (string) Options::get( 'pay_channel_id' ),
+			'X-LINE-Authorization-Nonce' => $nonce,
+			'X-LINE-Authorization'       => $signature,
 		);
 	}
 
@@ -284,7 +284,14 @@ class LinePayClient {
 		$data = json_decode( $raw, true );
 
 		if ( ! is_array( $data ) ) {
-			Logger::error( 'LINE Pay returned an unreadable response', array( 'path' => $path, 'body' => substr( $raw, 0, 500 ) ), 'pay' );
+			Logger::error(
+				'LINE Pay returned an unreadable response',
+				array(
+					'path' => $path,
+					'body' => substr( $raw, 0, 500 ),
+				),
+				'pay'
+			);
 
 			return new WP_Error(
 				'mofoline_pay_bad_response',
@@ -299,14 +306,21 @@ class LinePayClient {
 
 			Logger::error(
 				'LINE Pay rejected a request',
-				array( 'path' => $path, 'returnCode' => $code, 'returnMessage' => $message ),
+				array(
+					'path'          => $path,
+					'returnCode'    => $code,
+					'returnMessage' => $message,
+				),
 				'pay'
 			);
 
 			return new WP_Error(
 				'mofoline_pay_' . ( '' !== $code ? $code : 'error' ),
 				self::explain( $code, $message ),
-				array( 'returnCode' => $code, 'body' => $data )
+				array(
+					'returnCode' => $code,
+					'body'       => $data,
+				)
 			);
 		}
 

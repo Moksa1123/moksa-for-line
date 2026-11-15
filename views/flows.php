@@ -19,11 +19,23 @@ defined( 'ABSPATH' ) || exit;
 	// The worked example a new flow starts from. It is the first thing a shop
 	// edits, so it is translated like any other visible text -- left in English it
 	// would have them rewriting four questions before writing their own.
-	$example  = array(
+	$example = array(
 		'steps'            => array(
-			array( 'key' => 'name', 'prompt' => __( 'What name should we put this under?', 'moksa-for-line' ), 'type' => 'text' ),
-			array( 'key' => 'phone', 'prompt' => __( 'A phone number we can reach you on?', 'moksa-for-line' ), 'type' => 'phone' ),
-			array( 'key' => 'date', 'prompt' => __( 'Which date would you like?', 'moksa-for-line' ), 'type' => 'date' ),
+			array(
+				'key'    => 'name',
+				'prompt' => __( 'What name should we put this under?', 'moksa-for-line' ),
+				'type'   => 'text',
+			),
+			array(
+				'key'    => 'phone',
+				'prompt' => __( 'A phone number we can reach you on?', 'moksa-for-line' ),
+				'type'   => 'phone',
+			),
+			array(
+				'key'    => 'date',
+				'prompt' => __( 'Which date would you like?', 'moksa-for-line' ),
+				'type'   => 'date',
+			),
 			array(
 				'key'     => 'service',
 				'prompt'  => __( 'Which service?', 'moksa-for-line' ),
@@ -70,21 +82,20 @@ defined( 'ABSPATH' ) || exit;
 							<?php esc_html_e( 'Asked one at a time, in this order. Each answer is stored under its own key, which is the column you see in submissions.', 'moksa-for-line' ); ?>
 						</span>
 
+						<?php
+						$mofoline_flow_types = (string) wp_json_encode(
+							array(
+								'text'   => __( 'Anything they type', 'moksa-for-line' ),
+								'choice' => __( 'One of these buttons', 'moksa-for-line' ),
+								'number' => __( 'A number', 'moksa-for-line' ),
+								'phone'  => __( 'A phone number', 'moksa-for-line' ),
+								'email'  => __( 'An email address', 'moksa-for-line' ),
+								'date'   => __( 'A date', 'moksa-for-line' ),
+							)
+						);
+						?>
 						<div class="moksa-flow-editor" data-moksa-flow-editor="[data-moksa-flow-definition]"
-							data-types="<?php
-							echo esc_attr(
-								(string) wp_json_encode(
-									array(
-										'text'   => __( 'Anything they type', 'moksa-for-line' ),
-										'choice' => __( 'One of these buttons', 'moksa-for-line' ),
-										'number' => __( 'A number', 'moksa-for-line' ),
-										'phone'  => __( 'A phone number', 'moksa-for-line' ),
-										'email'  => __( 'An email address', 'moksa-for-line' ),
-										'date'   => __( 'A date', 'moksa-for-line' ),
-									)
-								)
-							);
-							?>">
+							data-types="<?php echo esc_attr( $mofoline_flow_types ); ?>">
 							<div class="moksa-flow-steps" data-moksa-flow-steps></div>
 							<p>
 								<button type="button" class="button" data-moksa-add-step>

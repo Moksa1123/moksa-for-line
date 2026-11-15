@@ -307,13 +307,15 @@ class LoginModule {
 		if ( (int) ( $stored['link_to'] ?? 0 ) > 0 && get_current_user_id() !== (int) $stored['link_to'] ) {
 			Logger::warning(
 				'A LINE account link was opened from a different session than started it',
-				array( 'started_by' => (int) $stored['link_to'], 'opened_by' => get_current_user_id() ),
+				array(
+					'started_by' => (int) $stored['link_to'],
+					'opened_by'  => get_current_user_id(),
+				),
 				'login'
 			);
 
 			$this->fail( __( 'This link was started from a different account. Please start again from your own account page.', 'moksa-for-line' ) );
 		}
-
 
 		$tokens = $this->exchange_code( $code, (string) ( $stored['code_verifier'] ?? '' ) );
 
@@ -401,7 +403,7 @@ class LoginModule {
 			$body['code_verifier'] = $code_verifier;
 		}
 
-		$response = wp_remote_post(
+		$response = wp_safe_remote_post(
 			self::TOKEN_URL,
 			array(
 				'timeout' => 15,
@@ -465,7 +467,7 @@ class LoginModule {
 			return $profile;
 		}
 
-		$response = wp_remote_get(
+		$response = wp_safe_remote_get(
 			self::PROFILE_URL,
 			array(
 				'timeout' => 15,
@@ -758,7 +760,7 @@ class LoginModule {
 		} elseif ( is_object( $id_or_email ) && isset( $id_or_email->user_id ) ) {
 			$user_id = (int) $id_or_email->user_id;
 		} elseif ( is_string( $id_or_email ) && is_email( $id_or_email ) ) {
-			$user  = get_user_by( 'email', $id_or_email );
+			$user    = get_user_by( 'email', $id_or_email );
 			$user_id = $user ? $user->ID : 0;
 		}
 

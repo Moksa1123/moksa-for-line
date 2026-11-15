@@ -1,0 +1,110 @@
+<?xml version="1.0"?>
+<ruleset name="mofoline">
+	<description>WordPress Coding Standards for Moksa for LINE.</description>
+
+	<file>./moksa-for-line.php</file>
+	<file>./uninstall.php</file>
+	<file>./src</file>
+	<file>./views</file>
+
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="parallel" value="8"/>
+	<arg name="colors"/>
+	<arg value="ps"/>
+
+	<config name="minimum_supported_wp_version" value="6.4"/>
+	<config name="testVersion" value="8.2-"/>
+
+	<rule ref="WordPress">
+		<exclude name="WordPress.Files.FileName.NotHyphenatedLowercase"/>
+		<exclude name="WordPress.Files.FileName.InvalidClassFileName"/>
+
+		<!-- 本專案採短陣列語法 []。 -->
+		<exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
+		<exclude name="Generic.Arrays.DisallowShortArraySyntax"/>
+
+		<!--
+			精簡註解風格:不強制每個函式/檔/class 寫 docblock。wp.org 合規由 Plugin Check
+			把關,不靠這套強制 docblock 的 sniff;實質程式品質規則一律保留。
+		-->
+		<exclude name="Squiz.Commenting.FunctionComment.Missing"/>
+		<exclude name="Squiz.Commenting.FunctionComment.MissingParamTag"/>
+		<exclude name="Squiz.Commenting.FunctionComment.MissingParamComment"/>
+		<exclude name="Squiz.Commenting.FunctionComment.ParamCommentFullStop"/>
+		<exclude name="Squiz.Commenting.FunctionComment.SpacingAfterParamType"/>
+		<exclude name="Squiz.Commenting.FunctionComment.WrongStyle"/>
+		<exclude name="Squiz.Commenting.FileComment.Missing"/>
+		<exclude name="Squiz.Commenting.ClassComment.Missing"/>
+		<exclude name="Squiz.Commenting.ClassComment.WrongStyle"/>
+		<exclude name="Squiz.Commenting.VariableComment.Missing"/>
+		<exclude name="Squiz.Commenting.VariableComment.WrongStyle"/>
+		<exclude name="Squiz.Commenting.InlineComment.InvalidEndChar"/>
+		<exclude name="Squiz.Commenting.InlineComment.SpacingBefore"/>
+		<exclude name="Squiz.Commenting.BlockComment.CloserSameLine"/>
+		<exclude name="Generic.Commenting.DocComment.MissingShort"/>
+		<exclude name="Generic.Commenting.DocComment.ShortNotCapital"/>
+		<exclude name="Generic.Commenting.DocComment.LongNotCapital"/>
+
+		<!-- WC 權限與自訂能力 sniff 白名單不認得,非真問題。 -->
+		<exclude name="WordPress.WP.Capabilities.Unknown"/>
+
+		<!-- WC hook / callback 簽章必帶但未必用到的參數(如 $current_section / $request)。 -->
+		<exclude name="Generic.CodeAnalysis.UnusedFunctionParameter.Found"/>
+		<exclude name="Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed"/>
+
+		<!-- Yoda / 短三元為風格非 bug,本專案不強制。 -->
+		<exclude name="WordPress.PHP.YodaConditions.NotYoda"/>
+		<exclude name="Universal.Operators.DisallowShortTernary.Found"/>
+
+		<!-- 說明性 inline 註解(如 schema 形狀、列舉值)非死碼,誤報排除。 -->
+		<exclude name="Squiz.PHP.CommentedOutCode.Found"/>
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="moksa-for-line"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="mofoline"/>
+				<element value="Mofoline"/>
+				<element value="MOFOLINE"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!--
+		base64 是 LINE／LINE Pay 規格要求的編碼，不是混淆：
+		- Api/Signature.php：webhook 的 x-line-signature = base64(HMAC-SHA256)。
+		- Pay/LinePayClient.php：X-LINE-Authorization = base64(HMAC-SHA256)。
+		- Login/LoginModule.php：PKCE 的 code_challenge = base64url(SHA256)。
+		- Support/Crypto.php：設定裡的密鑰以 openssl AES-GCM 加密後用 base64 存進 wp_options。
+		只對這四個檔排除，其他檔照常檢查。
+	-->
+	<rule ref="WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode">
+		<exclude-pattern>*/src/Api/Signature\.php</exclude-pattern>
+		<exclude-pattern>*/src/Pay/LinePayClient\.php</exclude-pattern>
+		<exclude-pattern>*/src/Login/LoginModule\.php</exclude-pattern>
+		<exclude-pattern>*/src/Support/Crypto\.php</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode">
+		<exclude-pattern>*/src/Support/Crypto\.php</exclude-pattern>
+	</rule>
+	<!--
+		Bot/AutoReply.php：店家自訂的正規表示式編譯失敗時 PCRE 會丟 warning，
+		回傳 false 才是要的答案。只在那一次 preg_match 前後掛 set_error_handler
+		吞掉 warning、馬上 restore，不是除錯碼。
+	-->
+	<rule ref="WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler">
+		<exclude-pattern>*/src/Bot/AutoReply\.php</exclude-pattern>
+	</rule>
+	<rule ref="PHPCompatibilityWP"/>
+</ruleset>

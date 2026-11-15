@@ -161,7 +161,10 @@ class WooModule {
 			// never telling the customer anything.
 			Logger::info(
 				'Sending an order notification without a tracking number after exhausting retries',
-				array( 'order_id' => $order_id, 'attempts' => $attempts ),
+				array(
+					'order_id' => $order_id,
+					'attempts' => $attempts,
+				),
 				'woo'
 			);
 		}
@@ -434,10 +437,10 @@ class WooModule {
 
 		$body = array(
 			array(
-				'type'  => 'text',
-				'text'  => $status_label,
-				'size'  => 'sm',
-				'color' => '#06C755',
+				'type'   => 'text',
+				'text'   => $status_label,
+				'size'   => 'sm',
+				'color'  => '#06C755',
 				'weight' => 'bold',
 			),
 			array(
@@ -451,7 +454,10 @@ class WooModule {
 				'size'   => 'lg',
 				'margin' => 'sm',
 			),
-			array( 'type' => 'separator', 'margin' => 'md' ),
+			array(
+				'type'   => 'separator',
+				'margin' => 'md',
+			),
 		);
 
 		if ( ! empty( $rows ) ) {
@@ -469,7 +475,12 @@ class WooModule {
 			'layout'   => 'horizontal',
 			'margin'   => 'md',
 			'contents' => array(
-				array( 'type' => 'text', 'text' => __( 'Total', 'moksa-for-line' ), 'size' => 'sm', 'color' => '#888888' ),
+				array(
+					'type'  => 'text',
+					'text'  => __( 'Total', 'moksa-for-line' ),
+					'size'  => 'sm',
+					'color' => '#888888',
+				),
 				array(
 					'type'   => 'text',
 					'text'   => OrderContext::clean_money( (string) $order->get_formatted_order_total() ),
@@ -701,7 +712,7 @@ class WooModule {
 		wp_enqueue_style( 'mofoline-front' );
 		self::enqueue_account_assets();
 
-		$basic_id  = ltrim( trim( (string) Options::get( 'bot_basic_id' ) ), '@' );
+		$basic_id   = ltrim( trim( (string) Options::get( 'bot_basic_id' ) ), '@' );
 		$friend_url = '' !== $basic_id ? 'https://line.me/R/ti/p/' . rawurlencode( '@' . $basic_id ) : '';
 		?>
 		<div class="moksa-account">
@@ -806,7 +817,8 @@ class WooModule {
 				</ul>
 
 				<div class="moksa-account__actions">
-					<a class="mofoline-button" href="<?php
+					<a class="mofoline-button" href="
+					<?php
 						echo esc_url(
 							add_query_arg(
 								array(
@@ -818,7 +830,8 @@ class WooModule {
 								admin_url( 'admin-ajax.php' )
 							)
 						);
-					?>"><?php esc_html_e( 'Link my account', 'moksa-for-line' ); ?></a>
+					?>
+					"><?php esc_html_e( 'Link my account', 'moksa-for-line' ); ?></a>
 				</div>
 			<?php endif; ?>
 

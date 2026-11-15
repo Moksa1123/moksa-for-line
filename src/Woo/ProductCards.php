@@ -45,11 +45,11 @@ class ProductCards {
 		}
 
 		$args = array(
-			'status' => 'publish',
-			'limit'  => max( 1, min( 50, $limit ) ),
-			'return' => 'objects',
+			'status'  => 'publish',
+			'limit'   => max( 1, min( 50, $limit ) ),
+			'return'  => 'objects',
 			'orderby' => 'date',
-			'order'  => 'DESC',
+			'order'   => 'DESC',
 		);
 
 		if ( '' !== trim( $search ) ) {
@@ -171,11 +171,11 @@ class ProductCards {
 				'layout'   => 'vertical',
 				'contents' => array(
 					array(
-						'type'  => 'button',
-						'style' => 'primary',
+						'type'   => 'button',
+						'style'  => 'primary',
 						// Not LINE's brand green: white on #06C755 is 2.3:1,
 						// which is below readable for a button label.
-						'color' => '#06843A',
+						'color'  => '#06843A',
 						'action' => array(
 							'type'  => 'uri',
 							'label' => $product->is_in_stock()

@@ -178,7 +178,11 @@ class MessagingClient {
 		$recipients = array_values( array_unique( array_filter( $recipients ) ) );
 		$normalized = self::normalize( $messages );
 
-		$report = array( 'sent' => 0, 'failed' => 0, 'errors' => array() );
+		$report = array(
+			'sent'   => 0,
+			'failed' => 0,
+			'errors' => array(),
+		);
 
 		if ( is_wp_error( $normalized ) ) {
 			$report['errors'][] = $normalized->get_error_message();
@@ -275,10 +279,10 @@ class MessagingClient {
 	 * ever sent to a customer.
 	 *
 	 * @param mixed  $messages Messages to check.
-	 * @param string $as       push, reply, broadcast, multicast or narrowcast.
+	 * @param string $send_as  push, reply, broadcast, multicast or narrowcast.
 	 * @return true|WP_Error
 	 */
-	public static function validate( $messages, string $as = 'push' ) {
+	public static function validate( $messages, string $send_as = 'push' ) {
 		$normalized = self::normalize( $messages );
 
 		if ( is_wp_error( $normalized ) ) {
@@ -286,9 +290,9 @@ class MessagingClient {
 		}
 
 		$allowed = array( 'push', 'reply', 'broadcast', 'multicast', 'narrowcast' );
-		$as      = in_array( $as, $allowed, true ) ? $as : 'push';
+		$send_as = in_array( $send_as, $allowed, true ) ? $send_as : 'push';
 
-		$result = Client::request( 'POST', '/message/validate/' . $as, array( 'messages' => $normalized ) );
+		$result = Client::request( 'POST', '/message/validate/' . $send_as, array( 'messages' => $normalized ) );
 
 		return is_wp_error( $result ) ? $result : true;
 	}

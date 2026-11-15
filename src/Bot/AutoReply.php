@@ -30,11 +30,11 @@ class AutoReply {
 	 * @var array<string,int>
 	 */
 	private static $strength = array(
-		'exact'  => 400,
-		'prefix' => 300,
-		'regex'  => 200,
+		'exact'   => 400,
+		'prefix'  => 300,
+		'regex'   => 200,
 		'partial' => 100,
-		'any'    => 10,
+		'any'     => 10,
 	);
 
 	public static function table(): string {
@@ -91,7 +91,7 @@ class AutoReply {
 
 		$table = self::table();
 
-		$rules = (array) Db::get_results( Db::prepare( "SELECT * FROM %i WHERE is_active = 1 ORDER BY priority ASC, id ASC", $table ) );
+		$rules = (array) Db::get_results( Db::prepare( 'SELECT * FROM %i WHERE is_active = 1 ORDER BY priority ASC, id ASC', $table ) );
 
 		wp_cache_set( 'mofoline_active_rules', $rules, 'mofoline', 300 );
 
@@ -168,7 +168,10 @@ class AutoReply {
 				if ( null === $result ) {
 					Logger::warning(
 						'A keyword rule has an invalid regular expression',
-						array( 'rule_id' => (int) $rule->id, 'pattern' => $keyword ),
+						array(
+							'rule_id' => (int) $rule->id,
+							'pattern' => $keyword,
+						),
 						'bot'
 					);
 
@@ -374,7 +377,7 @@ class AutoReply {
 	public static function record_hit( int $rule_id ): void {
 		$table = self::table();
 
-		Db::query( Db::prepare( "UPDATE %i SET hit_count = hit_count + 1 WHERE id = %d", $table, $rule_id ) );
+		Db::query( Db::prepare( 'UPDATE %i SET hit_count = hit_count + 1 WHERE id = %d', $table, $rule_id ) );
 	}
 
 	/**
@@ -446,7 +449,7 @@ class AutoReply {
 	public static function all(): array {
 		$table = self::table();
 
-		return (array) Db::get_results( Db::prepare( "SELECT * FROM %i ORDER BY priority ASC, id DESC", $table ) );
+		return (array) Db::get_results( Db::prepare( 'SELECT * FROM %i ORDER BY priority ASC, id DESC', $table ) );
 	}
 
 	/**
@@ -458,7 +461,7 @@ class AutoReply {
 	public static function find( int $id ) {
 		$table = self::table();
 
-		return Db::get_row( Db::prepare( "SELECT * FROM %i WHERE id = %d", $table, $id ) );
+		return Db::get_row( Db::prepare( 'SELECT * FROM %i WHERE id = %d', $table, $id ) );
 	}
 
 	/**
@@ -477,8 +480,10 @@ class AutoReply {
 
 		// PCRE reports a pattern it cannot compile with a warning and a false
 		// return. The return is the answer; the warning is not, so it is
-		// silenced here and nowhere else.
-		$result = @preg_match( $pattern, $text );
+		// swallowed by a handler scoped to this one call.
+		set_error_handler( static fn() => true );
+		$result = preg_match( $pattern, $text );
+		restore_error_handler();
 
 		if ( false === $result ) {
 			return null;

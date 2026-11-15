@@ -15,6 +15,17 @@
 (function ($) {
 	'use strict';
 
+	// Escape for both element text and a quoted attribute value. jQuery's
+	// .text().html() leaves quotes alone, so it cannot be used inside value="".
+	function esc(value) {
+		return String(null === value || undefined === value ? '' : value)
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;')
+			.replace(/'/g, '&#39;');
+	}
+
 	// Filled in at DOM ready, not here. wp_localize_script attaches mofoline
 	// to the admin handle, and this file is one of that handle's dependencies,
 	// so it is printed BEFORE that data exists. Reading it at load time left
@@ -410,7 +421,7 @@
 
 		this.$warnings.html(
 			messages.map(function (m) {
-				return '<p class="moksa-area-warning">' + $('<div>').text(m).html() + '</p>';
+				return '<p class="moksa-area-warning">' + esc(m) + '</p>';
 			}).join('')
 		);
 	};
@@ -426,7 +437,7 @@
 		if (null === this.selected || !this.areas[this.selected]) {
 			this.$inspector.html(
 				'<p class="description">'
-				+ $('<div>').text(strings.pickAnArea || 'Drag on the image to add an area, or click one to edit it.').html()
+				+ esc(strings.pickAnArea || 'Drag on the image to add an area, or click one to edit it.')
 				+ '</p>'
 			);
 
@@ -445,32 +456,32 @@
 			['richmenuswitch', strings.actionSwitch || 'Switch to another tab']
 		];
 
-		var html = '<h3>' + (strings.area || 'Area') + ' ' + (index + 1) + '</h3>';
+		var html = '<h3>' + esc(strings.area || 'Area') + ' ' + (Number(index) + 1) + '</h3>';
 
-		html += '<p><label>' + (strings.actionType || 'When tapped') + '</label>'
+		html += '<p><label>' + esc(strings.actionType || 'When tapped') + '</label>'
 			+ '<select class="widefat" data-moksa-action-type>';
 
 		types.forEach(function (t) {
-			html += '<option value="' + t[0] + '"' + (action.type === t[0] ? ' selected' : '') + '>'
-				+ $('<div>').text(t[1]).html() + '</option>';
+			html += '<option value="' + esc(t[0]) + '"' + (action.type === t[0] ? ' selected' : '') + '>'
+				+ esc(t[1]) + '</option>';
 		});
 
 		html += '</select></p>';
 
-		html += '<p><label>' + (strings.actionLabel || 'Label') + '</label>'
+		html += '<p><label>' + esc(strings.actionLabel || 'Label') + '</label>'
 			+ '<input type="text" class="widefat" maxlength="20" data-moksa-action-label value="'
-			+ $('<div>').text(action.label || '').html() + '" /></p>';
+			+ esc(action.label || '') + '" /></p>';
 
 		if ('uri' === action.type) {
-			html += '<p><label>' + (strings.actionUriValue || 'Link') + '</label>'
+			html += '<p><label>' + esc(strings.actionUriValue || 'Link') + '</label>'
 				+ '<input type="url" class="widefat" data-moksa-action-value placeholder="https://" value="'
-				+ $('<div>').text(action.uri || '').html() + '" /></p>';
+				+ esc(action.uri || '') + '" /></p>';
 		} else if ('message' === action.type) {
-			html += '<p><label>' + (strings.actionText || 'Message the customer sends') + '</label>'
+			html += '<p><label>' + esc(strings.actionText || 'Message the customer sends') + '</label>'
 				+ '<input type="text" class="widefat" data-moksa-action-value value="'
-				+ $('<div>').text(action.text || '').html() + '" /></p>';
+				+ esc(action.text || '') + '" /></p>';
 		} else if ('richmenuswitch' === action.type) {
-			html += '<p><label>' + (strings.actionAlias || 'Tab to switch to') + '</label>'
+			html += '<p><label>' + esc(strings.actionAlias || 'Tab to switch to') + '</label>'
 				+ '<select class="widefat" data-moksa-action-value>';
 
 			var targets = this.$root.data('switch-targets') || {};
@@ -479,36 +490,36 @@
 
 			Object.keys(targets).forEach(function (alias) {
 				if (alias === current) { found = true; }
-				html += '<option value="' + $('<div>').text(alias).html() + '"'
+				html += '<option value="' + esc(alias) + '"'
 					+ (alias === current ? ' selected' : '') + '>'
-					+ $('<div>').text(targets[alias] + ' (' + alias + ')').html() + '</option>';
+					+ esc(targets[alias] + ' (' + alias + ')') + '</option>';
 			});
 
 			if (!Object.keys(targets).length) {
-				html += '<option value="">' + (strings.noTabs || 'No other menus in this tab group yet') + '</option>';
+				html += '<option value="">' + esc(strings.noTabs || 'No other menus in this tab group yet') + '</option>';
 			} else if (current && !found) {
-				html += '<option value="' + $('<div>').text(current).html() + '" selected>'
-					+ $('<div>').text(current).html() + '</option>';
+				html += '<option value="' + esc(current) + '" selected>'
+					+ esc(current) + '</option>';
 			}
 
 			html += '</select></p>';
 		} else {
-			html += '<p><label>' + (strings.actionData || 'Postback data') + '</label>'
+			html += '<p><label>' + esc(strings.actionData || 'Postback data') + '</label>'
 				+ '<input type="text" class="widefat" data-moksa-action-value value="'
-				+ $('<div>').text(action.data || '').html() + '" /></p>';
+				+ esc(action.data || '') + '" /></p>';
 		}
 
 		html += '<p class="moksa-coords">'
-			+ '<span><label>X</label><input type="number" data-moksa-coord="x" value="' + b.x + '" /></span>'
-			+ '<span><label>Y</label><input type="number" data-moksa-coord="y" value="' + b.y + '" /></span>'
-			+ '<span><label>W</label><input type="number" data-moksa-coord="width" value="' + b.width + '" /></span>'
-			+ '<span><label>H</label><input type="number" data-moksa-coord="height" value="' + b.height + '" /></span>'
+			+ '<span><label>X</label><input type="number" data-moksa-coord="x" value="' + (Number(b.x) || 0) + '" /></span>'
+			+ '<span><label>Y</label><input type="number" data-moksa-coord="y" value="' + (Number(b.y) || 0) + '" /></span>'
+			+ '<span><label>W</label><input type="number" data-moksa-coord="width" value="' + (Number(b.width) || 0) + '" /></span>'
+			+ '<span><label>H</label><input type="number" data-moksa-coord="height" value="' + (Number(b.height) || 0) + '" /></span>'
 			+ '</p>';
 
-		html += '<p class="description">' + (strings.nudgeHint || 'Arrow keys nudge by 1 pixel, with Shift by 10.') + '</p>';
+		html += '<p class="description">' + esc(strings.nudgeHint || 'Arrow keys nudge by 1 pixel, with Shift by 10.') + '</p>';
 
 		html += '<p><button type="button" class="button-link delete" data-moksa-delete-area>'
-			+ (strings.deleteArea || 'Delete this area') + '</button></p>';
+			+ esc(strings.deleteArea || 'Delete this area') + '</button></p>';
 
 		this.$inspector.html(html);
 	};

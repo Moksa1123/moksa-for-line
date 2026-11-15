@@ -67,9 +67,22 @@ class Migrator {
 	 */
 	public static function table_keys(): array {
 		return array(
-			'users', 'events', 'conversations', 'messages', 'auto_replies',
-			'quick_replies', 'flex', 'richmenus', 'flows', 'flow_sessions',
-			'flow_submissions', 'payments', 'imagemaps', 'templates', 'notify_history', 'logs',
+			'users',
+			'events',
+			'conversations',
+			'messages',
+			'auto_replies',
+			'quick_replies',
+			'flex',
+			'richmenus',
+			'flows',
+			'flow_sessions',
+			'flow_submissions',
+			'payments',
+			'imagemaps',
+			'templates',
+			'notify_history',
+			'logs',
 		);
 	}
 
@@ -532,9 +545,9 @@ class Migrator {
 		//    when the new key is still at its default, so a deliberate choice
 		//    made here is never overwritten by an old one.
 		$renamed = array(
-			Options::PREFIX . 'n8n_webhook_url'             => 'webhook_forward_url',
-			Options::PREFIX . 'order_delay'                 => 'woo_notify_delay',
-			Options::PREFIX . 'order_processing_delay'      => 'woo_tracking_delay',
+			Options::PREFIX . 'n8n_webhook_url'        => 'webhook_forward_url',
+			Options::PREFIX . 'order_delay'            => 'woo_notify_delay',
+			Options::PREFIX . 'order_processing_delay' => 'woo_tracking_delay',
 			Options::PREFIX . 'order_processing_max_retries' => 'woo_tracking_retries',
 		);
 
@@ -578,7 +591,7 @@ class Migrator {
 		}
 
 		if ( self::column_exists( $auto, 'status' ) ) {
-			Db::query( Db::prepare( "UPDATE %i SET is_active = status", $auto ) );
+			Db::query( Db::prepare( 'UPDATE %i SET is_active = status', $auto ) );
 		}
 
 		// 4. The old quick-reply table stored a single keyword/reply pair.
@@ -657,7 +670,7 @@ class Migrator {
 			// they are imported as 'unknown' rather than as lies.
 			Db::query(
 				Db::prepare(
-				"INSERT INTO %i
+					"INSERT INTO %i
 					(wp_user_id, recipient, order_id, template_id, order_status, channel, content, status, error, created_at)
 				 SELECT
 					COALESCE(user_id, 0),
@@ -671,8 +684,8 @@ class Migrator {
 					error_message,
 					COALESCE(notify_time, UTC_TIMESTAMP())
 				 FROM %i",
-				$history,
-				$legacy_history
+					$history,
+					$legacy_history
 				)
 			);
 
@@ -694,7 +707,7 @@ class Migrator {
 	 * Whether a column exists, used to make v1 migrations idempotent.
 	 */
 	private static function column_exists( string $table, string $column ): bool {
-		$found = Db::get_var( Db::prepare( "SHOW COLUMNS FROM %i LIKE %s", $table, $column ) );
+		$found = Db::get_var( Db::prepare( 'SHOW COLUMNS FROM %i LIKE %s', $table, $column ) );
 
 		return ! empty( $found );
 	}
@@ -705,7 +718,7 @@ class Migrator {
 	public static function drop_all(): void {
 		foreach ( self::table_keys() as $key ) {
 			$table = self::table( $key );
-			Db::query( Db::prepare( "DROP TABLE IF EXISTS %i", $table ) );
+			Db::query( Db::prepare( 'DROP TABLE IF EXISTS %i', $table ) );
 		}
 	}
 }

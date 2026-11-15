@@ -36,7 +36,7 @@ class Conversations {
 	public static function find( string $line_user_id ) {
 		$table = self::table();
 
-		return Db::get_row( Db::prepare( "SELECT * FROM %i WHERE line_user_id = %s", $table, $line_user_id ) );
+		return Db::get_row( Db::prepare( 'SELECT * FROM %i WHERE line_user_id = %s', $table, $line_user_id ) );
 	}
 
 	/**
@@ -48,7 +48,7 @@ class Conversations {
 	public static function find_by_id( int $id ) {
 		$table = self::table();
 
-		return Db::get_row( Db::prepare( "SELECT * FROM %i WHERE id = %d", $table, $id ) );
+		return Db::get_row( Db::prepare( 'SELECT * FROM %i WHERE id = %d', $table, $id ) );
 	}
 
 	/**
@@ -114,7 +114,7 @@ class Conversations {
 		if ( $inbound ) {
 			Db::query(
 				Db::prepare(
-					"UPDATE %i
+					'UPDATE %i
 					 SET last_message_preview = %s,
 						 last_message_at = %s,
 						 last_inbound_at = %s,
@@ -122,7 +122,7 @@ class Conversations {
 						 display_name = %s,
 						 picture_url = %s,
 						 updated_at = %s
-					 WHERE id = %d",
+					 WHERE id = %d',
 					$table,
 					$preview,
 					$now,
@@ -139,9 +139,9 @@ class Conversations {
 
 		Db::query(
 			Db::prepare(
-				"UPDATE %i
+				'UPDATE %i
 				 SET last_message_preview = %s, last_message_at = %s, updated_at = %s
-				 WHERE id = %d",
+				 WHERE id = %d',
 				$table,
 				$preview,
 				$now,

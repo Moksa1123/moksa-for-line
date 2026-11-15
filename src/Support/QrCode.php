@@ -28,16 +28,46 @@ class QrCode {
 	 * [block count, data codewords per block].
 	 */
 	const VERSIONS = array(
-		1  => array( 'ec' => 10, 'blocks' => array( array( 1, 16 ) ) ),
-		2  => array( 'ec' => 16, 'blocks' => array( array( 1, 28 ) ) ),
-		3  => array( 'ec' => 26, 'blocks' => array( array( 1, 44 ) ) ),
-		4  => array( 'ec' => 18, 'blocks' => array( array( 2, 32 ) ) ),
-		5  => array( 'ec' => 24, 'blocks' => array( array( 2, 43 ) ) ),
-		6  => array( 'ec' => 16, 'blocks' => array( array( 4, 27 ) ) ),
-		7  => array( 'ec' => 18, 'blocks' => array( array( 4, 31 ) ) ),
-		8  => array( 'ec' => 22, 'blocks' => array( array( 2, 38 ), array( 2, 39 ) ) ),
-		9  => array( 'ec' => 22, 'blocks' => array( array( 3, 36 ), array( 2, 37 ) ) ),
-		10 => array( 'ec' => 26, 'blocks' => array( array( 4, 43 ), array( 1, 44 ) ) ),
+		1  => array(
+			'ec'     => 10,
+			'blocks' => array( array( 1, 16 ) ),
+		),
+		2  => array(
+			'ec'     => 16,
+			'blocks' => array( array( 1, 28 ) ),
+		),
+		3  => array(
+			'ec'     => 26,
+			'blocks' => array( array( 1, 44 ) ),
+		),
+		4  => array(
+			'ec'     => 18,
+			'blocks' => array( array( 2, 32 ) ),
+		),
+		5  => array(
+			'ec'     => 24,
+			'blocks' => array( array( 2, 43 ) ),
+		),
+		6  => array(
+			'ec'     => 16,
+			'blocks' => array( array( 4, 27 ) ),
+		),
+		7  => array(
+			'ec'     => 18,
+			'blocks' => array( array( 4, 31 ) ),
+		),
+		8  => array(
+			'ec'     => 22,
+			'blocks' => array( array( 2, 38 ), array( 2, 39 ) ),
+		),
+		9  => array(
+			'ec'     => 22,
+			'blocks' => array( array( 3, 36 ), array( 2, 37 ) ),
+		),
+		10 => array(
+			'ec'     => 26,
+			'blocks' => array( array( 4, 43 ), array( 1, 44 ) ),
+		),
 	);
 
 	/** Alignment pattern centres per version. */
@@ -91,7 +121,7 @@ class QrCode {
 		self::reserve_format( $reserved, $size, $version );
 
 		// The dark module, which is always set.
-		$grid[ 4 * $version + 9 ][8] = true;
+		$grid[ 4 * $version + 9 ][8]     = true;
 		$reserved[ 4 * $version + 9 ][8] = true;
 
 		self::place_data( $grid, $reserved, $codewords, $size );
@@ -223,7 +253,9 @@ class QrCode {
 		$count_bits = $version >= 10 ? 16 : 8;
 		$bits       = '0100' . str_pad( decbin( strlen( $text ) ), $count_bits, '0', STR_PAD_LEFT );
 
-		for ( $i = 0; $i < strlen( $text ); $i++ ) {
+		$text_length = strlen( $text );
+
+		for ( $i = 0; $i < $text_length; $i++ ) {
 			$bits .= str_pad( decbin( ord( $text[ $i ] ) ), 8, '0', STR_PAD_LEFT );
 		}
 
@@ -240,7 +272,9 @@ class QrCode {
 		// Pad alternately with the two codewords the spec names.
 		$pad = array( 0xEC, 0x11 );
 
-		for ( $i = 0; count( $data ) < self::data_codewords( $version ); $i++ ) {
+		$missing = self::data_codewords( $version ) - count( $data );
+
+		for ( $i = 0; $i < $missing; $i++ ) {
 			$data[] = $pad[ $i % 2 ];
 		}
 
@@ -290,7 +324,7 @@ class QrCode {
 		for ( $i = 0; $i < 256; $i++ ) {
 			self::$exp[ $i ] = $x;
 			self::$log[ $x ] = $i;
-			$x <<= 1;
+			$x             <<= 1;
 
 			if ( $x & 0x100 ) {
 				// The field's primitive polynomial.
@@ -325,7 +359,9 @@ class QrCode {
 
 		$remainder = array_merge( $block, array_fill( 0, $length, 0 ) );
 
-		for ( $i = 0; $i < count( $block ); $i++ ) {
+		$block_length = count( $block );
+
+		for ( $i = 0; $i < $block_length; $i++ ) {
 			$factor = $remainder[ $i ];
 
 			if ( 0 === $factor ) {
@@ -451,13 +487,13 @@ class QrCode {
 	 */
 	private static function reserve_format( array &$reserved, int $size, int $version ): void {
 		for ( $i = 0; $i < 9; $i++ ) {
-			$reserved[8][ $i ]     = true;
-			$reserved[ $i ][8]     = true;
+			$reserved[8][ $i ] = true;
+			$reserved[ $i ][8] = true;
 		}
 
 		for ( $i = 0; $i < 8; $i++ ) {
-			$reserved[8][ $size - 1 - $i ]     = true;
-			$reserved[ $size - 1 - $i ][8]     = true;
+			$reserved[8][ $size - 1 - $i ] = true;
+			$reserved[ $size - 1 - $i ][8] = true;
 		}
 
 		if ( $version >= 7 ) {
@@ -567,8 +603,8 @@ class QrCode {
 	 * @param int   $size     Grid size.
 	 */
 	private static function best_mask( array $grid, array $reserved, int $size ): int {
-		$best    = 0;
-		$lowest  = PHP_INT_MAX;
+		$best   = 0;
+		$lowest = PHP_INT_MAX;
 
 		for ( $mask = 0; $mask < 8; $mask++ ) {
 			$candidate = $grid;

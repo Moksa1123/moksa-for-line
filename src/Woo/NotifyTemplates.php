@@ -517,7 +517,10 @@ class NotifyTemplates {
 		if ( null === $contents ) {
 			Logger::warning(
 				'An order notification template did not produce valid JSON after substitution',
-				array( 'template_id' => $template_id, 'order_id' => $order->get_id() ),
+				array(
+					'template_id' => $template_id,
+					'order_id'    => $order->get_id(),
+				),
 				'woo'
 			);
 
@@ -578,7 +581,13 @@ class NotifyTemplates {
 			wp_send_json_error( array( 'message' => __( 'WooCommerce is not active.', 'moksa-for-line' ) ) );
 		}
 
-		$orders = wc_get_orders( array( 'limit' => 1, 'orderby' => 'date', 'order' => 'DESC' ) );
+		$orders = wc_get_orders(
+			array(
+				'limit'   => 1,
+				'orderby' => 'date',
+				'order'   => 'DESC',
+			)
+		);
 
 		if ( empty( $orders ) ) {
 			wp_send_json_error( array( 'message' => __( 'There are no orders yet to build a preview from.', 'moksa-for-line' ) ) );
@@ -637,7 +646,13 @@ class NotifyTemplates {
 			wp_send_json_error( array( 'message' => __( 'WooCommerce is not active.', 'moksa-for-line' ) ) );
 		}
 
-		$orders = wc_get_orders( array( 'limit' => 1, 'orderby' => 'date', 'order' => 'DESC' ) );
+		$orders = wc_get_orders(
+			array(
+				'limit'   => 1,
+				'orderby' => 'date',
+				'order'   => 'DESC',
+			)
+		);
 
 		if ( empty( $orders ) ) {
 			wp_send_json_error( array( 'message' => __( 'There are no orders yet to build a preview from.', 'moksa-for-line' ) ) );
@@ -717,18 +732,29 @@ class NotifyTemplates {
 					),
 					array( 'type' => 'separator' ),
 					array(
-						'type'   => 'text',
-						'text'   => '{order_items}',
-						'size'   => 'sm',
-						'color'  => '#666666',
-						'wrap'   => true,
+						'type'  => 'text',
+						'text'  => '{order_items}',
+						'size'  => 'sm',
+						'color' => '#666666',
+						'wrap'  => true,
 					),
 					array(
 						'type'     => 'box',
 						'layout'   => 'horizontal',
 						'contents' => array(
-							array( 'type' => 'text', 'text' => 'Total', 'size' => 'sm', 'color' => '#888888' ),
-							array( 'type' => 'text', 'text' => '{total}', 'size' => 'sm', 'align' => 'end', 'weight' => 'bold' ),
+							array(
+								'type'  => 'text',
+								'text'  => 'Total',
+								'size'  => 'sm',
+								'color' => '#888888',
+							),
+							array(
+								'type'   => 'text',
+								'text'   => '{total}',
+								'size'   => 'sm',
+								'align'  => 'end',
+								'weight' => 'bold',
+							),
 						),
 					),
 				),

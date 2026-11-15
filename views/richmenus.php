@@ -47,7 +47,7 @@ defined( 'ABSPATH' ) || exit;
 						<?php endif; ?>
 						<?php foreach ( $menus as $menu ) : ?>
 							<?php
-							$menu_data = (array) $menu;
+							$menu_data              = (array) $menu;
 							$menu_data['image_url'] = (int) $menu->image_attachment_id
 								? (string) wp_get_attachment_url( (int) $menu->image_attachment_id )
 								: '';

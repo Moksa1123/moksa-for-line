@@ -21,8 +21,8 @@ defined( 'ABSPATH' ) || exit;
 
 class TokenManager {
 
-	const ENDPOINT      = 'https://api.line.me/oauth2/v3/token';
-	const CACHE_KEY     = 'mofoline_stateless_token';
+	const ENDPOINT  = 'https://api.line.me/oauth2/v3/token';
+	const CACHE_KEY = 'mofoline_stateless_token';
 	/** Refresh a minute before LINE expires it, to survive clock skew. */
 	const SAFETY_MARGIN = 60;
 
@@ -70,7 +70,7 @@ class TokenManager {
 			);
 		}
 
-		$response = wp_remote_post(
+		$response = wp_safe_remote_post(
 			self::ENDPOINT,
 			array(
 				'timeout' => 15,
@@ -96,7 +96,10 @@ class TokenManager {
 
 			Logger::error(
 				'Stateless token request rejected',
-				array( 'status' => $status, 'detail' => $message ),
+				array(
+					'status' => $status,
+					'detail' => $message,
+				),
 				'token'
 			);
 

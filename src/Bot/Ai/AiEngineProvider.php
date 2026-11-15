@@ -108,7 +108,7 @@ class AiEngineProvider implements ProviderInterface {
 		$params = array(
 			// AI Engine keeps discussion history against this id when the
 			// Discussions feature is enabled.
-			'chatId'   => $conversation,
+			'chatId'     => $conversation,
 			'newMessage' => $message,
 		);
 
@@ -130,7 +130,10 @@ class AiEngineProvider implements ProviderInterface {
 		} catch ( \Throwable $e ) {
 			Logger::error(
 				'AI Engine threw while answering',
-				array( 'detail' => $e->getMessage(), 'bot_id' => $bot_id ),
+				array(
+					'detail' => $e->getMessage(),
+					'bot_id' => $bot_id,
+				),
 				'ai'
 			);
 
@@ -175,8 +178,8 @@ class AiEngineProvider implements ProviderInterface {
 					$id = '';
 
 					if ( is_array( $bot ) ) {
-						$id    = isset( $bot['botId'] ) ? (string) $bot['botId'] : ( isset( $bot['id'] ) ? (string) $bot['id'] : '' );
-						$name  = isset( $bot['name'] ) ? (string) $bot['name'] : $id;
+						$id   = isset( $bot['botId'] ) ? (string) $bot['botId'] : ( isset( $bot['id'] ) ? (string) $bot['id'] : '' );
+						$name = isset( $bot['name'] ) ? (string) $bot['name'] : $id;
 					} else {
 						continue;
 					}

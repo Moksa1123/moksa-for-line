@@ -147,7 +147,7 @@ class OrderContext {
 	 * @return array<string,string> Placeholder (with braces) => value.
 	 */
 	public static function placeholders( $order, string $status ): array {
-		$billing_name = trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() );
+		$billing_name  = trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() );
 		$shipping_name = trim( $order->get_shipping_first_name() . ' ' . $order->get_shipping_last_name() );
 
 		$shipping_address = trim(
@@ -161,31 +161,31 @@ class OrderContext {
 		);
 
 		$values = array(
-			'order_number'      => (string) $order->get_order_number(),
-			'order_status'      => $status,
-			'status_label'      => wc_get_order_status_name( $status ),
-			'order_date'        => $order->get_date_created() ? $order->get_date_created()->date_i18n( 'Y-m-d' ) : '',
-			'total'             => self::clean_money( (string) $order->get_formatted_order_total() ),
-			'order_subtotal'    => self::money( (float) $order->get_subtotal() ),
-			'items_count'       => (string) $order->get_item_count(),
-			'order_items_nums'  => (string) $order->get_item_count(),
-			'order_items'       => self::item_list( $order ),
+			'order_number'       => (string) $order->get_order_number(),
+			'order_status'       => $status,
+			'status_label'       => wc_get_order_status_name( $status ),
+			'order_date'         => $order->get_date_created() ? $order->get_date_created()->date_i18n( 'Y-m-d' ) : '',
+			'total'              => self::clean_money( (string) $order->get_formatted_order_total() ),
+			'order_subtotal'     => self::money( (float) $order->get_subtotal() ),
+			'items_count'        => (string) $order->get_item_count(),
+			'order_items_nums'   => (string) $order->get_item_count(),
+			'order_items'        => self::item_list( $order ),
 			'customer_full_name' => $billing_name,
-			'customer_email'    => (string) $order->get_billing_email(),
-			'billing_name'      => $billing_name,
-			'billing_phone'     => (string) $order->get_billing_phone(),
-			'billing_address'   => $billing_address,
-			'shipping_name'     => '' !== $shipping_name ? $shipping_name : $billing_name,
-			'shipping_address'  => '' !== $shipping_address ? $shipping_address : $billing_address,
-			'shipping_city'     => (string) $order->get_shipping_city(),
-			'shipping_method'   => wp_strip_all_tags( (string) $order->get_shipping_method() ),
-			'payment_method'    => (string) $order->get_payment_method_title(),
-			'tracking_number'   => self::tracking_number( $order ),
-			'store_name'        => self::first_meta( $order, self::$store_name_keys ),
-			'store_address'     => self::first_meta( $order, self::$store_address_keys ),
-			'customer_note'     => (string) $order->get_customer_note(),
-			'view_order_url'    => (string) $order->get_view_order_url(),
-			'status_color'      => self::status_colour( $status ),
+			'customer_email'     => (string) $order->get_billing_email(),
+			'billing_name'       => $billing_name,
+			'billing_phone'      => (string) $order->get_billing_phone(),
+			'billing_address'    => $billing_address,
+			'shipping_name'      => '' !== $shipping_name ? $shipping_name : $billing_name,
+			'shipping_address'   => '' !== $shipping_address ? $shipping_address : $billing_address,
+			'shipping_city'      => (string) $order->get_shipping_city(),
+			'shipping_method'    => wp_strip_all_tags( (string) $order->get_shipping_method() ),
+			'payment_method'     => (string) $order->get_payment_method_title(),
+			'tracking_number'    => self::tracking_number( $order ),
+			'store_name'         => self::first_meta( $order, self::$store_name_keys ),
+			'store_address'      => self::first_meta( $order, self::$store_address_keys ),
+			'customer_note'      => (string) $order->get_customer_note(),
+			'view_order_url'     => (string) $order->get_view_order_url(),
+			'status_color'       => self::status_colour( $status ),
 		);
 
 		/**
@@ -223,8 +223,8 @@ class OrderContext {
 	 * @return array|null Decoded message, or null when the result is not valid JSON.
 	 */
 	public static function render( string $template_json, $order, string $status ): ?array {
-		$map      = self::placeholders( $order, $status );
-		$escaped  = array();
+		$map     = self::placeholders( $order, $status );
+		$escaped = array();
 
 		foreach ( $map as $placeholder => $value ) {
 			// json_encode a string yields it quoted; take the first and last
@@ -233,7 +233,7 @@ class OrderContext {
 			// ending in a literal " -- encoded as "...\"" -- lost both and left
 			// a bare backslash that swallowed the template's own closing quote.
 			// Invalid JSON, and the notification was silently never sent.
-			$encoded = wp_json_encode( $value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+			$encoded                 = wp_json_encode( $value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
 			$escaped[ $placeholder ] = false === $encoded ? '' : substr( (string) $encoded, 1, -1 );
 		}
 
@@ -357,21 +357,39 @@ class OrderContext {
 	 */
 	public static function documented_groups(): array {
 		$groups = array(
-			__( 'The order', 'moksa-for-line' )     => array(
-				'{order_number}', '{order_status}', '{status_label}', '{status_color}',
-				'{order_date}', '{total}', '{order_subtotal}', '{items_count}', '{order_items}',
+			__( 'The order', 'moksa-for-line' )    => array(
+				'{order_number}',
+				'{order_status}',
+				'{status_label}',
+				'{status_color}',
+				'{order_date}',
+				'{total}',
+				'{order_subtotal}',
+				'{items_count}',
+				'{order_items}',
 				'{view_order_url}',
 			),
-			__( 'The customer', 'moksa-for-line' )  => array(
-				'{customer_full_name}', '{customer_email}', '{billing_name}',
-				'{billing_phone}', '{billing_address}', '{customer_note}',
+			__( 'The customer', 'moksa-for-line' ) => array(
+				'{customer_full_name}',
+				'{customer_email}',
+				'{billing_name}',
+				'{billing_phone}',
+				'{billing_address}',
+				'{customer_note}',
 			),
-			__( 'Delivery', 'moksa-for-line' )      => array(
-				'{shipping_name}', '{shipping_address}', '{shipping_city}',
-				'{shipping_method}', '{tracking_number}', '{store_name}', '{store_address}',
+			__( 'Delivery', 'moksa-for-line' )     => array(
+				'{shipping_name}',
+				'{shipping_address}',
+				'{shipping_city}',
+				'{shipping_method}',
+				'{tracking_number}',
+				'{store_name}',
+				'{store_address}',
 			),
-			__( 'Payment', 'moksa-for-line' )       => array(
-				'{payment_method}', '{transaction_number}', '{invoice_number}',
+			__( 'Payment', 'moksa-for-line' )      => array(
+				'{payment_method}',
+				'{transaction_number}',
+				'{invoice_number}',
 			),
 		);
 

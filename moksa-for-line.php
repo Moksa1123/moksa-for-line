@@ -35,17 +35,17 @@ define( 'MOFOLINE_PLUGIN_BASENAME', MOFOLINE_BASENAME );
  * folder, and a missing vendor/ directory would be a fatal error rather than a
  * degraded experience.
  *
- * @param string $class Fully qualified class name.
+ * @param string $class_name Fully qualified class name.
  */
 spl_autoload_register(
-	function ( $class ) {
+	function ( $class_name ) {
 		$prefix = 'Mofoline\\';
 
-		if ( 0 !== strncmp( $prefix, $class, strlen( $prefix ) ) ) {
+		if ( 0 !== strncmp( $prefix, $class_name, strlen( $prefix ) ) ) {
 			return;
 		}
 
-		$relative = substr( $class, strlen( $prefix ) );
+		$relative = substr( $class_name, strlen( $prefix ) );
 		$path     = MOFOLINE_DIR . 'src/' . str_replace( '\\', '/', $relative ) . '.php';
 
 		if ( is_readable( $path ) ) {

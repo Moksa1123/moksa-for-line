@@ -67,7 +67,7 @@ class Flow extends Repository {
 
 		$row = Db::get_row(
 			Db::prepare(
-				"SELECT * FROM %i WHERE line_user_id = %s AND expires_at > %s",
+				'SELECT * FROM %i WHERE line_user_id = %s AND expires_at > %s',
 				$table,
 				$line_user_id,
 				current_time( 'mysql', true )
@@ -165,9 +165,9 @@ class Flow extends Repository {
 			);
 		}
 
-		$answers                              = self::answers( $session );
-		$answers[ (string) $step['key'] ]     = $validation;
-		$next                                 = $index + 1;
+		$answers                          = self::answers( $session );
+		$answers[ (string) $step['key'] ] = $validation;
+		$next                             = $index + 1;
 
 		if ( isset( $steps[ $next ] ) ) {
 			self::save_session( $line_user_id, $next, $answers );
@@ -539,7 +539,7 @@ class Flow extends Repository {
 
 		$table = self::table();
 
-		$flows = (array) Db::get_results( Db::prepare( "SELECT * FROM %i WHERE is_active = 1", $table ) );
+		$flows = (array) Db::get_results( Db::prepare( 'SELECT * FROM %i WHERE is_active = 1', $table ) );
 
 		foreach ( $flows as $flow ) {
 			$trigger = trim( (string) $flow->trigger_value );
@@ -571,7 +571,7 @@ class Flow extends Repository {
 		$table = self::submissions_table();
 
 		return (array) Db::get_results(
-			Db::prepare( "SELECT * FROM %i WHERE flow_id = %d ORDER BY id DESC LIMIT %d", $table, $flow_id, $limit )
+			Db::prepare( 'SELECT * FROM %i WHERE flow_id = %d ORDER BY id DESC LIMIT %d', $table, $flow_id, $limit )
 		);
 	}
 }

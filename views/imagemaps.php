@@ -139,7 +139,7 @@ defined( 'ABSPATH' ) || exit;
 							<?php
 							// The editor restores its canvas from this, so the row
 							// carries the resolved URL rather than just the id.
-							$row = (array) $imagemap;
+							$row              = (array) $imagemap;
 							$row['image_url'] = (int) $imagemap->image_attachment_id
 								? (string) wp_get_attachment_url( (int) $imagemap->image_attachment_id )
 								: '';

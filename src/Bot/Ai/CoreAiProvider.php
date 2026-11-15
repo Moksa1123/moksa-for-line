@@ -124,7 +124,10 @@ class CoreAiProvider implements ProviderInterface {
 		if ( is_wp_error( $reply ) ) {
 			Logger::warning(
 				'The WordPress AI Client could not answer',
-				array( 'code' => $reply->get_error_code(), 'detail' => $reply->get_error_message() ),
+				array(
+					'code'   => $reply->get_error_code(),
+					'detail' => $reply->get_error_message(),
+				),
 				'ai'
 			);
 

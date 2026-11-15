@@ -31,18 +31,18 @@ class Validator {
 	 * @var array<string,string[]>
 	 */
 	private static $enums = array(
-		'layout'         => array( 'horizontal', 'vertical', 'baseline' ),
-		'weight'         => array( 'regular', 'bold' ),
-		'align'          => array( 'start', 'end', 'center' ),
-		'gravity'        => array( 'top', 'bottom', 'center' ),
-		'aspectMode'     => array( 'cover', 'fit' ),
-		'position'       => array( 'relative', 'absolute' ),
-		'style'          => array( 'primary', 'secondary', 'link' ),
-		'height'         => array( 'sm', 'md' ),
-		'direction'      => array( 'ltr', 'rtl' ),
-		'adjustMode'     => array( 'shrink-to-fit' ),
-		'decoration'     => array( 'none', 'underline', 'line-through' ),
-		'wrap'           => array(),
+		'layout'     => array( 'horizontal', 'vertical', 'baseline' ),
+		'weight'     => array( 'regular', 'bold' ),
+		'align'      => array( 'start', 'end', 'center' ),
+		'gravity'    => array( 'top', 'bottom', 'center' ),
+		'aspectMode' => array( 'cover', 'fit' ),
+		'position'   => array( 'relative', 'absolute' ),
+		'style'      => array( 'primary', 'secondary', 'link' ),
+		'height'     => array( 'sm', 'md' ),
+		'direction'  => array( 'ltr', 'rtl' ),
+		'adjustMode' => array( 'shrink-to-fit' ),
+		'decoration' => array( 'none', 'underline', 'line-through' ),
+		'wrap'       => array(),
 	);
 
 	/**
@@ -63,7 +63,14 @@ class Validator {
 	 * @var string[]
 	 */
 	private static $box_children = array(
-		'box', 'button', 'image', 'icon', 'text', 'span', 'separator', 'video',
+		'box',
+		'button',
+		'image',
+		'icon',
+		'text',
+		'span',
+		'separator',
+		'video',
 	);
 
 	/**

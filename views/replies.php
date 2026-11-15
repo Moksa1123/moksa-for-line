@@ -38,13 +38,15 @@ defined( 'ABSPATH' ) || exit;
 				<p>
 					<?php
 					printf(
-						/* translators: %s: number of conversations. */
-						esc_html( _n(
-							'%s conversation is being handled by a person right now. None of these rules run for it -- the bot stays quiet so it does not talk over you. Hand it back to the bot in the inbox to test a rule with that account.',
-							'%s conversations are being handled by a person right now. None of these rules run for them -- the bot stays quiet so it does not talk over you. Hand them back to the bot in the inbox to test a rule with those accounts.',
-							$held,
-							'moksa-for-line'
-						) ),
+						esc_html(
+							/* translators: %s: number of conversations. */
+							_n(
+								'%s conversation is being handled by a person right now. None of these rules run for it -- the bot stays quiet so it does not talk over you. Hand it back to the bot in the inbox to test a rule with that account.',
+								'%s conversations are being handled by a person right now. None of these rules run for them -- the bot stays quiet so it does not talk over you. Hand them back to the bot in the inbox to test a rule with those accounts.',
+								$held,
+								'moksa-for-line'
+							)
+						),
 						esc_html( number_format_i18n( $held ) )
 					);
 					?>

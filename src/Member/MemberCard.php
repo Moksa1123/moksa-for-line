@@ -123,7 +123,15 @@ class MemberCard {
 		$code = strtoupper( trim( $code ) );
 		$code = preg_replace( '/[^0-9A-Z]/', '', $code );
 
-		return strtr( (string) $code, array( 'I' => '1', 'L' => '1', 'O' => '0', 'U' => 'V' ) );
+		return strtr(
+			(string) $code,
+			array(
+				'I' => '1',
+				'L' => '1',
+				'O' => '0',
+				'U' => 'V',
+			)
+		);
 	}
 
 	/**

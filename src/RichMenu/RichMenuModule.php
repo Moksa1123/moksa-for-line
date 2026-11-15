@@ -162,7 +162,7 @@ class RichMenuModule extends Repository {
 				// Only one menu can hold the flag, or the screen would show two.
 				$table = self::table();
 
-				Db::query( Db::prepare( "UPDATE %i SET is_default = 0 WHERE id <> %d", $table, $id ) );
+				Db::query( Db::prepare( 'UPDATE %i SET is_default = 0 WHERE id <> %d', $table, $id ) );
 			}
 
 			$default = RichMenuClient::set_default( $new_id );
@@ -190,7 +190,10 @@ class RichMenuModule extends Repository {
 	 * @return array{published:int,errors:string[]}
 	 */
 	public static function publish_group( string $group ): array {
-		$report = array( 'published' => 0, 'errors' => array() );
+		$report = array(
+			'published' => 0,
+			'errors'    => array(),
+		);
 
 		foreach ( self::in_group( $group ) as $row ) {
 			$result = self::publish( (int) $row->id );
@@ -216,7 +219,7 @@ class RichMenuModule extends Repository {
 		$table = self::table();
 
 		return (array) Db::get_results(
-			Db::prepare( "SELECT * FROM %i WHERE tab_group = %s ORDER BY tab_order ASC, id ASC", $table, $group )
+			Db::prepare( 'SELECT * FROM %i WHERE tab_group = %s ORDER BY tab_order ASC, id ASC', $table, $group )
 		);
 	}
 
@@ -394,7 +397,10 @@ class RichMenuModule extends Repository {
 			);
 		}
 
-		return array( 'bytes' => $bytes, 'mime' => $mime );
+		return array(
+			'bytes' => $bytes,
+			'mime'  => $mime,
+		);
 	}
 
 	/**
@@ -488,7 +494,7 @@ class RichMenuModule extends Repository {
 		if ( Ajax::flag( 'is_default' ) ) {
 			$table = self::table();
 
-			Db::query( Db::prepare( "UPDATE %i SET is_default = 0 WHERE id <> %d", $table, $id ) );
+			Db::query( Db::prepare( 'UPDATE %i SET is_default = 0 WHERE id <> %d', $table, $id ) );
 		}
 
 		$warnings = array();
@@ -565,7 +571,7 @@ class RichMenuModule extends Repository {
 			if ( ! empty( $report['errors'] ) ) {
 				wp_send_json_error(
 					array(
-						'message' => implode( ' | ', $report['errors'] ),
+						'message'   => implode( ' | ', $report['errors'] ),
 						'published' => $report['published'],
 					)
 				);
@@ -608,9 +614,14 @@ class RichMenuModule extends Repository {
 
 		$table = self::table();
 
-		Db::query( Db::prepare( "UPDATE %i SET is_default = 0", $table ) );
+		Db::query( Db::prepare( 'UPDATE %i SET is_default = 0', $table ) );
 
-		self::save( array( 'id' => $id, 'is_default' => 1 ) );
+		self::save(
+			array(
+				'id'         => $id,
+				'is_default' => 1,
+			)
+		);
 
 		wp_send_json_success( array( 'message' => __( 'This menu is now the default for everyone.', 'moksa-for-line' ) ) );
 	}
@@ -716,14 +727,14 @@ class RichMenuModule extends Repository {
 
 		wp_send_json_success(
 			array(
-				'remote_count'  => $remote_count,
-				'local_count'   => count( $known ),
-				'alias_count'   => $alias_count,
-				'orphans'       => $orphans,
-				'default_note'  => $default_note,
-				'default_ok'    => $line_default === $local_default,
-				'lines'         => $lines,
-				'message'       => __( 'Comparison complete.', 'moksa-for-line' ),
+				'remote_count' => $remote_count,
+				'local_count'  => count( $known ),
+				'alias_count'  => $alias_count,
+				'orphans'      => $orphans,
+				'default_note' => $default_note,
+				'default_ok'   => $line_default === $local_default,
+				'lines'        => $lines,
+				'message'      => __( 'Comparison complete.', 'moksa-for-line' ),
 			)
 		);
 	}

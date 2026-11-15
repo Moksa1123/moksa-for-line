@@ -58,18 +58,18 @@ final class Plugin {
 	 */
 	public function load_modules(): void {
 		$modules = array(
-			'login'    => Login\LoginModule::class,
-			'webhook'  => Webhook\WebhookModule::class,
-			'bot'      => Bot\BotModule::class,
-			'inbox'    => Inbox\InboxModule::class,
-			'richmenu' => RichMenu\RichMenuModule::class,
-			'flex'     => Flex\FlexModule::class,
-			'imagemap' => Imagemap\ImagemapModule::class,
-			'template' => Template\TemplateModule::class,
-			'liff'     => Liff\LiffModule::class,
+			'login'     => Login\LoginModule::class,
+			'webhook'   => Webhook\WebhookModule::class,
+			'bot'       => Bot\BotModule::class,
+			'inbox'     => Inbox\InboxModule::class,
+			'richmenu'  => RichMenu\RichMenuModule::class,
+			'flex'      => Flex\FlexModule::class,
+			'imagemap'  => Imagemap\ImagemapModule::class,
+			'template'  => Template\TemplateModule::class,
+			'liff'      => Liff\LiffModule::class,
 			'shortcode' => Frontend\ShortcodeModule::class,
-			'member'   => Member\MemberModule::class,
-			'admin'    => Admin\AdminModule::class,
+			'member'    => Member\MemberModule::class,
+			'admin'     => Admin\AdminModule::class,
 		);
 
 		// The WooCommerce module checks for WooCommerce itself and does nothing
@@ -127,7 +127,7 @@ final class Plugin {
 		Logger::purge();
 
 		$sessions = Migrator::table( 'flow_sessions' );
-		Db::query( Db::prepare( "DELETE FROM %i WHERE expires_at < %s", $sessions, current_time( 'mysql', true ) ) );
+		Db::query( Db::prepare( 'DELETE FROM %i WHERE expires_at < %s', $sessions, current_time( 'mysql', true ) ) );
 
 		if ( class_exists( Woo\NotifyHistory::class ) ) {
 			Woo\NotifyHistory::purge( (int) Options::get( 'woo_history_days' ) );
@@ -140,7 +140,7 @@ final class Plugin {
 			$messages = Migrator::table( 'messages' );
 			$events   = Migrator::table( 'events' );
 
-			Db::query( Db::prepare( "DELETE FROM %i WHERE created_at < %s", $messages, $cutoff ) );
+			Db::query( Db::prepare( 'DELETE FROM %i WHERE created_at < %s', $messages, $cutoff ) );
 			Db::query( Db::prepare( "DELETE FROM %i WHERE received_at < %s AND status = 'done'", $events, $cutoff ) );
 		}
 	}
