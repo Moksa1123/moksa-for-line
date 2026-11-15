@@ -4,7 +4,7 @@ Tags: line, line login, line pay, chatbot, woocommerce
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -117,10 +117,47 @@ with LINE's published APIs; you supply your own channel credentials.
 
 == Upgrade Notice ==
 
+= 1.0.1 =
+Fixes LINE Pay payments that could be marked paid without being captured, or charged twice. The "Capture immediately" setting is removed. After updating, check the notice on the LINE screens for orders to compare with the LINE Pay merchant centre.
+
 = 1.0.0 =
 First release. If you previously ran the Moksa LINE Login plugin, this imports its settings and data automatically on activation; deactivate that plugin afterwards so the two are not both answering the same webhook.
 
 == Changelog ==
+
+= 1.0.1 =
+
+Security and payment-handling fixes. Two changes shops will notice:
+
+* **LINE Pay always captures.** The "Capture immediately" setting is gone. With it off, 1.0.0 marked orders paid while the money was only held, and gave no way to capture it. Payments left authorised by 1.0.0 now put the order on hold, and a new order action, "Capture LINE Pay payment", takes the money. If the authorisation has expired, the order note says so: collect payment again.
+* **Money for a closed order is returned automatically.** If a LINE Pay payment completes for an order that is no longer waiting for payment (for example, cancelled because the stock hold ran out), the order is left as it is, the payment is refunded, and a note is added. If the refund fails, the note says to refund it by hand.
+
+LINE Pay
+
+* An order that is already paid is never confirmed again, so a second browser tab cannot charge twice. Confirmation runs under a per-order lock, and older open payment pages for the same order are retired when a new one starts.
+* Refunds go to the captured payment, not to a later abandoned attempt.
+* LINE Pay code 1165 means "already refunded"; 1.0.0 read it as "already captured" and could mark a refunded order paid. Fixed, along with the wording for codes 1170 and 1177.
+* A payment the customer approved but never returned from is now confirmed by the hourly check instead of being expired.
+* The cancel link no longer cancels a payment that is part-way through confirmation.
+* LINE Pay is refused for an order in a different currency from the LINE Pay currency.
+* On the LINE screens, a notice lists orders 1.0.0 may have marked paid wrongly, for checking against the LINE Pay merchant centre. Nothing is changed automatically.
+
+Accounts and privacy
+
+* "Link by email" only links ordinary customer accounts that are not already linked to another LINE account. Administrators and other privileged accounts must sign in with their password and link from their profile.
+* An account already linked to one LINE account cannot be linked to a second.
+* WordPress's personal data export and erasure tools now cover this plugin's data, and suggested privacy policy text is provided.
+
+Other fixes
+
+* The broadcast form sends each broadcast once: a double click or a retry after a timeout is recognised by LINE and not sent or billed again.
+* Webhook events whose handler was cut off are closed out instead of staying "running" forever.
+* Only users who can manage WooCommerce can edit order notification templates. Saving a template with invalid JSON no longer loses it.
+* Rich menu editor: values containing quotes are escaped correctly.
+* All requests to LINE use WordPress's safe HTTP functions.
+* Membership cards are looked up through an index; cards issued before 1.0.1 are indexed in the background, and a card scanned before that finishes shows "being updated" rather than "not valid".
+* Imagemap images are served at the quality their 1 MB check used.
+* Translations are no longer bundled; they come from translate.wordpress.org.
 
 = 1.0.0 =
 
