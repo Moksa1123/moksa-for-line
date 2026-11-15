@@ -75,14 +75,13 @@ class LiffModule {
 			foreach ( self::SHORTCODES as $shortcode ) {
 				$found = get_posts(
 					array(
-						'post_type'        => 'page',
-						'post_status'      => 'publish',
-						's'                => '[' . $shortcode,
-						'orderby'          => 'ID',
-						'order'            => 'ASC',
-						'posts_per_page'   => 20,
-						'fields'           => 'ids',
-						'suppress_filters' => true,
+						'post_type'      => 'page',
+						'post_status'    => 'publish',
+						's'              => '[' . $shortcode,
+						'orderby'        => 'ID',
+						'order'          => 'ASC',
+						'posts_per_page' => 20,
+						'fields'         => 'ids',
 					)
 				);
 
