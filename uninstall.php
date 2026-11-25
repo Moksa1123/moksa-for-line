@@ -36,7 +36,7 @@ $mofoline_options = array_map(
 
 $mofoline_options = array_merge(
 	$mofoline_options,
-	array( 'mofoline_account_endpoint', 'mofoline_liff_page_id', 'mofoline_member_index', 'mofoline_member_rewrite', 'mofoline_upgrading', 'woocommerce_mofoline_pay_settings' )
+	array( 'mofoline_account_endpoint', 'mofoline_liff_page_id', 'mofoline_member_index', 'mofoline_member_rewrite', 'mofoline_upgrading', 'mofoline_pay_raw_slim', 'woocommerce_mofoline_pay_settings' )
 );
 
 foreach ( array_unique( $mofoline_options ) as $mofoline_option ) {

@@ -29,6 +29,13 @@ class Migrator {
 	 */
 	const DB_VERSION = '1.0.4';
 
+	/**
+	 * Set once stored LINE Pay responses have been trimmed to Payments::slim().
+	 * Kept apart from DB_VERSION so this data step does not re-run the
+	 * schema and import steps.
+	 */
+	const PAY_SLIM_OPTION = 'mofoline_pay_raw_slim';
+
 	/** The option, table and user-meta prefix of the plugin this one replaces. */
 	const LEGACY_PREFIX = 'moksa_line_';
 
@@ -39,6 +46,8 @@ class Migrator {
 	 */
 	public static function maybe_upgrade( bool $force = false ): void {
 		$installed = (string) Options::get( 'db_version' );
+
+		self::maybe_slim_payments();
 
 		// The version check is the fast path, but it only protects against
 		// schema changes that were remembered to bump DB_VERSION. Checking that
@@ -78,6 +87,47 @@ class Migrator {
 		} finally {
 			delete_option( $lock );
 		}
+	}
+
+	/**
+	 * Trim stored LINE Pay responses to what Payments::slim() keeps.
+	 *
+	 * Runs once per site. The option holds the start time while it runs, so
+	 * concurrent requests do not all run it; a start older than ten minutes
+	 * is from a request that died and is taken over. Rewriting a row twice
+	 * gives the same result. The option is autoloaded, so the finished check
+	 * costs no query.
+	 */
+	private static function maybe_slim_payments(): void {
+		$state = get_option( self::PAY_SLIM_OPTION, false );
+
+		if ( 'done' === $state ) {
+			return;
+		}
+
+		if ( false !== $state && (int) $state > time() - ( 10 * MINUTE_IN_SECONDS ) ) {
+			return;
+		}
+
+		if ( ! self::table_exists( self::table( 'payments' ) ) ) {
+			return;
+		}
+
+		if ( false === $state ) {
+			if ( ! add_option( self::PAY_SLIM_OPTION, (string) time(), '', true ) ) {
+				return;
+			}
+		} else {
+			update_option( self::PAY_SLIM_OPTION, (string) time(), true );
+		}
+
+		$slimmed = \Mofoline\Pay\Payments::slim_stored();
+
+		if ( $slimmed > 0 ) {
+			Logger::info( 'Trimmed stored LINE Pay responses', array( 'rows' => $slimmed ), 'migrator' );
+		}
+
+		update_option( self::PAY_SLIM_OPTION, 'done', true );
 	}
 
 	/**
@@ -743,7 +793,7 @@ class Migrator {
 	}
 
 	/**
-	 * Whether a column exists, used to make v1 migrations idempotent.
+	 * Whether a column exists, so legacy-table migrations are safe to repeat.
 	 */
 	private static function column_exists( string $table, string $column ): bool {
 		$found = Db::get_var( Db::prepare( 'SHOW COLUMNS FROM %i LIKE %s', $table, $column ) );

@@ -75,7 +75,7 @@ class Payments {
 		foreach ( $writable as $column => $spec ) {
 			if ( array_key_exists( $column, $fields ) ) {
 				$data[ $column ] = 'raw' === $column && is_array( $fields[ $column ] )
-					? wp_json_encode( $fields[ $column ] )
+					? wp_json_encode( self::slim( $fields[ $column ] ) )
 					: $fields[ $column ];
 				$format[]        = $spec;
 			}
@@ -89,6 +89,115 @@ class Payments {
 		$format[]           = '%s';
 
 		Db::update( self::table(), $data, array( 'id' => $id ), $format, array( '%d' ) );
+	}
+
+	/**
+	 * Keep only the parts of a LINE Pay response the shop needs to audit a
+	 * payment. The reservation's paymentAccessToken and the card details in
+	 * payInfo (masked number, nickname) are never stored.
+	 *
+	 * @param array $info LINE Pay `info` object.
+	 * @return array
+	 */
+	public static function slim( array $info ): array {
+		$keep = array( 'transactionId', 'orderId', 'payStatus', 'transactionDate', 'transactionType', 'refundTransactionId', 'refundTransactionDate', 'currency' );
+		$out  = array();
+
+		foreach ( $keep as $key ) {
+			if ( isset( $info[ $key ] ) && is_scalar( $info[ $key ] ) ) {
+				$out[ $key ] = $info[ $key ];
+			}
+		}
+
+		if ( isset( $info['payInfo'] ) && is_array( $info['payInfo'] ) ) {
+			$out['payInfo'] = array();
+
+			foreach ( $info['payInfo'] as $part ) {
+				if ( is_array( $part ) ) {
+					$out['payInfo'][] = array(
+						'method' => isset( $part['method'] ) ? (string) $part['method'] : '',
+						'amount' => isset( $part['amount'] ) ? $part['amount'] : 0,
+					);
+				}
+			}
+		}
+
+		// Never empty: suspicious_rows() reads an empty raw on a captured row
+		// as a record with no stored response.
+		if ( empty( $out ) ) {
+			$out['stored'] = 'slim';
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Rows whose stored response still carries fields slim() leaves out.
+	 *
+	 * @return int
+	 */
+	public static function count_unslimmed(): int {
+		return (int) Db::get_var(
+			Db::prepare(
+				'SELECT COUNT(*) FROM %i WHERE raw LIKE %s OR raw LIKE %s OR raw LIKE %s',
+				self::table(),
+				'%' . Db::esc_like( 'paymentAccessToken' ) . '%',
+				'%' . Db::esc_like( 'maskedCreditCardNumber' ) . '%',
+				'%' . Db::esc_like( 'creditCardNickname' ) . '%'
+			)
+		);
+	}
+
+	/**
+	 * Rewrite stored responses to the slim() shape, in batches.
+	 *
+	 * Only the raw column changes. A row whose raw is not readable JSON is
+	 * left as it is and not retried within this run.
+	 *
+	 * @return int Rows rewritten.
+	 */
+	public static function slim_stored(): int {
+		$table   = self::table();
+		$done    = 0;
+		$last_id = 0;
+
+		for ( $round = 0; $round < 200; $round++ ) {
+			$rows = Db::get_results(
+				Db::prepare(
+					'SELECT id, raw FROM %i WHERE id > %d AND ( raw LIKE %s OR raw LIKE %s OR raw LIKE %s ) ORDER BY id ASC LIMIT 100',
+					$table,
+					$last_id,
+					'%' . Db::esc_like( 'paymentAccessToken' ) . '%',
+					'%' . Db::esc_like( 'maskedCreditCardNumber' ) . '%',
+					'%' . Db::esc_like( 'creditCardNickname' ) . '%'
+				)
+			);
+
+			if ( empty( $rows ) ) {
+				break;
+			}
+
+			foreach ( $rows as $row ) {
+				$last_id = (int) $row->id;
+				$decoded = json_decode( (string) $row->raw, true );
+
+				if ( ! is_array( $decoded ) ) {
+					continue;
+				}
+
+				Db::update(
+					$table,
+					array( 'raw' => wp_json_encode( self::slim( $decoded ) ) ),
+					array( 'id' => $last_id ),
+					array( '%s' ),
+					array( '%d' )
+				);
+
+				++$done;
+			}
+		}
+
+		return $done;
 	}
 
 	/**
@@ -153,8 +262,8 @@ class Payments {
 	}
 
 	/**
-	 * Rows 1.0.0 may have recorded wrongly: held but never captured, or
-	 * marked captured with no LINE Pay reply stored (its 1165 path).
+	 * Rows the shop should check by hand: held but never captured, or marked
+	 * captured with no LINE Pay reply stored.
 	 *
 	 * @return object[]
 	 */
