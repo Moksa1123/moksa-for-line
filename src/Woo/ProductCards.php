@@ -266,8 +266,8 @@ class ProductCards {
 	 * @param mixed $amount Price.
 	 */
 	private static function money( $amount ): string {
-		// One implementation, shared with the order notifications: the
-		// entity-encoded currency bug appeared separately in both.
+		// One implementation, shared with the order notifications, so the
+		// currency symbol is decoded the same way in both.
 		return OrderContext::money( $amount );
 	}
 

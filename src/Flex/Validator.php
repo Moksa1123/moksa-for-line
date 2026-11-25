@@ -5,7 +5,7 @@
  * This is deliberately not a full schema implementation -- LINE's own
  * /v2/bot/message/validate/push endpoint is the authority, and the editor
  * calls it. What this covers is the structural mistakes that are worth
- * catching without a network round trip, and that 1.x shipped to production:
+ * catching without a network round trip:
  * a bubble with no body, a carousel over the bubble limit, the removed
  * "filler" component, and enum typos on the properties people actually touch.
  *

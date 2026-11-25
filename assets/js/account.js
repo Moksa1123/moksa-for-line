@@ -1,11 +1,9 @@
 /**
  * The LINE panel on the WooCommerce account page.
  *
- * Its own file rather than the admin bundle. The account page used to enqueue
- * assets/js/admin.js -- 53KB of inbox, rich menu and Flex editor bindings -- to
- * get one unlink button, and when that file gained a dependency on the
- * confirmation dialog the button silently stopped working for every customer,
- * because the front end never loaded it.
+ * Its own file rather than the admin bundle: the account page needs one unlink
+ * button, not the inbox, rich menu and Flex editor bindings. It depends only
+ * on the confirmation dialog, which the account page loads alongside it.
  */
 (function ($) {
 	'use strict';

@@ -48,9 +48,9 @@ class LiffModule {
 	/**
 	 * The published page that carries a LIFF shortcode, if there is one.
 	 *
-	 * The LINE console asks for an "Endpoint URL" and nothing in this plugin
-	 * used to say what that was: the answer is "whatever page you put the
-	 * shortcode on", which is only obvious once you know it.
+	 * The LINE console asks for an "Endpoint URL": the answer is "whatever
+	 * page you put the shortcode on", which is only obvious once you know it,
+	 * so the settings screen shows it.
 	 *
 	 * @return int Page id, or 0.
 	 */
@@ -531,10 +531,9 @@ class LiffModule {
 		// unversioned edge build; it exists only to make the URL cacheable.
 		wp_enqueue_script( 'mofoline-liff-sdk', self::SDK_URL, array(), MOFOLINE_VERSION, true );
 
-		// Versioned by file time, like every other asset of this plugin. These
-		// two carried the bare plugin version, which never changes between
-		// releases -- so a browser that had front.css once kept it, and a fix
-		// to the avatar's size shipped to nobody who had opened the page before.
+		// Versioned by file time, like every other asset of this plugin, so a
+		// browser picks up a changed file without waiting for a new plugin
+		// version.
 		wp_enqueue_script(
 			'mofoline-liff',
 			MOFOLINE_URL . 'assets/js/liff.js',

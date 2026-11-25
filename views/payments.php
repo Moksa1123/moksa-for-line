@@ -12,9 +12,8 @@ use Mofoline\Support\Options;
 defined( 'ABSPATH' ) || exit;
 
 ( static function (): void {
-	// Switched off is a normal state, not an error -- but the screen used to say
-	// so in one line of unstyled grey text naming a settings page it did not link
-	// to, which leaves the reader to go and find it. Same words, somewhere to go.
+	// Switched off is a normal state, not an error. Say so, and link straight
+	// to the settings page that turns it on.
 	if ( ! Options::get( 'pay_enabled' ) ) {
 		$settings_url = admin_url( 'admin.php?page=mofoline-settings&tab=pay' );
 		?>

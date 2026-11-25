@@ -80,7 +80,7 @@ class MemberCard {
 	 *
 	 * @param string $code A scanned or typed code.
 	 * @return int User id; 0 when nothing matches; MemberIndex::UPDATING
-	 *             while codes from before 1.0.1 are still being indexed.
+	 *             while existing codes are still being indexed.
 	 */
 	public static function user_for_code( string $code ): int {
 		$code = self::normalise( $code );

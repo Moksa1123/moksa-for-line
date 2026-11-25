@@ -2,19 +2,14 @@
 /**
  * LINE Login: authorization request, callback, account linking.
  *
- * What changed from 1.x, and why:
+ * How a login is tied together:
  *
- * - The transient key used to be smuggled through the OIDC `nonce` parameter,
- *   which meant the nonce could not do its actual job (replay protection) and
- *   an attacker could hand a victim a link with any nonce they liked. State
- *   and nonce are now separate, both random, and the transient is keyed by a
- *   hash of the state.
- * - The ID token was never verified; identity came from /v2/profile. Identity
- *   now comes from the `sub` claim of a token LINE has verified.
- * - The post-login redirect was taken from the transient unvalidated. It now
- *   goes through wp_validate_redirect, so a stored off-site URL cannot turn
- *   the callback into an open redirect.
- * - PKCE is used, so an intercepted authorization code is not enough on its own.
+ * - State and nonce are separate and both random. The nonce does only its own
+ *   job (replay protection); the transient is keyed by a hash of the state.
+ * - Identity is the `sub` claim of an ID token LINE has verified.
+ * - The post-login redirect goes through wp_validate_redirect, so it always
+ *   stays on this site.
+ * - PKCE is used, so an authorization code is not enough on its own.
  *
  * @package Mofoline
  */
@@ -44,12 +39,10 @@ class LoginModule {
 	 * The cookie that ties a login attempt to the browser that started it.
 	 *
 	 * The state parameter proves the callback belongs to a login this site
-	 * began; it does not prove it belongs to *this browser*. Without that, an
-	 * attacker can start a login with their own LINE account, stop at LINE's
-	 * redirect, and hand the callback URL to a victim -- whose browser would
-	 * then be signed in as the attacker. The cookie is set when the login
-	 * starts and must come back with the callback; the transient holds only
-	 * its hash.
+	 * began; this cookie proves it belongs to the browser that began it, so a
+	 * login always finishes where it started. The cookie is set when the
+	 * login starts and must come back with the callback; the transient holds
+	 * only its hash.
 	 */
 	const BROWSER_COOKIE = 'mofoline_login';
 
@@ -72,7 +65,7 @@ class LoginModule {
 	// --- Authorization request ------------------------------------------------
 
 	/**
-	 * The URL LINE redirects back to. Unchanged from 1.x on purpose: it is
+	 * The URL LINE redirects back to. Kept stable on purpose: it is
 	 * registered in the LINE Console and changing it would break every
 	 * existing install until an administrator edited the channel.
 	 */
@@ -297,13 +290,9 @@ class LoginModule {
 			$this->fail( __( 'LINE did not return an authorization code.', 'moksa-for-line' ) );
 		}
 
-		// A link has to finish in the session that started it. The target was
-		// fixed when the flow began, so a stranger opening this callback could
-		// never attach their LINE to somebody else's account -- but the sign-in
-		// at the end would still switch their browser to the account that
-		// started the link. Handing an attacker's session to whoever they can
-		// get to click a URL is the classic login CSRF, and refusing here is
-		// what closes it.
+		// A link has to finish in the session that started it: the sign-in at
+		// the end switches the browser to the account being linked, so only
+		// that account's own session may complete it.
 		if ( (int) ( $stored['link_to'] ?? 0 ) > 0 && get_current_user_id() !== (int) $stored['link_to'] ) {
 			Logger::warning(
 				'A LINE account link was opened from a different session than started it',
@@ -517,8 +506,8 @@ class LoginModule {
 				return $existing->ID;
 			}
 
-			// The WordPress account was deleted underneath us; 1.x would have
-			// called wp_set_auth_cookie() with a dead id and logged nobody in.
+			// The WordPress account was deleted underneath us; drop the link
+			// rather than sign in with an id that no longer exists.
 			Users::upsert( $line_user_id, array( 'wp_user_id' => 0 ) );
 		}
 
@@ -720,8 +709,7 @@ class LoginModule {
 	 * to read the site: a role qualifies only when every capability it grants
 	 * is one of "read" and "level_0". That admits subscriber and WooCommerce's
 	 * customer, and rules out anything that can write, upload or manage --
-	 * including administrator, and including editor and author, which the
-	 * settings screen used to offer.
+	 * including administrator, editor and author.
 	 *
 	 * @return array<string,string> Role slug => display name.
 	 */

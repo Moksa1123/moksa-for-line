@@ -23,7 +23,7 @@ define( 'MOFOLINE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MOFOLINE_URL', plugin_dir_url( __FILE__ ) );
 define( 'MOFOLINE_BASENAME', plugin_basename( __FILE__ ) );
 
-// Kept for templates and third-party snippets written against 1.x.
+// Kept for templates and third-party snippets that use the older constant name.
 define( 'MOFOLINE_PLUGIN_DIR', MOFOLINE_DIR );
 define( 'MOFOLINE_PLUGIN_URL', MOFOLINE_URL );
 define( 'MOFOLINE_PLUGIN_BASENAME', MOFOLINE_BASENAME );

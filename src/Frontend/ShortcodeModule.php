@@ -49,7 +49,7 @@ class ShortcodeModule {
 		);
 
 		// The confirmation dialog is shared with the admin screens. The account
-		// page needs it, and used to get it by loading the whole admin bundle.
+		// page needs it without loading the whole admin bundle.
 		wp_register_script(
 			'mofoline-confirm',
 			MOFOLINE_URL . 'assets/js/confirm.js',
@@ -155,8 +155,7 @@ class ShortcodeModule {
 	 * The configured colours, as custom properties.
 	 *
 	 * Colour is the only thing this plugin sets on the button. Shape, width and
-	 * type belong to the theme -- they used to be settings, and every site that
-	 * touched them ended up with one control that matched nothing around it.
+	 * type belong to the theme, so the button matches the controls around it.
 	 *
 	 * An option left at its default contributes nothing and the stylesheet
 	 * decides, which is also how a theme keeps the upper hand.

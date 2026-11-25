@@ -323,11 +323,9 @@ defined( 'ABSPATH' ) || exit;
 					);
 					$field( 'button_text_color', __( 'Text colour', 'moksa-for-line' ), __( 'LINE requires #FFFFFF.', 'moksa-for-line' ), 'color' );
 
-					// Placement, not appearance. Corner radius, width and height
-					// were settings here until it became clear what they produced:
-					// one button on the page shaped unlike every other, because the
-					// theme was never consulted. Size and type now come from the
-					// theme, and these decide where the button goes.
+					// Placement, not appearance. Corner radius, width, height, size
+					// and type come from the theme, so the button matches the rest
+					// of the page; these decide where the button goes.
 					$select(
 						'button_position',
 						__( 'Position', 'moksa-for-line' ),

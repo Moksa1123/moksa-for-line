@@ -559,8 +559,8 @@ class PayModule {
 			return $result;
 		}
 
-		// Payments are always captured on confirm (1.0.1): a reservation that
-		// is only authorised needs a capture step 1.0.0 never provided.
+		// Payments are always captured on confirm, so no separate capture
+		// step is needed.
 		Payments::update(
 			$payment_id,
 			array(
@@ -655,8 +655,8 @@ class PayModule {
 			}
 
 			if ( 'authorized' === $payment->status ) {
-				// Left over from 1.0.0 with capture turned off: the money is
-				// only held. Keep the order on hold until it is captured.
+				// The money is only held. Keep the order on hold until it is
+				// captured.
 				$order->update_status( 'on-hold', __( 'LINE Pay authorised the payment but it has not been captured. Use the order action "Capture LINE Pay payment" before shipping.', 'moksa-for-line' ) );
 
 				return;
@@ -901,7 +901,7 @@ class PayModule {
 		Payments::update( (int) $payment->id, array( 'status' => 'void' ) );
 	}
 
-	// --- Authorisations left over from 1.0.0 -------------------------------------
+	// --- Held (authorised, not captured) payments --------------------------------
 
 	/**
 	 * Offer "Capture LINE Pay payment" on an order whose payment is only held.
@@ -987,14 +987,13 @@ class PayModule {
 	}
 
 	/**
-	 * Payments 1.0.0 may have recorded wrongly. Listed for the shop to check;
+	 * Payments whose record does not add up. Listed for the shop to check;
 	 * nothing is changed automatically.
 	 *
-	 * - Held, not captured, on an order marked paid (capture was turned off,
-	 *   and 1.0.0 had no way to capture).
-	 * - Marked captured with no LINE Pay response stored: 1.0.0 took return
-	 *   code 1165 to mean "already captured" when it means "already refunded",
-	 *   and that path saved no response.
+	 * - Held, not captured, on an order marked paid.
+	 * - Marked captured with no LINE Pay response stored, so there is nothing
+	 *   to show the money was taken (return code 1165 means "already
+	 *   refunded", not "already captured").
 	 *
 	 * @return array<int,array{order_id:int,order_ref:string,reason:string}>
 	 */

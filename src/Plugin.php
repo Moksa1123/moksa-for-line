@@ -2,10 +2,9 @@
 /**
  * Plugin bootstrap.
  *
- * Modules are registered here and booted on `plugins_loaded`. 1.x instantiated
- * every class inside the main file's constructor, which meant hooks were added
- * before WordPress had loaded translations or WooCommerce, and the activation
- * hook was registered from inside a constructor where it never reliably fired.
+ * Modules are registered here and booted on `plugins_loaded`, so hooks are
+ * added after WordPress has loaded translations and WooCommerce. The
+ * activation hook is registered from the main file, where it reliably fires.
  *
  * @package Mofoline
  */

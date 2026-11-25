@@ -1,7 +1,7 @@
 /**
  * Conversation flow editor.
  *
- * The flow used to be a raw JSON textarea. Shop owners are the people who know
+ * A form over the flow's JSON. Shop owners are the people who know
  * what to ask their customers and are not the people who can be asked to keep
  * a nested array valid while doing it, so the questions are edited as
  * questions here and the JSON is kept underneath, still reachable for anyone

@@ -2,9 +2,8 @@
 /**
  * Channel access token supply.
  *
- * 1.x stored a long-lived token in wp_options in the clear. Long-lived tokens
- * never expire and there is only one per channel, so a leak is unrecoverable
- * without rotating the channel. The default here is the stateless token
+ * Long-lived tokens never expire and there is only one per channel, so losing
+ * one means rotating the channel. The default here is the stateless token
  * (POST /oauth2/v3/token, 15 minutes, no issuance cap), cached in a transient
  * and re-minted on demand.
  *

@@ -2,8 +2,8 @@
 /**
  * ID token handling.
  *
- * 1.x called /v2/profile with the access token and trusted whatever came back.
- * That is enough to read a profile, but it is not an authentication proof: the
+ * A /v2/profile call with the access token is enough to read a profile, but
+ * it is not an authentication proof: the
  * value that may be bound to a WordPress account is the `sub` claim of a
  * verified ID token. Verification is delegated to LINE's own endpoint, with a
  * local claim check as a second gate.

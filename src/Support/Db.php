@@ -12,8 +12,7 @@
  * Writes go through the same insert/update/delete WordPress offers, which
  * take a column map and a format list and never see raw SQL.
  *
- * Scope (approved by the owner 2026-11-16 as a standing exception, like the
- * points plugin's LedgerStore): this file is the only place that touches
+ * Scope: this file is the only place that touches
  * $wpdb, every statement is prepared, and only the plugin's own tables below
  * are queried -- WordPress core tables go through the WordPress APIs. Adding a
  * table needs the owner's approval first.

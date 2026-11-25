@@ -374,10 +374,9 @@ class Flow extends Repository {
 	 * Validate one answer.
 	 *
 	 * A rejection is a WP_Error and an accepted answer is the cleaned value.
-	 * They used to be told apart with is_string(), but every accepted answer is
-	 * a string too -- a name, a phone number, a date, the chosen option -- so
-	 * every correct answer was read as a rejection and the flow re-asked the
-	 * same question forever. No scenario could get past its first step.
+	 * Tell them apart with is_wp_error(), not is_string(): every accepted
+	 * answer is a string too -- a name, a phone number, a date, the chosen
+	 * option.
 	 *
 	 * @param array  $step Step definition.
 	 * @param string $text Raw answer.

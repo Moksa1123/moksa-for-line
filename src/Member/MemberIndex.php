@@ -7,7 +7,7 @@
  * code, attached to the user. A term lookup is an indexed query WordPress
  * already knows how to run, where a search of user meta by value is not.
  *
- * Codes issued before 1.0.1 are copied into the index in the background, 200
+ * Codes issued before the index existed are copied into it in the background, 200
  * users per run. Until that finishes, a code that is not in the index yet is
  * reported as "being updated" rather than "unknown", so a valid card is never
  * turned away as fake.
@@ -173,7 +173,7 @@ final class MemberIndex {
 	}
 
 	/**
-	 * Whether every pre-1.0.1 code has been copied into the index.
+	 * Whether every existing code has been copied into the index.
 	 */
 	public static function is_complete(): bool {
 		$state = get_option( self::STATE );

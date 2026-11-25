@@ -689,11 +689,9 @@ class WooModule {
 	/**
 	 * Scripts for the LINE panel on the account page.
 	 *
-	 * This used to enqueue assets/js/admin.js -- the whole admin bundle, with
-	 * every inbox, rich menu and Flex binding in it -- on a customer-facing
-	 * page, to get one unlink button. When that file gained a dependency on the
-	 * confirmation dialog, which the front end never loaded, the button threw
-	 * and did nothing for every customer, silently.
+	 * A small script of its own plus the confirmation dialog, not the admin
+	 * bundle: a customer-facing page needs one unlink button, not every inbox,
+	 * rich menu and Flex binding.
 	 */
 	private static function enqueue_account_assets(): void {
 		// The strings and the ajax URL ride along from where the script is

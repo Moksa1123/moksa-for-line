@@ -57,11 +57,10 @@ class Signature {
 	/**
 	 * The secret webhooks are signed with.
 	 *
-	 * Webhooks come from the Messaging API channel. 1.x fell back to the LINE
-	 * Login channel secret, which silently fails whenever the two channels are
-	 * separate -- the usual setup. The fallback is kept only because existing
-	 * installs may have configured just the one field, and the health check
-	 * flags it.
+	 * Webhooks come from the Messaging API channel. Falling back to the LINE
+	 * Login channel secret only works when both are the same channel, which
+	 * is not the usual setup. The fallback is kept because some installs
+	 * have configured just the one field, and the health check flags it.
 	 */
 	public static function channel_secret(): string {
 		$secret = (string) Options::get( 'messaging_secret' );

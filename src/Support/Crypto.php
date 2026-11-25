@@ -80,7 +80,7 @@ class Crypto {
 
 	/**
 	 * Decrypt a value produced by encrypt(). Values without our prefix are
-	 * returned as-is, which is what makes the 1.x -> 2.0 migration lazy-safe.
+	 * returned as-is, so a value stored before encryption still reads back.
 	 */
 	public static function decrypt( string $value ): string {
 		if ( '' === $value || 0 !== strpos( $value, self::PREFIX ) ) {

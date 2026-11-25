@@ -2,9 +2,9 @@
 /**
  * Leveled logging into a dedicated table.
  *
- * The 1.x plugin swallowed every API failure silently, which is why broken
- * rich menus looked like "nothing happened". Everything that talks to LINE
- * now records why it failed, and the admin can read it without SSH.
+ * Everything that talks to LINE records why it failed, so a broken rich menu
+ * does not look like "nothing happened", and the admin can read it without
+ * SSH.
  *
  * @package Mofoline
  */

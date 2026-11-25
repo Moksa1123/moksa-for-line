@@ -1053,9 +1053,8 @@
 			var payload = { conversation_id: current };
 
 			// A sticker is a message in its own right, so it goes on its own.
-			// The textarea is no longer marked required, because a sticker with
-			// no words is a complete reply and the browser would have blocked
-			// it.
+			// The textarea is not marked required, because a sticker with no
+			// words is a complete reply and the browser would block it.
 			if (chosenSticker) {
 				payload.sticker_package = chosenSticker.pack;
 				payload.sticker_id = chosenSticker.id;
@@ -1086,10 +1085,8 @@
 			});
 		});
 
-		// This used to reload the whole page on success, which closed the very
-		// conversation you had just taken over -- press the button, and the
-		// screen empties. Nothing was shown in the meantime either, and a
-		// failure did nothing at all. It updates in place now.
+		// Updates in place rather than reloading the page, so the conversation
+		// just taken over stays open; progress and failure are both shown.
 		// Stickers. The picker is built server-side so the forty images per pack
 		// are ordinary lazy-loaded <img>, not forty requests fired by script.
 		var $stickers = $('[data-moksa-sticker-picker]');
@@ -1364,10 +1361,9 @@
 
 	// --- Copy to clipboard ----------------------------------------------------------------
 
-	// Copying used to be a bare cursor:pointer on a <code>, which meant the
-	// affordance existed but nothing announced it -- no icon, no label, and no
-	// way to reach it from the keyboard. These are the values people need most
-	// often (the webhook URL, a LINE user id), so the control says what it does.
+	// Copy controls carry an icon and a label and are reachable from the
+	// keyboard. These are the values people need most often (the webhook URL,
+	// a LINE user id), so the control says what it does.
 	function bindCopy() {
 		$(document).on('click', '.moksa-copyable', function () {
 			var $el = $(this);

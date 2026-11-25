@@ -67,10 +67,9 @@ body.moksa-scan-body {
 /*
  * One card, not four.
  *
- * Each part used to be its own rounded box with its own border and its own gap
- * -- four cards for one person, which is a lot of furniture to read past when
- * somebody is standing at the counter waiting. They share a surface now, with
- * a hairline between the parts.
+ * The parts share one surface, with a hairline between them, rather than four
+ * separate cards: less to read past when somebody is standing at the counter
+ * waiting.
  */
 .moksa-scan__who {
 	display: flex;
@@ -165,9 +164,8 @@ body.moksa-scan-body {
 }
 
 /*
- * An aside, in the page's quiet colour. It used to be amber for everything,
- * which meant "no orders yet" -- an ordinary fact about a new customer --
- * arrived at the counter looking like something had gone wrong.
+ * An aside, in the page's quiet colour, not a warning colour: "no orders yet"
+ * is an ordinary fact about a new customer, not something gone wrong.
  */
 .moksa-scan__note {
 	margin: 6px 0 0;

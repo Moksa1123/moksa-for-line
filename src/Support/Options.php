@@ -91,9 +91,8 @@ class Options {
 			),
 
 			// Where the button sits, not what it looks like. Corner radius,
-			// width and height used to be settings here; they belonged to the
-			// theme, and a shop that set them ended up with one button that
-			// matched nothing else on the page.
+			// width and height belong to the theme, so the button matches
+			// everything else on the page.
 			'button_position'       => array(
 				'type'    => 'enum',
 				'default' => 'above',

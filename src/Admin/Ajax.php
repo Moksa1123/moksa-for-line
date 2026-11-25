@@ -2,11 +2,9 @@
 /**
  * The things every admin AJAX handler does.
  *
- * Fifteen handlers checked the same nonce against the same capability, five of
- * them through a private guard() copied word for word; fourteen forwarded a
- * WP_Error to the browser with the same three lines. All of it was correct and
- * none of it was interesting, which is the kind of code that quietly drifts:
- * one handler gets a fix and the other fourteen do not.
+ * Every handler checks the same nonce against the same capability and
+ * forwards a WP_Error to the browser the same way. Keeping that in one place
+ * means a change reaches every handler at once.
  *
  * The reading helpers exist for the same reason. The request is read in
  * sixty-odd places, and the only thing that matters at each is that the value
@@ -51,8 +49,8 @@ final class Ajax {
 	/**
 	 * Forward a WP_Error to the browser and stop; do nothing otherwise.
 	 *
-	 * Passing a context logs it as well. That used to be a separate decision at
-	 * each call site, which is why thirteen of the fourteen never logged.
+	 * Passing a context logs it as well, so logging is not a separate decision
+	 * at each call site.
 	 *
 	 * @param mixed  $result  Whatever an API call returned.
 	 * @param string $context What was being attempted, for the log.
@@ -421,8 +419,8 @@ final class Ajax {
 	/**
 	 * A one-dimensional list from the request.
 	 *
-	 * A single value posted under the name is a list of one, which is what
-	 * (array) $_POST[ $key ] used to give. Nested arrays are flattened out
+	 * A single value posted under the name is a list of one, as
+	 * (array) $_POST[ $key ] would give. Nested arrays are flattened out
 	 * to their scalar leaves.
 	 *
 	 * @param int    $source INPUT_POST or INPUT_GET.

@@ -2,11 +2,10 @@
 /**
  * Keyword rules.
  *
- * 1.x loaded every rule on every message and returned the first row the
- * database happened to hand back, so which rule won depended on insertion
- * order. Rules now carry an explicit priority, exact matches beat partial
- * ones regardless of priority, and the matcher is tested against the whole
- * ruleset rather than short-circuiting on the first row.
+ * Which rule wins never depends on insertion order: rules carry an explicit
+ * priority, exact matches beat partial ones regardless of priority, and the
+ * matcher is tested against the whole ruleset rather than short-circuiting on
+ * the first row.
  *
  * @package Mofoline
  */

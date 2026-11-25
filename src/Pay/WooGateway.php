@@ -205,8 +205,8 @@ class WooGateway extends WC_Payment_Gateway {
 				),
 				'options'      => array(
 					'payment' => array(
-						// Always captured on confirm (1.0.1). Authorise-only
-						// needs a capture step 1.0.0 never had.
+						// Always captured on confirm, so no separate
+						// capture step is needed.
 						'capture' => true,
 					),
 				),

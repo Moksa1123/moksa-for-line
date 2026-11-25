@@ -253,9 +253,6 @@
  * here sets a background, a text colour, a font or a size: it borrows all four
  * from the page, and spends its own colours only where a colour carries
  * meaning -- the LINE mark, connected or not, and a warning.
- *
- * It used to paint itself white with #1d2327 text at 14px, which looked like a
- * screenshot of wp-admin dropped into a shop.
  */
 .moksa-account {
 	/* Edges and muted text as a proportion of whatever colour the theme is
@@ -645,11 +642,9 @@
 	 * A long name wraps to two or three lines on a narrow screen, and an
 	 * avatar centred against that sits oddly low.
 	 *
-	 * There used to be a rule here stacking the action buttons full width as
-	 * well. It never did anything: this theme sets `width: fit-content` on
-	 * every button, which is a definite cross size, and a flex item with one
-	 * of those cannot be stretched. The row only ever holds a single button
-	 * anyway, so the rule was answering a question nobody asked.
+	 * The action buttons are not stretched full width: a theme that sets
+	 * `width: fit-content` on buttons would ignore it, and the row only ever
+	 * holds a single button.
 	 */
 	.moksa-account__who {
 		align-items: flex-start;

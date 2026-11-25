@@ -2,7 +2,7 @@
 /**
  * Shared HTTP client for every LINE Messaging API call.
  *
- * Handles the three things 1.x got wrong: it picks the right host (content
+ * Does three things every call needs: it picks the right host (content
  * endpoints live on api-data.line.me, and calling them on api.line.me 404s),
  * it turns LINE's error envelope into a real WP_Error instead of guessing from
  * the presence of a "message" key, and it retries once on 401 with a fresh

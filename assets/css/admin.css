@@ -367,9 +367,8 @@
 }
 
 /*
- * Copy-to-clipboard. This was previously a bare cursor:pointer on a <code>,
- * which is invisible to anyone who does not happen to hover it and unreachable
- * from the keyboard. It carries a visible icon and label instead, because the
+ * Copy-to-clipboard. A visible icon and label, reachable from the keyboard,
+ * rather than a bare cursor:pointer on a <code>, because the
  * values behind it -- the webhook URL, a LINE user id -- are the ones people
  * retype by hand all day when they cannot find the button.
  */
