@@ -204,7 +204,7 @@
             if (box.action) {
                 el.css('cursor', 'pointer');
                 // In a real app, bind click. Here, maybe just hover effect.
-                el.hover(function () { $(this).css('opacity', 0.8); }, function () { $(this).css('opacity', 1); });
+                el.on('mouseenter', function () { $(this).css('opacity', 0.8); }).on('mouseleave', function () { $(this).css('opacity', 1); });
             }
 
             return el;

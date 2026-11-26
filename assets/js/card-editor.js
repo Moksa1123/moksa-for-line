@@ -24,6 +24,11 @@
 (function ($) {
 	'use strict';
 
+	// String.prototype.trim with jQuery.trim's handling of null and undefined.
+	function trimText(value) {
+		return null == value ? '' : String(value).trim();
+	}
+
 	/** LINE's limit. The validator enforces the same number server-side. */
 	var MAX_BUBBLES = 12;
 
@@ -69,7 +74,7 @@
 
 		var body = bubble.body;
 
-		if (!body || !$.isArray(body.contents)) {
+		if (!body || !Array.isArray(body.contents)) {
 			return null;
 		}
 
@@ -84,7 +89,7 @@
 		var hero = bubble.hero && 'image' === bubble.hero.type ? bubble.hero : null;
 		var button = null;
 
-		if (bubble.footer && $.isArray(bubble.footer.contents)) {
+		if (bubble.footer && Array.isArray(bubble.footer.contents)) {
 			$.each(bubble.footer.contents, function (i, item) {
 				if (item && 'button' === item.type && item.action) {
 					button = item;
@@ -126,7 +131,7 @@
 	 * wiping their work in response would be the worst thing this could do.
 	 */
 	CardEditor.prototype.read = function () {
-		var raw = $.trim(this.$json.val() || '');
+		var raw = trimText(this.$json.val() || '');
 		var data;
 
 		if ('' === raw) {
@@ -149,7 +154,7 @@
 
 		if (data && 'carousel' === data.type) {
 			this.isCarousel = true;
-			this.bubbles = $.isArray(data.contents) ? data.contents : [];
+			this.bubbles = Array.isArray(data.contents) ? data.contents : [];
 		} else if (data && 'bubble' === data.type) {
 			this.isCarousel = false;
 			this.bubbles = [data];
@@ -315,7 +320,7 @@
 				bubble.body.contents.push({ type: 'text', text: value, size: 'sm', color: '#767676', wrap: true });
 			}
 		} else if ('hero' === field) {
-			if ('' === $.trim(value)) {
+			if ('' === trimText(value)) {
 				delete bubble.hero;
 			} else {
 				bubble.hero = $.extend(
@@ -342,7 +347,7 @@
 		var button = parts.button;
 
 		if (!button) {
-			if ('' === $.trim(value)) {
+			if ('' === trimText(value)) {
 				return;
 			}
 
@@ -367,7 +372,7 @@
 		}
 
 		// A button with no label and no link is dead weight in the message.
-		if ('' === $.trim(button.action.label || '') && '' === $.trim(button.action.uri || '')) {
+		if ('' === trimText(button.action.label || '') && '' === trimText(button.action.uri || '')) {
 			bubble.footer.contents = bubble.footer.contents.filter(function (item) {
 				return item !== button;
 			});
@@ -391,7 +396,7 @@
 	 */
 	function chipLabel(bubble, index) {
 		var parts = readable(bubble);
-		var text = parts && parts.title ? $.trim(parts.title.text || '') : '';
+		var text = parts && parts.title ? trimText(parts.title.text || '') : '';
 
 		if (!text) {
 			return t('cardUntitled', 'Card %d').replace('%d', index + 1);
@@ -640,7 +645,7 @@
 		var self = this;
 		var $json = $('[data-moksa-flex-json]');
 
-		if ($.trim($json.val() || '') === '') {
+		if (trimText($json.val() || '') === '') {
 			this.send($json);
 			return;
 		}

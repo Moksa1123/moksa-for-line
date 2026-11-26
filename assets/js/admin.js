@@ -8,6 +8,11 @@
 (function ($) {
 	'use strict';
 
+	// String.prototype.trim with jQuery.trim's handling of null and undefined.
+	function trimText(value) {
+		return null == value ? '' : String(value).trim();
+	}
+
 	var settings = window.mofoline || {};
 	var strings = settings.strings || {};
 
@@ -270,7 +275,7 @@
 				return;
 			}
 
-			var text = $.trim($alt.val() || '');
+			var text = trimText($alt.val() || '');
 
 			$notifBody
 				.text(text || mofoline.strings.altTextEmpty)
@@ -346,7 +351,7 @@
 				var el = this;
 
 				// Only leaf elements that carry their own visible text.
-				if (el.children.length || '' === $.trim(el.textContent || '')) {
+				if (el.children.length || '' === trimText(el.textContent || '')) {
 					return;
 				}
 
@@ -367,7 +372,7 @@
 					return;
 				}
 
-				var label = $.trim(el.textContent).slice(0, 30);
+				var label = trimText(el.textContent).slice(0, 30);
 
 				if (seen[label]) {
 					return;
@@ -391,7 +396,7 @@
 			}
 
 			var problems = [];
-			var alt = $.trim($alt.val() || '');
+			var alt = trimText($alt.val() || '');
 
 			// LINE counts characters, and PHP's mb_strlen agrees. A plain
 			// String#length counts UTF-16 units, so one emoji would read as two
@@ -1058,7 +1063,7 @@
 			if (chosenSticker) {
 				payload.sticker_package = chosenSticker.pack;
 				payload.sticker_id = chosenSticker.id;
-			} else if ('' === $.trim($text.val() || '')) {
+			} else if ('' === trimText($text.val() || '')) {
 				$text.trigger('focus');
 
 				return;
@@ -1370,7 +1375,7 @@
 			var text = $el.data('moksa-copy');
 
 			if (undefined === text || '' === text) {
-				text = $.trim($el.text());
+				text = trimText($el.text());
 			}
 
 			function done(ok) {
@@ -1525,7 +1530,7 @@
 		function render() {
 			$preview.empty();
 
-			var text = $.trim($message.val() || '');
+			var text = trimText($message.val() || '');
 
 			if (text) {
 				$preview.append($('<div class="moksa-bubble"></div>').text(text));
@@ -1565,7 +1570,7 @@
 				$preview.append(drawn
 					? $card
 					: $('<div class="moksa-bubble moksa-bubble--card"></div>')
-						.text(mofoline.strings.flexAttached.replace('%s', $.trim($option.text()))));
+						.text(mofoline.strings.flexAttached.replace('%s', trimText($option.text()))));
 			}
 
 			if (!$preview.children().length) {
@@ -1615,7 +1620,7 @@
 		function render() {
 			$preview.empty();
 
-			var trigger = $.trim($trigger.val() || '');
+			var trigger = trimText($trigger.val() || '');
 
 			if (trigger) {
 				$preview.append(
@@ -1627,10 +1632,10 @@
 			var reply;
 
 			if ('text' === type) {
-				var text = $.trim($('#moksa-rule-text').val() || '');
+				var text = trimText($('#moksa-rule-text').val() || '');
 				reply = text ? bubble(fill(text)) : bubble(mofoline.strings.replyEmpty, 'moksa-bubble--empty');
 			} else if ('image' === type) {
-				var url = $.trim($('#moksa-rule-image').val() || '');
+				var url = trimText($('#moksa-rule-image').val() || '');
 
 				if (url) {
 					reply = $('<div class="moksa-bubble moksa-bubble--media"></div>')
@@ -1644,7 +1649,7 @@
 				var label = $type.find('option:selected').text();
 				var chosen = $('[data-moksa-reply-field="' + type + '"]:not([hidden])').find('select, input').first();
 				var chosenLabel = chosen.length
-					? (chosen.is('select') ? chosen.find('option:selected').text() : $.trim(chosen.val()))
+					? (chosen.is('select') ? chosen.find('option:selected').text() : trimText(chosen.val()))
 					: '';
 
 				reply = bubble(

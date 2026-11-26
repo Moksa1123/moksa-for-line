@@ -21,6 +21,11 @@
 (function ($) {
 	'use strict';
 
+	// String.prototype.trim with jQuery.trim's handling of null and undefined.
+	function trimText(value) {
+		return null == value ? '' : String(value).trim();
+	}
+
 	var MAX_CHOICES = 12;
 	var MAX_LABEL = 20;
 
@@ -66,7 +71,7 @@
 		}
 
 		return {
-			steps: $.isArray(data.steps) ? data.steps : [],
+			steps: Array.isArray(data.steps) ? data.steps : [],
 			complete_message: data.complete_message || ''
 		};
 	}
@@ -180,10 +185,10 @@
 			if ('choices' === field) {
 				step.choices = String($field.val() || '')
 					.split('\n')
-					.map(function (line) { return $.trim(line); })
+					.map(function (line) { return trimText(line); })
 					.filter(function (line) { return '' !== line; });
 			} else if ('key' === field) {
-				step.key = $.trim($field.val() || '');
+				step.key = trimText($field.val() || '');
 			} else {
 				step[field] = $field.val();
 			}
@@ -311,7 +316,7 @@
 					.append(
 						$('<textarea rows="3" class="widefat"></textarea>')
 							.attr('data-field', 'choices')
-							.val(($.isArray(step.choices) ? step.choices : []).join('\n'))
+							.val((Array.isArray(step.choices) ? step.choices : []).join('\n'))
 					)
 			);
 		}
@@ -330,7 +335,7 @@
 			var number = index + 1;
 			var key = step.key || keyFrom(step.prompt, index);
 
-			if (!$.trim(step.prompt || '')) {
+			if (!trimText(step.prompt || '')) {
 				problems.push(t('flowNoPrompt', 'Question %d has nothing to ask.').replace('%d', number));
 			}
 
@@ -344,7 +349,7 @@
 			}
 
 			if ('choice' === step.type) {
-				var choices = $.isArray(step.choices) ? step.choices : [];
+				var choices = Array.isArray(step.choices) ? step.choices : [];
 
 				if (!choices.length) {
 					problems.push(t('flowNoChoices', 'Question %d offers buttons but none are listed.').replace('%d', number));
@@ -398,7 +403,7 @@
 		var self = this;
 		this.$preview.empty();
 
-		var trigger = $.trim($('#moksa-flow-trigger').val() || '');
+		var trigger = trimText($('#moksa-flow-trigger').val() || '');
 
 		if (trigger) {
 			this.$preview.append($('<div class="moksa-bubble moksa-bubble--sent"></div>').text(trigger));
@@ -422,7 +427,7 @@
 		};
 
 		$.each(this.model.steps, function (index, step) {
-			var prompt = $.trim(step.prompt || '') || t('flowPromptMissing', '(no question yet)');
+			var prompt = trimText(step.prompt || '') || t('flowPromptMissing', '(no question yet)');
 			var $bubble = $('<div class="moksa-bubble"></div>').text(prompt);
 			var $row = $('<div class="moksa-bubble-row"></div>')
 				.append($('<span class="moksa-phone-chat__avatar" aria-hidden="true"></span>'));
@@ -430,7 +435,7 @@
 			var $wrap = $('<div class="moksa-bubble-stack"></div>').append($bubble);
 
 			// Quick replies sit under the message in LINE, not inside it.
-			var choices = 'choice' === step.type && $.isArray(step.choices) ? step.choices : [];
+			var choices = 'choice' === step.type && Array.isArray(step.choices) ? step.choices : [];
 			var shown = choices.slice(0, MAX_CHOICES);
 
 			if ('choice' === step.type) {
@@ -458,7 +463,7 @@
 			self.$preview.append($('<div class="moksa-bubble moksa-bubble--sent"></div>').text(answer));
 		});
 
-		var done = $.trim(this.$complete.val() || '');
+		var done = trimText(this.$complete.val() || '');
 
 		if (done) {
 			this.$preview.append(
