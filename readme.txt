@@ -2,9 +2,9 @@
 Contributors: moksa0923
 Tags: line, line login, line pay, chatbot, woocommerce
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,6 +65,10 @@ No, unless you define `MOFOLINE_REMOVE_DATA` as `true` in `wp-config.php`. Payme
 
 Somebody arriving through LINE has proven only that they hold a LINE account. The account created for them can carry no more than the right to read the site, so the choice is limited to roles that can do nothing else -- subscriber, and WooCommerce's customer. Anything that can write, upload or manage has to be granted by an administrator afterwards. Account creation itself is a setting (**New visitors**) you can switch off, in which case only existing accounts can sign in with LINE.
 
+= Does signing in with LINE go through my two-factor plugin? =
+
+No. LINE has already confirmed who the visitor is, so WordPress completes the sign-in without asking for a second step, as most social login plugins do. If your administrator accounts rely on two-factor authentication, do not link them to LINE: sign them in with a password instead.
+
 = I already use the Moksa LINE Login plugin. What happens to my data? =
 
 It is imported automatically. Activating this one copies your channel settings, LINE users, WordPress account bindings and reply rules across from the older plugin's tables and options, leaving the originals in place. Credentials that were stored as plain text are re-stored encrypted, and reply rules are moved to the column the code actually reads, so some may work for the first time.
@@ -117,6 +121,9 @@ with LINE's published APIs; you supply your own channel credentials.
 
 == Upgrade Notice ==
 
+= 1.1.0 =
+Tested with WordPress 7.2. LINE Pay records keep only the fields needed to audit a payment; older records are trimmed once when you update.
+
 = 1.0.1 =
 Fixes LINE Pay payments that could be marked paid without being captured, or charged twice. The "Capture immediately" setting is removed. After updating, check the notice on the LINE screens for orders to compare with the LINE Pay merchant centre.
 
@@ -124,6 +131,14 @@ Fixes LINE Pay payments that could be marked paid without being captured, or cha
 First release. If you previously ran the Moksa LINE Login plugin, this imports its settings and data automatically on activation; deactivate that plugin afterwards so the two are not both answering the same webhook.
 
 == Changelog ==
+
+= 1.1.0 =
+
+* Tested with WordPress 7.2.
+* LINE Pay: payment records now keep only the transaction id, order reference, status, dates, payment method and amount. Records saved by earlier versions are trimmed once when you update.
+* LINE Login and LIFF: a sign-in or LIFF session is refused when the LINE Login channel id is not set, and a login token without an expiry time is refused.
+* The admin screens no longer use jQuery functions that WordPress 7.2 reports as deprecated, ready for jQuery 4.
+* FAQ: signing in with LINE does not go through two-factor authentication plugins.
 
 = 1.0.1 =
 

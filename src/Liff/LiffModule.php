@@ -384,6 +384,15 @@ class LiffModule {
 		// the audience -- not the Messaging API one.
 		$channel_id = (string) Options::get( 'channel_id' );
 
+		// Without it there is no audience to check the token against.
+		if ( '' === $channel_id ) {
+			return new WP_Error(
+				'mofoline_liff_not_configured',
+				__( 'LINE Login is not set up on this site yet.', 'moksa-for-line' ),
+				array( 'status' => 503 )
+			);
+		}
+
 		$response = wp_safe_remote_post(
 			self::VERIFY_URL,
 			array(
@@ -416,16 +425,14 @@ class LiffModule {
 			);
 		}
 
-		if ( '' !== $channel_id ) {
-			$audience = isset( $claims['aud'] ) ? (array) $claims['aud'] : array();
+		$audience = isset( $claims['aud'] ) ? (array) $claims['aud'] : array();
 
-			if ( ! in_array( $channel_id, $audience, true ) ) {
-				return new WP_Error(
-					'mofoline_liff_wrong_channel',
-					__( 'This session belongs to a different channel.', 'moksa-for-line' ),
-					array( 'status' => 401 )
-				);
-			}
+		if ( ! in_array( $channel_id, $audience, true ) ) {
+			return new WP_Error(
+				'mofoline_liff_wrong_channel',
+				__( 'This session belongs to a different channel.', 'moksa-for-line' ),
+				array( 'status' => 401 )
+			);
 		}
 
 		return $claims;

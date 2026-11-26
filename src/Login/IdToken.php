@@ -111,13 +111,17 @@ class IdToken {
 			return __( 'The login response came from an unexpected issuer.', 'moksa-for-line' );
 		}
 
+		// Without a channel id there is no audience to compare against, so no
+		// token can be accepted.
 		$audience = isset( $claims['aud'] ) ? (array) $claims['aud'] : array();
 
-		if ( '' !== $channel_id && ! in_array( $channel_id, $audience, true ) ) {
+		if ( '' === $channel_id || ! in_array( $channel_id, $audience, true ) ) {
 			return __( 'The login response was issued for a different channel.', 'moksa-for-line' );
 		}
 
-		if ( isset( $claims['exp'] ) && ( (int) $claims['exp'] + self::LEEWAY ) < time() ) {
+		// LINE always sets exp; a token without one cannot be shown to be
+		// current.
+		if ( ! isset( $claims['exp'] ) || ( (int) $claims['exp'] + self::LEEWAY ) < time() ) {
 			return __( 'The login response has expired. Please try again.', 'moksa-for-line' );
 		}
 

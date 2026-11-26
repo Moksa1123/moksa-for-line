@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+
+* Tested with WordPress 7.2 (RC3 on PHP 8.5 and 8.6).
+* LINE Pay: payment records keep only transaction id, order reference, status, dates, payment method and amount. Rows saved by earlier versions are trimmed once on upgrade (flag option `mofoline_pay_raw_slim`).
+* LINE Login and LIFF: a sign-in or LIFF session is refused when the LINE Login channel id is empty, and an ID token without `exp` is refused.
+* Admin JS: `jQuery.trim`, `jQuery.isArray` and `.hover()` replaced, so jQuery Migrate 3.6.0 logs nothing and the screens are ready for jQuery 4.
+* readme FAQ: LINE sign-in does not go through two-factor authentication plugins.
+* Code comments describe current behaviour only.
+
 ## 1.0.1
 
 Security and payment-handling fixes. Two changes shops will notice:
