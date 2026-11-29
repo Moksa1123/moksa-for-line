@@ -50,6 +50,10 @@ final class Plugin {
 		add_action( 'init', array( Migrator::class, 'maybe_upgrade' ), 1 );
 
 		add_action( 'mofoline_daily_maintenance', array( $this, 'run_maintenance' ) );
+
+		// Registered outside the module map so other plugins can resolve a
+		// LINE id even when a site filters modules out.
+		add_filter( 'mofoline_user_by_line_id', array( Data\Users::class, 'filter_wp_user_id' ), 10, 2 );
 	}
 
 	/**

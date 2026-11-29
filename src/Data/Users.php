@@ -19,6 +19,12 @@ defined( 'ABSPATH' ) || exit;
 
 class Users {
 
+	/**
+	 * User meta holding the bound LINE user id. Other plugins read it; only
+	 * this plugin writes or deletes it.
+	 */
+	const META_KEY = 'mofoline_user_id';
+
 	public static function table(): string {
 		return Migrator::table( 'users' );
 	}
@@ -115,8 +121,27 @@ class Users {
 	 * @param int    $wp_user_id   WordPress user id.
 	 */
 	public static function link( string $line_user_id, int $wp_user_id ): void {
+		$previous = (string) get_user_meta( $wp_user_id, self::META_KEY, true );
+
 		self::upsert( $line_user_id, array( 'wp_user_id' => $wp_user_id ) );
-		update_user_meta( $wp_user_id, 'mofoline_user_id', $line_user_id );
+		update_user_meta( $wp_user_id, self::META_KEY, $line_user_id );
+
+		if ( $previous === $line_user_id ) {
+			return;
+		}
+
+		if ( '' !== $previous ) {
+			self::fire_unlinked( $wp_user_id, $previous );
+		}
+
+		/**
+		 * Fires when a WordPress account becomes bound to a LINE account.
+		 * Signing in again with the same binding does not fire it.
+		 *
+		 * @param int    $wp_user_id   WordPress user id.
+		 * @param string $line_user_id LINE user id.
+		 */
+		do_action( 'mofoline_user_linked', $wp_user_id, $line_user_id );
 	}
 
 	/**
@@ -126,6 +151,17 @@ class Users {
 	 * @param int $wp_user_id WordPress user id.
 	 */
 	public static function unlink( int $wp_user_id ): void {
+		if ( $wp_user_id <= 0 ) {
+			return;
+		}
+
+		$previous = (string) get_user_meta( $wp_user_id, self::META_KEY, true );
+
+		if ( '' === $previous ) {
+			$record   = self::by_wp_id( $wp_user_id );
+			$previous = $record ? (string) $record->line_user_id : '';
+		}
+
 		Db::update(
 			self::table(),
 			array(
@@ -137,8 +173,60 @@ class Users {
 			array( '%d' )
 		);
 
-		delete_user_meta( $wp_user_id, 'mofoline_user_id' );
+		delete_user_meta( $wp_user_id, self::META_KEY );
 		delete_user_meta( $wp_user_id, 'mofoline_avatar' );
+
+		if ( '' !== $previous ) {
+			self::fire_unlinked( $wp_user_id, $previous );
+		}
+	}
+
+	/**
+	 * Announce that a binding ended.
+	 *
+	 * @param int    $wp_user_id   WordPress user id.
+	 * @param string $line_user_id LINE user id that was bound.
+	 */
+	public static function fire_unlinked( int $wp_user_id, string $line_user_id ): void {
+		/**
+		 * Fires when a WordPress account stops being bound to a LINE account:
+		 * the user or an administrator unlinked it, the account was deleted,
+		 * or the person's data was erased.
+		 *
+		 * @param int    $wp_user_id   WordPress user id.
+		 * @param string $line_user_id LINE user id that was bound.
+		 */
+		do_action( 'mofoline_user_unlinked', $wp_user_id, $line_user_id );
+	}
+
+	/**
+	 * Callback for the `mofoline_user_by_line_id` filter: the WordPress user
+	 * bound to a LINE id, read from the indexed LINE users table.
+	 *
+	 * @param mixed $wp_user_id   Value from earlier callbacks.
+	 * @param mixed $line_user_id LINE user id.
+	 * @return int WordPress user id, or 0 when not bound.
+	 */
+	public static function filter_wp_user_id( $wp_user_id, $line_user_id ): int {
+		if ( (int) $wp_user_id > 0 ) {
+			return (int) $wp_user_id;
+		}
+
+		$line_user_id = is_string( $line_user_id ) ? $line_user_id : '';
+
+		if ( ! preg_match( '/^U[0-9a-f]{32}$/', $line_user_id ) ) {
+			return 0;
+		}
+
+		$record = self::by_line_id( $line_user_id );
+
+		if ( ! $record || (int) $record->wp_user_id <= 0 ) {
+			return 0;
+		}
+
+		$wp_user_id = (int) $record->wp_user_id;
+
+		return get_userdata( $wp_user_id ) ? $wp_user_id : 0;
 	}
 
 	/**

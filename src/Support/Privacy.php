@@ -13,6 +13,8 @@
 
 namespace Mofoline\Support;
 
+use Mofoline\Data\Users;
+
 defined( 'ABSPATH' ) || exit;
 
 final class Privacy {
@@ -301,9 +303,15 @@ final class Privacy {
 		}
 
 		if ( $wp_user_id > 0 ) {
-			delete_user_meta( $wp_user_id, 'mofoline_user_id' );
+			$bound = (string) get_user_meta( $wp_user_id, Users::META_KEY, true );
+
+			delete_user_meta( $wp_user_id, Users::META_KEY );
 			delete_user_meta( $wp_user_id, 'mofoline_avatar' );
 			delete_user_meta( $wp_user_id, '_mofoline_member_code' );
+
+			if ( '' !== $bound ) {
+				Users::fire_unlinked( $wp_user_id, $bound );
+			}
 		}
 
 		/**
