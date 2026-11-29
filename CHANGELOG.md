@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0
+
+* Identity hooks for other plugins (moksa points links LINE members through them): actions `mofoline_user_linked` / `mofoline_user_unlinked` (`$user_id`, `$line_user_id`) and filter `mofoline_user_by_line_id`. Contract: platform-plan/integration-contract.md §3.
+* `linked` fires only when the binding changes; `unlinked` fires on user or admin unlink, account deletion and personal data erasure.
+
 ## 1.1.0
 
 * Tested with WordPress 7.2 (RC3 on PHP 8.5 and 8.6).

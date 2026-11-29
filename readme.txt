@@ -4,7 +4,7 @@ Tags: line, line login, line pay, chatbot, woocommerce
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,6 +121,9 @@ with LINE's published APIs; you supply your own channel credentials.
 
 == Upgrade Notice ==
 
+= 1.2.0 =
+Adds developer hooks for when a LINE account is linked or unlinked, and a filter to find the WordPress user for a LINE id. Nothing changes for shoppers.
+
 = 1.1.0 =
 Tested with WordPress 7.2. LINE Pay records keep only the fields needed to audit a payment; older records are trimmed once when you update.
 
@@ -131,6 +134,12 @@ Fixes LINE Pay payments that could be marked paid without being captured, or cha
 First release. If you previously ran the Moksa LINE Login plugin, this imports its settings and data automatically on activation; deactivate that plugin afterwards so the two are not both answering the same webhook.
 
 == Changelog ==
+
+= 1.2.0 =
+
+* New action `mofoline_user_linked( $user_id, $line_user_id )`: fires when an account is linked to a LINE account. Signing in again with the same link does not fire it.
+* New action `mofoline_user_unlinked( $user_id, $line_user_id )`: fires when the link ends, whether the user or an administrator unlinked it, the account was deleted, or the person's data was erased.
+* New filter `mofoline_user_by_line_id`: `apply_filters( 'mofoline_user_by_line_id', 0, $line_user_id )` returns the linked WordPress user id, or 0.
 
 = 1.1.0 =
 
