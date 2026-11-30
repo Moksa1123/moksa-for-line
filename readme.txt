@@ -1,10 +1,10 @@
 === Moksa for LINE ===
 Contributors: moksa0923
 Tags: line, line login, line pay, chatbot, woocommerce
-Requires at least: 6.2
+Requires at least: 7.0
 Tested up to: 7.2
-Requires PHP: 7.4
-Stable tag: 1.2.0
+Requires PHP: 8.2
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,6 +121,9 @@ with LINE's published APIs; you supply your own channel credentials.
 
 == Upgrade Notice ==
 
+= 1.3.0 =
+Now requires WordPress 7.0 and PHP 8.2. Sites below either will not be offered this update. Admin screens load only the scripts they use.
+
 = 1.2.0 =
 Adds developer hooks for when a LINE account is linked or unlinked, and a filter to find the WordPress user for a LINE id. Nothing changes for shoppers.
 
@@ -134,6 +137,12 @@ Fixes LINE Pay payments that could be marked paid without being captured, or cha
 First release. If you previously ran the Moksa LINE Login plugin, this imports its settings and data automatically on activation; deactivate that plugin afterwards so the two are not both answering the same webhook.
 
 == Changelog ==
+
+= 1.3.0 =
+
+* Minimum requirements are now WordPress 7.0 and PHP 8.2. Sites running an older WordPress or PHP will not be offered this update.
+* Each admin screen loads only the scripts it uses: the rich menu, flow, card and template editors load on their own screens, and the media library only where an image is picked.
+* The profile screen loads just the small unlink script and its confirmation dialog, which now asks to unlink rather than to delete.
 
 = 1.2.0 =
 

@@ -137,20 +137,28 @@ class AdminModule {
 	 * @param string $hook Current admin page hook.
 	 */
 	public function enqueue( $hook ): void {
-		// The profile screens need the script too, for the unlink button, and
-		// so does the notification template editor, which is a post type screen
-		// rather than one of this plugin's own pages.
-		$profile_screens = array( 'profile.php', 'user-edit.php' );
-		$screen          = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		$is_template     = $screen && \Mofoline\Woo\NotifyTemplates::POST_TYPE === $screen->post_type;
+		// The notification template editor is a post type screen rather than
+		// one of this plugin's own pages, so it is recognised by post type.
+		// The profile screens load their own small script from the shortcode
+		// module instead of this bundle.
+		$screen      = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		$is_template = $screen && \Mofoline\Woo\NotifyTemplates::POST_TYPE === $screen->post_type;
+		$page        = self::page_from_hook( (string) $hook );
 
-		if ( false === strpos( (string) $hook, self::SLUG )
-			&& ! in_array( $hook, $profile_screens, true )
-			&& ! $is_template ) {
+		if ( '' === $page && ! $is_template ) {
 			return;
 		}
 
-		wp_enqueue_media();
+		// The template editor previews the Flex message; its list screen does not.
+		$editors = $is_template
+			? ( in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ? array( 'mofoline-flex-renderer' ) : array() )
+			: self::page_editors( $page );
+
+		// Only the rich menu and imagemap screens pick images from the media
+		// library.
+		if ( in_array( $page, array( self::SLUG . '-richmenus', self::SLUG . '-imagemaps' ), true ) ) {
+			wp_enqueue_media();
+		}
 
 		// The dialog's styles moved out of admin.css so the account page can use
 		// them too; admin.css depends on them rather than carrying them.
@@ -191,50 +199,35 @@ class AdminModule {
 			true
 		);
 
-		wp_enqueue_script(
-			'mofoline-flex-renderer',
-			MOFOLINE_URL . 'assets/js/moksa-flex-renderer.js',
-			array( 'jquery' ),
-			self::asset_version( 'assets/js/moksa-flex-renderer.js' ),
-			true
+		// Each editor binds to its own markup at DOM ready and does nothing
+		// without it, so a screen only needs the editors its markup uses.
+		$editor_files = array(
+			'mofoline-flex-renderer'   => array( 'assets/js/moksa-flex-renderer.js', array( 'jquery' ) ),
+			'mofoline-richmenu-editor' => array( 'assets/js/richmenu-editor.js', array( 'jquery', 'mofoline-confirm' ) ),
+			'mofoline-card-editor'     => array( 'assets/js/card-editor.js', array( 'jquery', 'mofoline-confirm' ) ),
+			'mofoline-template-editor' => array( 'assets/js/template-editor.js', array( 'jquery', 'mofoline-confirm' ) ),
+			'mofoline-flow-editor'     => array( 'assets/js/flow-editor.js', array( 'jquery', 'mofoline-confirm' ) ),
 		);
 
-		wp_enqueue_script(
-			'mofoline-richmenu-editor',
-			MOFOLINE_URL . 'assets/js/richmenu-editor.js',
-			array( 'jquery', 'mofoline-confirm' ),
-			self::asset_version( 'assets/js/richmenu-editor.js' ),
-			true
-		);
+		foreach ( $editors as $handle ) {
+			list( $file, $deps ) = $editor_files[ $handle ];
 
-		wp_enqueue_script(
-			'mofoline-card-editor',
-			MOFOLINE_URL . 'assets/js/card-editor.js',
-			array( 'jquery', 'mofoline-confirm' ),
-			self::asset_version( 'assets/js/card-editor.js' ),
-			true
-		);
+			wp_enqueue_script( $handle, MOFOLINE_URL . $file, $deps, self::asset_version( $file ), true );
+		}
 
-		wp_enqueue_script(
-			'mofoline-template-editor',
-			MOFOLINE_URL . 'assets/js/template-editor.js',
-			array( 'jquery', 'mofoline-confirm' ),
-			self::asset_version( 'assets/js/template-editor.js' ),
-			true
-		);
+		// The editors are dependencies of admin.js so their DOM-ready handlers
+		// run first: admin.js reads the editor instances they attach. The
+		// heartbeat drives the inbox's live updates and nothing else.
+		$admin_deps = array_merge( array( 'jquery', 'mofoline-confirm' ), $editors );
 
-		wp_enqueue_script(
-			'mofoline-flow-editor',
-			MOFOLINE_URL . 'assets/js/flow-editor.js',
-			array( 'jquery', 'mofoline-confirm' ),
-			self::asset_version( 'assets/js/flow-editor.js' ),
-			true
-		);
+		if ( self::SLUG . '-inbox' === $page ) {
+			$admin_deps[] = 'heartbeat';
+		}
 
 		wp_enqueue_script(
 			'mofoline-admin',
 			MOFOLINE_URL . 'assets/js/admin.js',
-			array( 'jquery', 'heartbeat', 'mofoline-confirm', 'mofoline-flex-renderer', 'mofoline-richmenu-editor', 'mofoline-flow-editor', 'mofoline-card-editor', 'mofoline-template-editor' ),
+			$admin_deps,
 			self::asset_version( 'assets/js/admin.js' ),
 			true
 		);
@@ -377,6 +370,47 @@ class AdminModule {
 				),
 			)
 		);
+	}
+
+	/**
+	 * This plugin's page slug from an admin page hook, or '' for any other
+	 * screen.
+	 *
+	 * The hook is "toplevel_page_<slug>" or "<menu>_page_<slug>", where the
+	 * menu part comes from the translated menu title, so only the part after
+	 * "_page_" is compared.
+	 *
+	 * @param string $hook Admin page hook.
+	 */
+	private static function page_from_hook( string $hook ): string {
+		$at = strpos( $hook, '_page_' );
+
+		if ( false === $at ) {
+			return '';
+		}
+
+		$page = substr( $hook, $at + 6 );
+
+		return ( self::SLUG === $page || 0 === strpos( $page, self::SLUG . '-' ) ) ? $page : '';
+	}
+
+	/**
+	 * The editor scripts a page's markup uses.
+	 *
+	 * @param string $page Page slug.
+	 * @return string[] Script handles.
+	 */
+	private static function page_editors( string $page ): array {
+		$map = array(
+			self::SLUG . '-flows'     => array( 'mofoline-flow-editor' ),
+			self::SLUG . '-flex'      => array( 'mofoline-flex-renderer', 'mofoline-card-editor' ),
+			self::SLUG . '-richmenus' => array( 'mofoline-richmenu-editor' ),
+			self::SLUG . '-imagemaps' => array( 'mofoline-richmenu-editor' ),
+			self::SLUG . '-templates' => array( 'mofoline-template-editor' ),
+			self::SLUG . '-broadcast' => array( 'mofoline-flex-renderer' ),
+		);
+
+		return $map[ $page ] ?? array();
 	}
 
 	/**

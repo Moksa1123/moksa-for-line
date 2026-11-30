@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+
+* Minimum requirements: WordPress 7.0 and PHP 8.2 (readme, main file header, phpcs minimum_supported_wp_version 7.0; testVersion was already 8.2-). Sites below either are not offered this update.
+* Admin asset diet: AdminModule::enqueue() loads editor scripts per page (flows: flow-editor; flex: renderer + card-editor; richmenus/imagemaps: richmenu-editor + media; templates: template-editor; broadcast and the notification template editor: renderer). wp_enqueue_media() only on rich menus and imagemaps; heartbeat is an admin.js dependency only on the inbox.
+* Profile screens load account.js + confirm.js/css from ShortcodeModule instead of the admin bundle (~13 KB instead of ~210 KB). The confirmation reads "Unlink your LINE account?" instead of "Delete this permanently?".
+
 ## 1.2.0
 
 * Identity hooks for other plugins (moksa points links LINE members through them): actions `mofoline_user_linked` / `mofoline_user_unlinked` (`$user_id`, `$line_user_id`) and filter `mofoline_user_by_line_id`. Contract: platform-plan/integration-contract.md §3.

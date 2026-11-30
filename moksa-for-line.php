@@ -3,21 +3,21 @@
  * Plugin Name: Moksa for LINE
  * Plugin URI: https://github.com/Moksa1123/moksa-for-line
  * Description: LINE Login, Messaging API bot, Flex Message builder, tabbed rich menus, customer-service inbox, AI replies and LINE Pay for WordPress and WooCommerce.
- * Version: 1.2.0
+ * Version: 1.3.0
  * Author: Moksa
  * Author URI: https://moksaweb.com/
  * Text Domain: moksa-for-line
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Requires at least: 6.2
- * Requires PHP: 7.4
+ * Requires at least: 7.0
+ * Requires PHP: 8.2
  *
  * @package Mofoline
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MOFOLINE_VERSION', '1.2.0' );
+define( 'MOFOLINE_VERSION', '1.3.0' );
 define( 'MOFOLINE_FILE', __FILE__ );
 define( 'MOFOLINE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MOFOLINE_URL', plugin_dir_url( __FILE__ ) );

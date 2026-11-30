@@ -30,6 +30,24 @@ class ShortcodeModule {
 		// Offer the link control on the WordPress profile screen.
 		add_action( 'show_user_profile', array( $this, 'profile_section' ) );
 		add_action( 'edit_user_profile', array( $this, 'profile_section' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_profile_assets' ) );
+	}
+
+	/**
+	 * The unlink button on the profile screens: the account page's small
+	 * script and the confirmation dialog, not the admin bundle.
+	 *
+	 * @param string $hook Current admin page hook.
+	 */
+	public function enqueue_profile_assets( $hook ): void {
+		if ( ! in_array( $hook, array( 'profile.php', 'user-edit.php' ), true ) ) {
+			return;
+		}
+
+		$this->register_assets();
+
+		wp_enqueue_style( 'mofoline-confirm' );
+		wp_enqueue_script( 'mofoline-account' );
 	}
 
 	public function register_assets(): void {
