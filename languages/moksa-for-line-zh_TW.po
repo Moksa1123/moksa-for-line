@@ -1403,7 +1403,7 @@ msgid "A uri action must point at https://, tel: or a LINE URL scheme."
 msgstr "uri action 必須指向 https://、tel: 或 LINE 的 URL scheme。"
 
 #: src/Frontend/ShortcodeModule.php:79
-msgid "Unlink your LINE account? Order updates will stop coming to LINE"
+msgid "Unlink this LINE account? Order updates will stop coming to LINE"
 msgstr "要解除連結嗎？解除後就不會再收到 LINE 訂單通知"
 
 #: src/Frontend/ShortcodeModule.php:80
