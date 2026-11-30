@@ -4,7 +4,7 @@
 
 * Minimum requirements: WordPress 7.0 and PHP 8.2 (readme, main file header, phpcs minimum_supported_wp_version 7.0; testVersion was already 8.2-). Sites below either are not offered this update.
 * Admin asset diet: AdminModule::enqueue() loads editor scripts per page (flows: flow-editor; flex: renderer + card-editor; richmenus/imagemaps: richmenu-editor + media; templates: template-editor; broadcast and the notification template editor: renderer). wp_enqueue_media() only on rich menus and imagemaps; heartbeat is an admin.js dependency only on the inbox.
-* Profile screens load account.js + confirm.js/css from ShortcodeModule instead of the admin bundle (~13 KB instead of ~210 KB). The confirmation reads "Unlink your LINE account?" instead of "Delete this permanently?".
+* Profile screens load account.js + confirm.js/css from ShortcodeModule instead of the admin bundle (~13 KB instead of ~210 KB). The confirmation reads "Unlink this LINE account?" instead of "Delete this permanently?"; the account page uses the same sentence.
 
 ## 1.2.0
 

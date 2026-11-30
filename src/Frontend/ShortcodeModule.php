@@ -94,7 +94,7 @@ class ShortcodeModule {
 			array(
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'strings' => array(
-					'confirmUnlink'  => __( 'Unlink your LINE account? Order updates will stop coming to LINE', 'moksa-for-line' ),
+					'confirmUnlink'  => __( 'Unlink this LINE account? Order updates will stop coming to LINE', 'moksa-for-line' ),
 					'unlinkAction'   => _x( 'Unlink', 'confirmation button', 'moksa-for-line' ),
 					'confirmYes'     => __( 'Yes, do it', 'moksa-for-line' ),
 					'confirmNo'      => __( 'Cancel', 'moksa-for-line' ),

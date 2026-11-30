@@ -1416,7 +1416,7 @@ msgid "A uri action must point at https://, tel: or a LINE URL scheme."
 msgstr ""
 
 #: src/Frontend/ShortcodeModule.php:79
-msgid "Unlink your LINE account? Order updates will stop coming to LINE"
+msgid "Unlink this LINE account? Order updates will stop coming to LINE"
 msgstr ""
 
 #: src/Frontend/ShortcodeModule.php:80
