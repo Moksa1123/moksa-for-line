@@ -144,7 +144,16 @@ main() {
 		stage_arg="$(cygpath -w "${STAGE}")"
 		zip_arg="$(cygpath -w "${DIST}/${SLUG}.zip")"
 	fi
-	php "${ROOT}/bin/zip-dir.php" "${stage_arg}" "${zip_arg}" "${SLUG}"
+	# A PHP without a php.ini (Laragon's bare binaries) has the zip extension
+	# on disk but not loaded.
+	local php_zip=()
+	if ! php -r 'exit( class_exists( "ZipArchive" ) ? 0 : 1 );' >/dev/null 2>&1; then
+		local ext_dir
+		ext_dir="$(dirname "$(command -v php)")/ext"
+		command -v cygpath >/dev/null 2>&1 && ext_dir="$(cygpath -w "${ext_dir}")"
+		php_zip=( -d "extension_dir=${ext_dir}" -d extension=zip )
+	fi
+	php "${php_zip[@]}" "${ROOT}/bin/zip-dir.php" "${stage_arg}" "${zip_arg}" "${SLUG}"
 
 	echo "Wrote dist/${SLUG}.zip"
 	echo "Files: $(find "${STAGE}" -type f | wc -l)"
