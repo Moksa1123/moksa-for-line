@@ -3,13 +3,24 @@
 // These scripts WRITE settings, credentials and users. They refuse any site
 // that is not on this machine. Setup: WordPress Playground with WooCommerce,
 // this plugin mounted and active, g3-helper.php mounted as a mu-plugin, no
-// auto-login (admin / password). Then:
-//   node tests/settings-kit/g3.mjs       (permissions, 400/409/422, no-JS, round trips)
-//   node tests/settings-kit/upgrade.mjs  (1.3.0 mounted as moksa-for-line-130 and active first)
+// auto-login. The local admin login comes from the environment, never from
+// this repository:
+//   MOFOLINE_G3_USER=... MOFOLINE_G3_PASS=... node tests/settings-kit/g3.mjs
+//   (upgrade-140.mjs: 1.4.0 mounted as moksa-for-line-140 and active first)
 export const BASE = process.env.G3_BASE || 'http://127.0.0.1:9400';
 
 if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(BASE)) {
 	throw new Error('Refusing to run against ' + BASE + ': these checks change settings and only run on a local site.');
+}
+
+/** The local site's admin login, from MOFOLINE_G3_USER / MOFOLINE_G3_PASS. */
+export function adminLogin() {
+	const user = process.env.MOFOLINE_G3_USER;
+	const pass = process.env.MOFOLINE_G3_PASS;
+	if (!user || !pass) {
+		throw new Error('Set MOFOLINE_G3_USER and MOFOLINE_G3_PASS to the local test site\'s admin login.');
+	}
+	return [user, pass];
 }
 
 export class Client {

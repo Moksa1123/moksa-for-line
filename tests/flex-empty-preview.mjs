@@ -7,9 +7,10 @@
 // Runs in a real browser against a site with this plugin active. It only
 // types into the editor and never saves, so it changes nothing on the site.
 //
-//   PLAYWRIGHT=path/to/playwright-core node tests/flex-empty-preview.mjs \
-//     http://127.0.0.1:9400 admin password
+//   MOFOLINE_G3_USER=... MOFOLINE_G3_PASS=... \
+//     PLAYWRIGHT=path/to/playwright-core node tests/flex-empty-preview.mjs [base]
 //
+// The login comes from the environment, never from this repository.
 // PLAYWRIGHT defaults to the copy in mowp/mowp/node_modules.
 
 import { createRequire } from 'node:module';
@@ -20,7 +21,12 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 const pw = require(process.env.PLAYWRIGHT || path.resolve(here, '../../mowp/mowp/node_modules/playwright-core'));
 
-const [base = 'http://127.0.0.1:9400', user = 'admin', pass = 'password'] = process.argv.slice(2);
+const [base = 'http://127.0.0.1:9400'] = process.argv.slice(2);
+const user = process.env.MOFOLINE_G3_USER;
+const pass = process.env.MOFOLINE_G3_PASS;
+if (!user || !pass) {
+	throw new Error('Set MOFOLINE_G3_USER and MOFOLINE_G3_PASS to the test site\'s admin login.');
+}
 let failed = 0;
 const check = (name, ok, detail = '') => {
 	if (!ok) failed++;

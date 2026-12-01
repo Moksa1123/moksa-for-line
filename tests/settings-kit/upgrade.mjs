@@ -1,10 +1,10 @@
 // 1.3.0 → this branch: save settings with the 1.3.0 form, switch the plugin,
 // then compare every mofoline_* option (value + autoload) before and after.
-import { Client, formFields, check, summary } from './lib.mjs';
+import { Client, adminLogin, formFields, check, summary } from './lib.mjs';
 import fs from 'node:fs';
 
 const OUT = process.env.G3_OUT || '.';
-const admin = await new Client().login('admin', 'password');
+const admin = await new Client().login(...adminLogin());
 
 async function opts() {
 	const r = await admin.rest('GET', '/g3/v1/options');
