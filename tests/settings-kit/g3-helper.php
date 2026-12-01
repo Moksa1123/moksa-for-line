@@ -51,15 +51,17 @@ add_action( 'rest_api_init', function () {
 		'methods'             => 'POST',
 		'permission_callback' => $admin,
 		'callback'            => function ( $r ) {
+			// A fresh random password on every run, handed back to the caller.
 			$login = (string) $r['login'];
+			$pass  = wp_generate_password( 24, false );
 			$u     = get_user_by( 'login', $login );
 			if ( $u ) {
-				wp_set_password( 'g3-pass-123', $u->ID );
+				wp_set_password( $pass, $u->ID );
 				$u->set_role( (string) $r['role'] );
-				return array( 'id' => $u->ID );
+				return array( 'id' => $u->ID, 'password' => $pass );
 			}
-			$id = wp_insert_user( array( 'user_login' => $login, 'user_pass' => 'g3-pass-123', 'user_email' => $login . '@example.test', 'role' => (string) $r['role'] ) );
-			return is_wp_error( $id ) ? $id : array( 'id' => $id );
+			$id = wp_insert_user( array( 'user_login' => $login, 'user_pass' => $pass, 'user_email' => $login . '@example.test', 'role' => (string) $r['role'] ) );
+			return is_wp_error( $id ) ? $id : array( 'id' => $id, 'password' => $pass );
 		},
 	) );
 	register_rest_route( 'g3/v1', '/decrypt', array(

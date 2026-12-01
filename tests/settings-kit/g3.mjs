@@ -1,12 +1,12 @@
 // G3 for line 1.4.0 settings on moksa-kit, against a local Playground.
-import { Client, formFields, check, summary } from './lib.mjs';
+import { Client, adminLogin, formFields, check, summary } from './lib.mjs';
 
 const NS = '/mofoline/v1/settings/';
 const PAGES = {
 	general: 16, messaging: 8, ai: 6, liff: 3, woo: 11, pay: 5, advanced: 3,
 };
 
-const admin = await new Client().login('admin', 'password');
+const admin = await new Client().login(...adminLogin());
 // The first admin visit on a fresh site is WooCommerce's own setup redirect.
 await admin.req('/wp-admin/');
 await admin.req('/wp-admin/admin.php?page=moksa-for-line-settings');
@@ -143,8 +143,8 @@ for (const [page, id, value, raw] of rt) {
 	const a = await anon.rest('GET', NS + 'general', undefined, { nonce: false });
 	check('anonymous GET → 401', a.status === 401, `status ${a.status}`);
 	for (const role of ['editor', 'shop_manager', 'subscriber']) {
-		await admin.rest('POST', '/g3/v1/user', { login: 'g3_' + role, role });
-		const c = await new Client().login('g3_' + role, 'g3-pass-123');
+		const made = await admin.rest('POST', '/g3/v1/user', { login: 'g3_' + role, role });
+		const c = await new Client().login('g3_' + role, made.json.password);
 		const gr = await c.rest('GET', NS + 'general');
 		const pr = await c.rest('POST', NS + 'liff', { changes: { mofoline_liff_id: 'by-' + role }, base: {} });
 		check(`${role}: REST GET/POST forbidden`, gr.status === 403 && pr.status === 403, `${gr.status}/${pr.status}`);
