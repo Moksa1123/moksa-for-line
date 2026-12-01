@@ -1,0 +1,572 @@
+# Translation of Plugins - Moksa for LINE - Stable Readme (latest release) in Chinese (Taiwan)
+# This file is distributed under the same license as the Plugins - Moksa for LINE - Stable Readme (latest release) package.
+msgid ""
+msgstr ""
+"Project-Id-Version: Plugins - Moksa for LINE - Stable Readme (latest release)\n"
+"PO-Revision-Date: +0000\n"
+"Language: zh_TW\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: GlotPress/4.1.0\n"
+
+#. Short description.
+#, gp-priority: high
+msgid "LINE Login, a Messaging API bot, Flex Messages, tabbed rich menus, a customer-service inbox, AI replies and LINE Pay."
+msgstr "LINE 登入、Messaging API 聊天機器人、Flex Message、分頁式圖文選單、客服收件匣、AI 自動回覆，還有 LINE Pay，一次到位。"
+
+#. Plugin name.
+#, gp-priority: high
+msgid "Moksa for LINE"
+msgstr "Moksa for LINE"
+
+#. Found in faq paragraph.
+msgid "No. LINE has already confirmed who the visitor is, so WordPress completes the sign-in without asking for a second step, as most social login plugins do. If your administrator accounts rely on two-factor authentication, do not link them to LINE: sign them in with a password instead."
+msgstr "不會。LINE 已經確認過訪客的身分，所以 WordPress 會直接完成登入，不會再要求第二道驗證，大部分社群登入外掛也是這樣做。如果你的管理員帳號有用兩步驟驗證，就不要把它連結到 LINE，請改用密碼登入。"
+
+#. Found in faq header.
+msgid "Does signing in with LINE go through my two-factor plugin?"
+msgstr "用 LINE 登入會經過我的兩步驟驗證外掛嗎？"
+
+#. Screenshot description.
+msgid "Order notifications: which order statuses send a message, the conditions that must hold, and the message itself as Flex JSON."
+msgstr "訂單通知：設定哪些訂單狀態要發訊息、要符合哪些條件，以及用 Flex JSON 寫的訊息內容。"
+
+#. Screenshot description.
+msgid "The Flex message editor, with the bubble drawn as the customer will receive it and the chat-list line they see before opening it."
+msgstr "Flex Message 編輯器：直接畫出客人收到的對話泡泡，還有打開前在聊天列表看到的那一行預覽。"
+
+#. Screenshot description.
+msgid "Keyword auto replies. Rules are ranked by how strongly they match, then by priority, so the most specific answer wins."
+msgstr "關鍵字自動回覆。規則先依比對的精準程度排序，再看優先順序，所以最貼切的答案會勝出。"
+
+#. Screenshot description.
+msgid "LINE Login settings. The callback URL to paste into the LINE Developers Console, and what happens to a visitor signing in for the first time."
+msgstr "LINE Login 設定。這裡有要貼到 LINE Developers Console 的 Callback URL，也能決定第一次登入的訪客會怎麼處理。"
+
+#. Screenshot description.
+msgid "The inbox. Conversations arrive by webhook and are marked bot, human or closed; replies are sent from wp-admin and are billed as push messages."
+msgstr "收件匣。對話透過 Webhook 收進來，並標示為機器人、真人或已結束；從 WordPress 後台送出的回覆會以推播訊息計費。"
+
+#. Screenshot description.
+msgid "The dashboard: what is connected, what is still missing, and how much of this month's push quota is gone."
+msgstr "總覽頁：哪些已經串好、哪些還沒設定，以及這個月的推播額度用掉多少。"
+
+#. Found in faq paragraph.
+msgid "One thing. The webhook keeps answering at the old address, so messages keep arriving. The LINE Login callback address is new: copy the Callback URL from <strong>LINE &gt; Settings</strong> into your LINE Login channel in the Developers Console (add it alongside the old one). Everything else -- settings, LINE users, account links, reply rules -- is imported for you."
+msgstr "只有一件事。Webhook 仍然沿用舊網址，所以訊息會照常進來。LINE Login 的 Callback 網址是新的：請把 <strong>LINE &gt; Settings</strong> 頁面上的 Callback URL，複製到 Developers Console 裡你的 LINE Login 頻道（和舊網址並列即可）。其他像是設定、LINE 使用者、帳號連結、回覆規則，都會自動幫你匯入。"
+
+#. Found in faq paragraph.
+msgid "Deactivate and delete the older plugin once you have confirmed this one works. Leaving both active means two webhook handlers competing for the same events."
+msgstr "確認新外掛運作正常後，就把舊外掛停用並刪除。兩個同時啟用的話，會有兩組 Webhook 處理程式搶同一批事件。"
+
+#. Found in faq paragraph.
+msgid "It is imported automatically. Activating this one copies your channel settings, LINE users, WordPress account bindings and reply rules across from the older plugin's tables and options, leaving the originals in place. Credentials that were stored as plain text are re-stored encrypted, and reply rules are moved to the column the code actually reads, so some may work for the first time."
+msgstr "會自動匯入。啟用本外掛時，會從舊外掛的資料表和選項複製頻道設定、LINE 使用者、WordPress 帳號綁定和回覆規則，原本的資料不會動。原本以明文儲存的金鑰會改成加密儲存；回覆規則也會搬到程式實際讀取的欄位，所以有些規則可能是第一次真正生效。"
+
+#. Found in faq paragraph.
+msgid "Somebody arriving through LINE has proven only that they hold a LINE account. The account created for them can carry no more than the right to read the site, so the choice is limited to roles that can do nothing else -- subscriber, and WooCommerce's customer. Anything that can write, upload or manage has to be granted by an administrator afterwards. Account creation itself is a setting (<strong>New visitors</strong>) you can switch off, in which case only existing accounts can sign in with LINE."
+msgstr "從 LINE 進來的人，只證明了他有一個 LINE 帳號。所以替他建立的帳號，最多只能有瀏覽網站的權限，可選的角色也只限於沒有其他權限的角色：訂閱者，以及 WooCommerce 的顧客。任何可以發文、上傳或管理的權限，都要之後由管理員另外開。要不要自動建立帳號本身也是一個設定（<strong>New visitors</strong>），可以關掉；關掉後只有既有帳號能用 LINE 登入。"
+
+#. Found in faq paragraph.
+msgid "No, unless you define <code>MOFOLINE_REMOVE_DATA</code> as <code>true</code> in <code>wp-config.php</code>. Payment records and conversation history are the kind of thing a shop may need to keep."
+msgstr "不會，除非你在 <code>wp-config.php</code> 裡把 <code>MOFOLINE_REMOVE_DATA</code> 設為 <code>true</code>。付款紀錄和對話記錄，通常是商店需要留著的資料。"
+
+#. Found in faq paragraph.
+msgid "Online API v3. Its signature construction is publicly documented and widely used in production. v4 exists, but its string-to-sign is not published in the same detail."
+msgstr "Online API v3。它的簽章做法有公開文件，也已經在很多正式環境使用。v4 雖然已經推出，但待簽字串的細節沒有公開到同樣程度。"
+
+#. Found in faq paragraph.
+msgid "Yes, if you want the same person to be recognised in both. LINE user ids are issued per provider, so channels under different providers report different ids for the same human."
+msgstr "要，如果你希望兩邊認得出是同一個人的話。LINE 使用者 ID 是依提供者（Provider）發放的，不同提供者底下的頻道，對同一個人會給出不同的 ID。"
+
+#. Found in faq paragraph.
+msgid "No. LINE does not provide an endpoint for reading chat history. Everything the inbox shows arrived by webhook after the plugin was set up."
+msgstr "不行。LINE 沒有提供讀取聊天記錄的 API。收件匣裡顯示的內容，都是外掛設定好之後才透過 Webhook 收到的。"
+
+#. Found in faq header.
+msgid "Do I have to reconfigure anything after switching?"
+msgstr "換過來之後，還要重新設定什麼嗎？"
+
+#. Found in faq header.
+msgid "I already use the Moksa LINE Login plugin. What happens to my data?"
+msgstr "我已經在用 Moksa LINE Login 外掛了，資料會怎麼處理？"
+
+#. Found in faq header.
+msgid "Why are only subscriber and customer offered as the role for new accounts?"
+msgstr "為什麼新帳號的角色只能選訂閱者和顧客？"
+
+#. Found in faq header.
+msgid "Does uninstalling delete my data?"
+msgstr "解除安裝會刪掉我的資料嗎？"
+
+#. Found in faq header.
+msgid "Which LINE Pay API version does this use?"
+msgstr "用的是哪一版 LINE Pay API？"
+
+#. Found in faq header.
+msgid "Do I need the LINE Login and Messaging API channels under the same provider?"
+msgstr "LINE Login 和 Messaging API 頻道一定要放在同一個提供者底下嗎？"
+
+#. Found in faq header.
+msgid "Can it show conversations from before I installed it?"
+msgstr "可以看到安裝之前的對話嗎？"
+
+#. Found in installation list item.
+msgid "The Dashboard checklist shows anything still outstanding."
+msgstr "總覽頁的檢查清單會列出還沒完成的項目。"
+
+#. Found in installation list item.
+msgid "In the Console, enable \"Use webhook\" and press Verify."
+msgstr "在 Console 裡開啟「Use webhook」，再按 Verify。"
+
+#. Found in installation list item.
+msgid "Go to <strong>LINE &gt; Settings</strong> and paste the Channel IDs and secrets. Copy the Callback URL and Webhook URL shown there into the LINE Console."
+msgstr "到 <strong>LINE &gt; Settings</strong> 貼上各頻道的 Channel ID 和密鑰，再把頁面上顯示的 Callback URL 和 Webhook URL 複製到 LINE Console。"
+
+#. Found in installation list item.
+msgid "Create a LINE Login channel and a Messaging API channel in the LINE Developers Console, both under the same provider."
+msgstr "在 LINE Developers Console 建立一個 LINE Login 頻道和一個 Messaging API 頻道，兩個都要放在同一個提供者底下。"
+
+#. Found in installation list item.
+msgid "Upload the plugin folder to <code>/wp-content/plugins/</code> and activate it."
+msgstr "把外掛資料夾上傳到 <code>/wp-content/plugins/</code>，然後啟用。"
+
+#. Found in description paragraph.
+msgid ""
+"This plugin is not affiliated with, endorsed by, or sponsored by LY Corporation.\n"
+"LINE and the LINE logo are trademarks of LY Corporation. The plugin integrates\n"
+"with LINE's published APIs; you supply your own channel credentials."
+msgstr ""
+"本外掛與 LY Corporation 沒有任何關係，也未獲其背書或贊助。\n"
+"LINE 與 LINE 標誌是 LY Corporation 的商標。本外掛串接\n"
+"LINE 公開的 API，頻道憑證需由你自行提供。"
+
+#. Found in description paragraph.
+msgid "<em>AI replies</em> — if you enable AI replies, the visitor's message text and a pseudonymous conversation id are passed to the AI Engine plugin, which sends them onward to whichever AI provider you have configured in that plugin. This plugin does not contact any AI provider directly. Review AI Engine's own disclosures for where that data goes."
+msgstr "<em>AI 回覆</em>——如果你開啟 AI 回覆，訪客的訊息文字和一組化名的對話 ID 會交給 AI Engine 外掛，再由它轉送到你在該外掛設定的 AI 服務商。本外掛不會直接連線到任何 AI 服務商。資料會送到哪裡，請參考 AI Engine 自己的說明。"
+
+#. Found in description paragraph.
+msgid "<em>Webhook forwarding</em> — if you set a forwarding URL in the settings, every webhook delivery from LINE is relayed to that URL unchanged, including the message content and the sender's LINE user id. The destination is entirely your choice; nothing is sent anywhere until you enter one. The relay uses WordPress's safe HTTP request, which refuses private and loopback addresses; a receiver on your own network (an n8n on the same machine, say) needs its host allowed through the core <code>http_request_host_is_external</code> filter."
+msgstr "<em>Webhook 轉送</em>——如果你在設定裡填了轉送網址，LINE 送來的每個 Webhook 都會原封不動轉送到那個網址，包含訊息內容和傳送者的 LINE 使用者 ID。要送到哪裡完全由你決定；沒填網址之前，什麼都不會送出去。轉送使用 WordPress 的安全 HTTP 請求，會拒絕私有和本機迴路位址；如果接收端在你自己的網路裡（例如同一台主機上的 n8n），需要透過核心的 <code>http_request_host_is_external</code> 篩選器放行該主機。"
+
+#. Found in description paragraph.
+msgid "<strong>Optional, off unless you configure it:</strong>"
+msgstr "<strong>選用功能，沒設定就不會啟用：</strong>"
+
+#. Found in description paragraph.
+msgid "Terms of use: https://terms.line.me/LINE_Developers_Agreement — Privacy policy: https://line.me/en/terms/policy/"
+msgstr "使用條款：https://terms.line.me/LINE_Developers_Agreement — 隱私權政策：https://line.me/en/terms/policy/"
+
+#. Found in description paragraph.
+msgid ""
+"<strong>LINE Pay</strong> — <code>api-pay.line.me</code>, or <code>sandbox-api-pay.line.me</code> in sandbox mode\n"
+"Only contacted when LINE Pay is enabled. Sent: your LINE Pay channel id, a signature derived from your channel secret, the order reference, the amount and currency, and the names and quantities of the items being purchased. Called when a payment is reserved, confirmed, refunded, voided or queried."
+msgstr ""
+"<strong>LINE Pay</strong>——<code>api-pay.line.me</code>，沙盒模式則是 <code>sandbox-api-pay.line.me</code>\n"
+"只有啟用 LINE Pay 時才會連線。送出的資料：你的 LINE Pay 頻道 ID、用頻道密鑰算出的簽章、訂單編號、金額與幣別，以及購買商品的名稱和數量。在預留付款、確認、退款、作廢或查詢付款時呼叫。"
+
+#. Found in description paragraph.
+msgid ""
+"<strong>Images served by LINE</strong> — <code>profile.line-scdn.net</code>, <code>stickershop.line-scdn.net</code>\n"
+"Profile pictures and sticker images are not copied to your site; they are loaded by the browser directly from LINE's CDN wherever they are shown — the inbox and user list in wp-admin, and the visitor's own picture on the My Account page and the LIFF profile. A browser loading them discloses its IP address and user agent to LINE, as with any image hosted elsewhere. Sent by the plugin: nothing; the URLs come from LINE's own profile data."
+msgstr ""
+"<strong>LINE 提供的圖片</strong>——<code>profile.line-scdn.net</code>、<code>stickershop.line-scdn.net</code>\n"
+"大頭貼和貼圖不會複製到你的網站，而是在顯示的地方由瀏覽器直接從 LINE 的 CDN 載入，包括 WordPress 後台的收件匣和使用者清單，以及訪客在「我的帳戶」頁面和 LIFF 個人資料頁看到的自己的大頭貼。瀏覽器載入這些圖片時，會像載入任何外部圖片一樣，讓 LINE 看到它的 IP 位址和 User Agent。外掛本身送出的資料：無；圖片網址來自 LINE 自己的個人資料。"
+
+#. Found in description paragraph.
+msgid ""
+"<strong>LIFF SDK</strong> — <code>static.line-scdn.net</code>, and <code>api.line.me</code> for verification\n"
+"A JavaScript file loaded in the visitor's browser on pages using the LIFF shortcodes. It must be served from LINE's own CDN; a bundled copy is not supported. Loaded only on pages containing <code>[mofoline_liff_profile]</code> or <code>[mofoline_chat]</code>. When the visitor opens such a page inside LINE, the ID token LIFF issues is sent from your site to <code>api.line.me</code> to be verified before the visitor's LINE user id, display name and picture are used."
+msgstr ""
+"<strong>LIFF SDK</strong>——<code>static.line-scdn.net</code>，驗證時用 <code>api.line.me</code>\n"
+"這是一支 JavaScript 檔案，會在使用 LIFF 短代碼的頁面上載入到訪客的瀏覽器。它必須從 LINE 自己的 CDN 載入，不支援打包進外掛的版本。只有含 <code>[mofoline_liff_profile]</code> 或 <code>[mofoline_chat]</code> 的頁面才會載入。訪客在 LINE 裡打開這類頁面時，LIFF 核發的 ID Token 會由你的網站送到 <code>api.line.me</code> 驗證，通過後才會使用訪客的 LINE 使用者 ID、顯示名稱和大頭貼。"
+
+#. Found in description paragraph.
+msgid ""
+"<strong>LINE Login</strong> — <code>access.line.me</code> and <code>api.line.me</code>\n"
+"Used to sign visitors in and to verify the resulting ID token. Sent: your channel id and secret, and the authorization code returned by LINE. Received: the visitor's LINE user id, display name, profile picture URL, and email address when your channel is approved for it. Called when a visitor uses a LINE login button."
+msgstr ""
+"<strong>LINE Login</strong>——<code>access.line.me</code> 和 <code>api.line.me</code>\n"
+"用來讓訪客登入，並驗證登入後取得的 ID Token。送出的資料：你的頻道 ID 和密鑰，以及 LINE 回傳的授權碼。收到的資料：訪客的 LINE 使用者 ID、顯示名稱、大頭貼網址，以及頻道獲准取得時的電子郵件地址。在訪客按下 LINE 登入按鈕時呼叫。"
+
+#. Found in description paragraph.
+msgid ""
+"<strong>LINE Messaging API</strong> — <code>api.line.me</code> and <code>api-data.line.me</code>\n"
+"Used to send and receive messages, issue channel access tokens, read the profile of someone who messages your bot, and create rich menus. Sent: your channel id and secret (to obtain a token), the LINE user id of the recipient, and the message content you or the bot compose. Called whenever a message is sent, a webhook event is processed, or a rich menu is published."
+msgstr ""
+"<strong>LINE Messaging API</strong>——<code>api.line.me</code> 和 <code>api-data.line.me</code>\n"
+"用來收發訊息、核發頻道存取權杖（Channel Access Token）、讀取傳訊息給機器人的使用者個人資料，以及建立圖文選單。送出的資料：你的頻道 ID 和密鑰（用來取得權杖）、收件人的 LINE 使用者 ID，以及你或機器人撰寫的訊息內容。在送出訊息、處理 Webhook 事件或發布圖文選單時呼叫。"
+
+#. Found in description paragraph.
+msgid "This plugin connects your site to the LINE platform, which is operated by LY Corporation. It cannot work without doing so. Each service below is listed with what is sent, and when."
+msgstr "本外掛會把你的網站串接到 LY Corporation 營運的 LINE 平台，少了這一步就無法運作。以下列出每項服務會送出哪些資料，以及什麼時候送出。"
+
+#. Found in description paragraph.
+msgid "The conversation id given to an AI provider is a salted hash of the LINE user id, so the provider can keep context per person without ever receiving the LINE user id itself."
+msgstr "交給 AI 服務商的對話 ID，是 LINE 使用者 ID 加鹽後的雜湊值。服務商可以依每個人保留對話脈絡，但永遠拿不到 LINE 使用者 ID 本身。"
+
+#. Found in description paragraph.
+msgid "The plugin stores LINE user ids, display names, profile picture URLs and, where the channel is approved for it, email addresses. Messages exchanged with the bot are stored so the inbox can show them, and are deleted after the retention period set in the settings. Credentials are encrypted at rest using keys derived from the site's WordPress salts."
+msgstr "本外掛會儲存 LINE 使用者 ID、顯示名稱、大頭貼網址，以及頻道獲准取得時的電子郵件地址。和機器人往來的訊息會儲存下來給收件匣顯示，超過設定的保存期限就會刪除。金鑰等憑證會用網站 WordPress salts 衍生出的金鑰加密儲存。"
+
+#. Found in description paragraph.
+msgid "The Messaging API provides no way to read past conversations, so the inbox starts from the moment the webhook is switched on. And answering an inbound message within a minute is free, while anything sent afterwards — inbox replies, broadcasts, receipts — is a push message and is billed by LINE."
+msgstr "Messaging API 沒辦法讀取過去的對話，所以收件匣是從開啟 Webhook 的那一刻開始記錄。另外，在一分鐘內回覆客人傳來的訊息是免費的；超過時間才送出的訊息，像是收件匣回覆、群發訊息、通知單據，都算推播訊息，由 LINE 計費。"
+
+#. Found in description paragraph.
+msgid "Connects a WordPress site to the LINE platform."
+msgstr "把 WordPress 網站串接到 LINE 平台。"
+
+#. Found in description list item.
+msgid "<strong>Broadcast</strong> — to every follower or to the friends this site has recorded, with a typed confirmation and the remaining monthly quota shown."
+msgstr "<strong>群發訊息</strong>——可以發給所有好友，或只發給本站有記錄的好友；送出前要打字確認，並顯示本月剩下的額度。"
+
+#. Found in description list item.
+msgid "<strong>LIFF</strong> — profile and chat pages that run inside LINE, with every request's ID token verified against LINE before it is trusted."
+msgstr "<strong>LIFF</strong>——在 LINE 裡開啟的個人資料頁和聊天頁，每個請求的 ID Token 都會先向 LINE 驗證過才採信。"
+
+#. Found in description list item.
+msgid "<strong>LINE Pay</strong> — a WooCommerce gateway with full and partial refunds, plus standalone payment links you can send straight into a chat."
+msgstr "<strong>LINE Pay</strong>——WooCommerce 金流，支援全額和部分退款，還能產生獨立的付款連結，直接貼到聊天室給客人。"
+
+#. Found in description list item.
+msgid "<strong>Flex messages</strong> — an editor with live preview, structural validation, LINE's own validation endpoint and a test send."
+msgstr "<strong>Flex Message</strong>——編輯器有即時預覽、結構檢查、LINE 官方驗證，還能先發一則測試訊息。"
+
+#. Found in description list item.
+msgid "<strong>Rich menus</strong> — including tabbed menus, built from rich menu aliases so tabs switch instantly inside LINE."
+msgstr "<strong>圖文選單</strong>——包含分頁式選單，用圖文選單別名（alias）製作，在 LINE 裡切換分頁不用等待。"
+
+#. Found in description list item.
+msgid "<strong>Customer-service inbox</strong> — conversations captured from the webhook, with unread counts, bot/human/closed status, and replies sent from wp-admin."
+msgstr "<strong>客服收件匣</strong>——從 Webhook 收進來的對話，顯示未讀數、機器人／真人／已結束狀態，直接在 WordPress 後台回覆。"
+
+#. Found in description list item.
+msgid "<strong>AI replies</strong> — answers whatever the rules did not, using the AI Engine plugin's chatbot and its knowledge base. Protected by a daily cap, a length limit and a hand-off keyword that passes the conversation to a person."
+msgstr "<strong>AI 回覆</strong>——規則沒接住的問題，交給 AI Engine 外掛的聊天機器人和知識庫回答。有每日上限、字數限制，客人說出轉真人關鍵字就會交給真人處理。"
+
+#. Found in description list item.
+msgid "<strong>Conversation flows</strong> — multi-step scenarios that collect answers for bookings, enquiries or sign-ups, with per-step validation, choices as quick reply buttons, a cancel path, stored submissions and optional email notification."
+msgstr "<strong>對話流程</strong>——多步驟問答，可用來收集預約、詢問或報名資料。每一步都能檢查答案，選項用快速回覆按鈕呈現，可以中途取消，回覆會存檔，也能選擇寄電子郵件通知。"
+
+#. Found in description list item.
+msgid "<strong>Bot</strong> — keyword rules matched by exact text, prefix, substring, regular expression or catch-all, ranked by match strength and priority. Replies can be text, a Flex template, a quick reply set, a sticker, an image or raw message JSON."
+msgstr "<strong>聊天機器人</strong>——關鍵字規則可用完全相符、開頭相符、包含文字、正規表示式或全部接收來比對，依比對精準度和優先順序排序。回覆可以是文字、Flex 範本、快速回覆組合、貼圖、圖片，或原始訊息 JSON。"
+
+#. Found in description list item.
+msgid "<strong>LINE Login</strong> — OAuth 2.0 and OpenID Connect with PKCE. Identity comes from a verified ID token, not an unauthenticated profile read. Visitors can register automatically or link LINE to an existing account from their profile."
+msgstr "<strong>LINE Login</strong>——採用 OAuth 2.0 和 OpenID Connect，並加上 PKCE。身分來自驗證過的 ID Token，而不是未經驗證的個人資料讀取。訪客可以自動註冊，也可以從個人資料頁把 LINE 連結到既有帳號。"
+
+#. Found in description header.
+msgid "External services"
+msgstr "外部服務"
+
+#. Found in description header.
+msgid "Privacy"
+msgstr "隱私權"
+
+#. Found in description header.
+msgid "Two things to know first"
+msgstr "先知道兩件事"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Flex messages: a blank editor shows a hint instead of a JSON error."
+msgstr "Flex Message：編輯器空白時會顯示提示，不再跳出 JSON 錯誤。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "The settings screen still works without JavaScript, with the same checks."
+msgstr "設定頁在沒有 JavaScript 的情況下也能用，檢查規則一樣。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Stored keys and tokens show as \"Stored\" with their last four characters, and each has a \"Clear\" box that says what stops working without it."
+msgstr "已儲存的金鑰和權杖會顯示「已儲存」和最後四碼，每個都有「清除」核取方塊，並說明清除後哪些功能會停止運作。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "A LINE channel ID must be a number of 7 to 15 digits when it is changed. Browsers that fill an email address into the field no longer get it saved."
+msgstr "修改 LINE 頻道 ID 時，必須是 7 到 15 位數字。瀏覽器自動把電子郵件地址填進這個欄位時，不會再被存進去。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "If a changed value is not accepted, nothing is saved and the setting is marked with the reason. A stored value that no longer fits the rules is left as it is and does not stop other settings from saving."
+msgstr "修改的值如果不被接受，就不會儲存任何設定，並在該設定旁標出原因。已儲存的舊值如果不符合新規則，會維持原狀，也不會擋住其他設定儲存。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "The settings screen saves without reloading and sends only the settings you changed. A setting someone else changed after you opened the page is not overwritten: you are shown both values and choose."
+msgstr "設定頁儲存時不用重新整理，而且只送出你改過的設定。如果你打開頁面後，有別人改了同一個設定，系統不會直接覆蓋，而是把兩個值都列出來讓你選。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "The profile screen loads just the small unlink script and its confirmation dialog, which now asks to unlink rather than to delete."
+msgstr "個人資料頁只載入小小的解除連結腳本和確認對話框，對話框現在問的是「要解除連結嗎」，不再是「要刪除嗎」。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Each admin screen loads only the scripts it uses: the rich menu, flow, card and template editors load on their own screens, and the media library only where an image is picked."
+msgstr "每個後台頁面只載入自己用到的腳本：圖文選單、流程、卡片和範本編輯器只在各自的頁面載入，媒體庫也只在需要選圖片的地方載入。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Minimum requirements are now WordPress 7.0 and PHP 8.2. Sites running an older WordPress or PHP will not be offered this update."
+msgstr "最低需求改為 WordPress 7.0 和 PHP 8.2。WordPress 或 PHP 版本較舊的網站，不會收到這次更新。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New filter <code>mofoline_user_by_line_id</code>: <code>apply_filters( 'mofoline_user_by_line_id', 0, $line_user_id )</code> returns the linked WordPress user id, or 0."
+msgstr "新增篩選器 <code>mofoline_user_by_line_id</code>：<code>apply_filters( 'mofoline_user_by_line_id', 0, $line_user_id )</code> 會回傳已連結的 WordPress 使用者 ID，沒有連結則回傳 0。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New action <code>mofoline_user_unlinked( $user_id, $line_user_id )</code>: fires when the link ends, whether the user or an administrator unlinked it, the account was deleted, or the person's data was erased."
+msgstr "新增動作 <code>mofoline_user_unlinked( $user_id, $line_user_id )</code>：連結解除時觸發，不論是使用者或管理員解除、帳號被刪除，還是個人資料被清除。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New action <code>mofoline_user_linked( $user_id, $line_user_id )</code>: fires when an account is linked to a LINE account. Signing in again with the same link does not fire it."
+msgstr "新增動作 <code>mofoline_user_linked( $user_id, $line_user_id )</code>：帳號連結到 LINE 帳號時觸發。之後用同一組連結再次登入不會觸發。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "FAQ: signing in with LINE does not go through two-factor authentication plugins."
+msgstr "常見問題：說明用 LINE 登入不會經過兩步驟驗證外掛。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "The admin screens no longer use jQuery functions that WordPress 7.2 reports as deprecated, ready for jQuery 4."
+msgstr "後台頁面不再使用 WordPress 7.2 標示為已棄用的 jQuery 函式，為 jQuery 4 做好準備。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "LINE Login and LIFF: a sign-in or LIFF session is refused when the LINE Login channel id is not set, and a login token without an expiry time is refused."
+msgstr "LINE Login 和 LIFF：沒有設定 LINE Login 頻道 ID 時，會拒絕登入或 LIFF 工作階段；沒有到期時間的登入權杖也會被拒絕。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "LINE Pay: payment records now keep only the transaction id, order reference, status, dates, payment method and amount. Records saved by earlier versions are trimmed once when you update."
+msgstr "LINE Pay：付款紀錄現在只保留交易 ID、訂單編號、狀態、日期、付款方式和金額。舊版存下的紀錄會在更新時整理一次。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Tested with WordPress 7.2."
+msgstr "已在 WordPress 7.2 測試。"
+
+#. Found in changelog paragraph.
+#, gp-priority: low
+msgid "Other fixes"
+msgstr "其他修正"
+
+#. Found in changelog paragraph.
+#, gp-priority: low
+msgid "Accounts and privacy"
+msgstr "帳號與隱私權"
+
+#. Found in changelog paragraph.
+#, gp-priority: low
+msgid "LINE Pay"
+msgstr "LINE Pay"
+
+#. Found in changelog paragraph.
+#, gp-priority: low
+msgid "Security and payment-handling fixes. Two changes shops will notice:"
+msgstr "資安與付款處理修正。商店會注意到的變更有兩項："
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Translations are no longer bundled; they come from translate.wordpress.org."
+msgstr "外掛不再內建翻譯檔，改由 translate.wordpress.org 提供。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Imagemap images are served at the quality their 1 MB check used."
+msgstr "圖片訊息的圖片，會以通過 1 MB 檢查時的畫質提供。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Membership cards are looked up through an index; cards issued before 1.0.1 are indexed in the background, and a card scanned before that finishes shows \"being updated\" rather than \"not valid\"."
+msgstr "會員卡改用索引查詢；1.0.1 之前發出的會員卡會在背景建立索引，索引完成前掃描的會員卡會顯示「更新中」，而不是「無效」。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "All requests to LINE use WordPress's safe HTTP functions."
+msgstr "所有對 LINE 的請求都改用 WordPress 的安全 HTTP 函式。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Rich menu editor: values containing quotes are escaped correctly."
+msgstr "圖文選單編輯器：含引號的值會正確跳脫。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Only users who can manage WooCommerce can edit order notification templates. Saving a template with invalid JSON no longer loses it."
+msgstr "只有能管理 WooCommerce 的使用者，才能編輯訂單通知範本。儲存 JSON 格式錯誤的範本時，內容不會再遺失。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Webhook events whose handler was cut off are closed out instead of staying \"running\" forever."
+msgstr "處理程式被中斷的 Webhook 事件會被結束，不會一直停在「執行中」。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "The broadcast form sends each broadcast once: a double click or a retry after a timeout is recognised by LINE and not sent or billed again."
+msgstr "群發訊息表單每次只會送出一次：連點兩下，或逾時後重試，LINE 都會認出來，不會重複發送或重複計費。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "WordPress's personal data export and erasure tools now cover this plugin's data, and suggested privacy policy text is provided."
+msgstr "WordPress 的個人資料匯出與清除工具，現在也涵蓋本外掛的資料，並提供隱私權政策的建議文字。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "An account already linked to one LINE account cannot be linked to a second."
+msgstr "已經連結一個 LINE 帳號的帳號，不能再連結第二個。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "\"Link by email\" only links ordinary customer accounts that are not already linked to another LINE account. Administrators and other privileged accounts must sign in with their password and link from their profile."
+msgstr "「用電子郵件連結」只會連結尚未連結其他 LINE 帳號的一般顧客帳號。管理員和其他有較高權限的帳號，必須先用密碼登入，再從個人資料頁連結。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "On the LINE screens, a notice lists orders 1.0.0 may have marked paid wrongly, for checking against the LINE Pay merchant centre. Nothing is changed automatically."
+msgstr "LINE 相關頁面會顯示通知，列出 1.0.0 版可能誤標為已付款的訂單，方便你和 LINE Pay 商家後台核對。系統不會自動更動任何資料。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "LINE Pay is refused for an order in a different currency from the LINE Pay currency."
+msgstr "訂單幣別和 LINE Pay 幣別不同時，不能使用 LINE Pay。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "The cancel link no longer cancels a payment that is part-way through confirmation."
+msgstr "付款頁的「取消」連結，不會再把正在確認中的付款取消掉。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "A payment the customer approved but never returned from is now confirmed by the hourly check instead of being expired."
+msgstr "客人已核准付款、卻沒有回到網站的情況，現在會由每小時的檢查完成確認，而不是讓它過期。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "LINE Pay code 1165 means \"already refunded\"; 1.0.0 read it as \"already captured\" and could mark a refunded order paid. Fixed, along with the wording for codes 1170 and 1177."
+msgstr "LINE Pay 代碼 1165 代表「已退款」；1.0.0 版誤讀成「已請款」，可能把已退款的訂單標成已付款。這個問題已修正，也一併修正了代碼 1170 和 1177 的說明文字。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Refunds go to the captured payment, not to a later abandoned attempt."
+msgstr "退款會退到實際請款的那筆付款，不會退到之後放棄的付款嘗試。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "An order that is already paid is never confirmed again, so a second browser tab cannot charge twice. Confirmation runs under a per-order lock, and older open payment pages for the same order are retired when a new one starts."
+msgstr "已付款的訂單不會再被確認一次，所以就算開了第二個瀏覽器分頁也不會重複扣款。確認時會鎖住該筆訂單，同一張訂單開始新的付款時，舊的付款頁面會失效。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "<strong>Money for a closed order is returned automatically.</strong> If a LINE Pay payment completes for an order that is no longer waiting for payment (for example, cancelled because the stock hold ran out), the order is left as it is, the payment is refunded, and a note is added. If the refund fails, the note says to refund it by hand."
+msgstr "<strong>已關閉訂單的款項會自動退還。</strong>如果 LINE Pay 付款完成時，訂單已經不在等待付款狀態（例如庫存保留時間到了而被取消），訂單會維持原狀、款項自動退款，並加上一則備註。退款失敗的話，備註會提醒你手動退款。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "<strong>LINE Pay always captures.</strong> The \"Capture immediately\" setting is gone. With it off, 1.0.0 marked orders paid while the money was only held, and gave no way to capture it. Payments left authorised by 1.0.0 now put the order on hold, and a new order action, \"Capture LINE Pay payment\", takes the money. If the authorisation has expired, the order note says so: collect payment again."
+msgstr "<strong>LINE Pay 一律直接請款。</strong>「立即請款」設定已經移除。1.0.0 版關閉這個設定時，款項只是被保留就把訂單標成已付款，而且沒有辦法請款。1.0.0 版留下只授權未請款的付款，現在會把訂單改為保留狀態，並新增訂單動作「LINE Pay 請款」來完成扣款。如果授權已經過期，訂單備註會說明：請重新向客人收款。"
+
+#. Found in changelog paragraph.
+#, gp-priority: low
+msgid "Replacing Moksa LINE Login:"
+msgstr "取代 Moksa LINE Login："
+
+#. Found in changelog paragraph.
+#, gp-priority: low
+msgid "Initial release."
+msgstr "首次發布。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "The import runs once, is safe to repeat, and neither double-encrypts credentials nor duplicates conversations."
+msgstr "匯入只會執行一次，重複執行也安全，不會把金鑰加密兩次，也不會產生重複的對話。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Auto-reply rules are moved to the column the code actually reads, so some rules may work for the first time."
+msgstr "自動回覆規則會搬到程式實際讀取的欄位，所以有些規則可能是第一次真正生效。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Credentials that were stored as plain text are re-stored encrypted."
+msgstr "原本以明文儲存的金鑰會改成加密儲存。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "The older plugin's settings, LINE users, account bindings and reply rules are copied across on first load; its own tables and options are left untouched."
+msgstr "第一次載入時，會複製舊外掛的設定、LINE 使用者、帳號綁定和回覆規則；舊外掛自己的資料表和選項完全不會動。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "This is a separate plugin, not an update. Both can be installed at once, but only one should be active, or two webhook handlers will compete for the same events."
+msgstr "這是一個獨立的新外掛，不是舊外掛的更新。兩個可以同時安裝，但只能啟用其中一個，否則會有兩組 Webhook 處理程式搶同一批事件。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Broadcasting, a logs screen, and a setup checklist."
+msgstr "群發訊息、紀錄頁面和設定檢查清單。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "LIFF profile and chat shortcodes, with every request's ID token verified server-side."
+msgstr "LIFF 個人資料和聊天短代碼，每個請求的 ID Token 都會在伺服器端驗證。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Account linking from My Account, and a configurable login button."
+msgstr "可以從「我的帳戶」連結帳號，登入按鈕也能自訂。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "WooCommerce order notifications: templates with conditions on payment method, shipping method and order total; tracking numbers read from ECPay, RY Tools, Advanced Shipment Tracking and WooCommerce Shipment Tracking; a wait-and-retry so shipping notices carry the tracking number; and a delivery history of what was sent to whom."
+msgstr "WooCommerce 訂單通知：範本可依付款方式、運送方式和訂單金額設定條件；可讀取綠界（ECPay）、RY Tools、Advanced Shipment Tracking 和 WooCommerce Shipment Tracking 的物流單號；會等待並重試，讓出貨通知帶上物流單號；還有發送紀錄，看得到什麼訊息發給了誰。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "LINE Pay: a WooCommerce gateway with refunds and voids, plus standalone payment links."
+msgstr "LINE Pay：WooCommerce 金流，支援退款和作廢，還能產生獨立的付款連結。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Flex message editor with live preview, local validation and LINE's own validation endpoint."
+msgstr "Flex Message 編輯器，有即時預覽、本機檢查和 LINE 官方驗證。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Rich menus, including tabbed menus built from rich menu aliases."
+msgstr "圖文選單，包含用圖文選單別名做成的分頁式選單。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Customer-service inbox with unread counts, bot/human/closed status and replies sent from wp-admin."
+msgstr "客服收件匣，顯示未讀數、機器人／真人／已結束狀態，直接在 WordPress 後台回覆。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "AI replies through the AI Engine plugin, with a daily cap, a length limit and a hand-off keyword."
+msgstr "透過 AI Engine 外掛提供 AI 回覆，有每日上限、字數限制和轉真人關鍵字。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Conversation flows that collect answers over several messages, with validation, a cancel path, stored submissions and optional email notification."
+msgstr "對話流程：用好幾則訊息一步步收集答案，可以檢查輸入、中途取消、儲存回覆，也能選擇寄電子郵件通知。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Messaging API bot: keyword rules ranked by match strength and priority, replying with text, Flex, quick replies, stickers, images or raw JSON."
+msgstr "Messaging API 聊天機器人：關鍵字規則依比對精準度和優先順序排序，可以用文字、Flex、快速回覆、貼圖、圖片或原始 JSON 回覆。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "LINE Login using OAuth 2.0 and OpenID Connect with PKCE, with identity taken from a verified ID token."
+msgstr "LINE Login 採用 OAuth 2.0 和 OpenID Connect 並加上 PKCE，身分取自驗證過的 ID Token。"
