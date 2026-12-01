@@ -4,7 +4,7 @@ Tags: line, line login, line pay, chatbot, woocommerce
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,6 +121,12 @@ with LINE's published APIs; you supply your own channel credentials.
 
 == Upgrade Notice ==
 
+= 1.4.1 =
+The settings screen is now one page: search finds a setting on any tab, and each section shows whether it is set up. No settings change when you update.
+
+= 1.4.0 =
+Settings save without reloading and only the settings you changed are sent. Stored values are kept exactly as they are when you update.
+
 = 1.3.0 =
 Now requires WordPress 7.0 and PHP 8.2. Sites below either will not be offered this update. Admin screens load only the scripts they use.
 
@@ -137,6 +143,15 @@ Fixes LINE Pay payments that could be marked paid without being captured, or cha
 First release. If you previously ran the Moksa LINE Login plugin, this imports its settings and data automatically on activation; deactivate that plugin afterwards so the two are not both answering the same webhook.
 
 == Changelog ==
+
+= 1.4.1 =
+
+* The settings tabs are one page. A search box finds a setting on any tab, and a list beside the settings jumps to each section.
+* Settings are grouped into sections that can be folded away. Each section says whether it is set up, how many of its switches are on, or how many settings differ from the defaults.
+* Switches replace the tick boxes, and every help text sits under the setting it explains. On a phone, long choices no longer run past the edge.
+* The tab you are on is kept after saving and after a reload.
+* If the save route is blocked (by a security plugin or a server rule), the screen saves through the classic form instead, and returns to the same tab.
+* A settings page left open while WooCommerce is switched on, or one opened before this update, no longer switches off settings it did not show when saved.
 
 = 1.4.0 =
 
