@@ -87,13 +87,20 @@ main() {
 	# languages/ ships the template and the bundled translations only:
 	# .pot, .po, .mo and the scripts' .json (bin/make-translations.py).
 	# A language pack from translate.wordpress.org still wins on the site.
-	find "${STAGE}/languages" -type f -not \( -name '*.pot' -o -name '*.po' -o -name '*.mo' -o -name '*.json' \) -delete 2>/dev/null || true
-	# WordPress reads the .mo, not the .po: a .po shipped alone does nothing.
+	find "${STAGE}/languages" -type f -not \( -name '*.pot' -o -name "${SLUG}-*.po" -o -name "${SLUG}-*.mo" -o -name "${SLUG}-*-*.json" \) -delete 2>/dev/null || true
+	# WordPress reads the .mo, not the .po: a .po shipped alone, or one
+	# committed after its .mo, ships translations nobody sees.
 	for po in "${STAGE}"/languages/*.po; do
 		[ -e "$po" ] || continue
 		mo="${po%.po}.mo"
 		if [ ! -f "$mo" ]; then
 			echo "Missing ${mo##*/}: run python bin/make-translations.py" >&2
+			exit 1
+		fi
+		po_time="$(git -C "${ROOT}" log -1 --format=%ct -- "languages/${po##*/}" 2>/dev/null || echo 0)"
+		mo_time="$(git -C "${ROOT}" log -1 --format=%ct -- "languages/${mo##*/}" 2>/dev/null || echo 0)"
+		if [ -n "$po_time" ] && [ -n "$mo_time" ] && [ "$po_time" -gt "$mo_time" ]; then
+			echo "${mo##*/} is older than ${po##*/} in git: run python bin/make-translations.py and commit" >&2
 			exit 1
 		fi
 	done

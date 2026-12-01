@@ -684,6 +684,105 @@ final class SettingsFields {
 	}
 
 	/**
+	 * Versions of the settings as the form was drawn (id => version), to be
+	 * posted back with it. Credentials carry their own `__rev` field.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function shown_bases(): array {
+		$screen = Screen::get( self::KIT_ID );
+
+		if ( null === $screen ) {
+			return array();
+		}
+
+		$out = array();
+
+		foreach ( Screen::fields( $screen, self::PAGE ) as $id => $field ) {
+			if ( Field::writable( $field ) && 'secret' !== $field['type'] ) {
+				$out[ (string) $id ] = Store::base( $field, $screen );
+			}
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Versions posted back by the form (see shown_bases()), for this
+	 * screen's settings only.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function posted_bases(): array {
+		$out = array();
+
+		foreach ( Ajax::fields( 'moksa_shown' ) as $id => $base ) {
+			if ( is_string( $base ) && '' !== self::key( (string) $id ) ) {
+				$out[ (string) $id ] = $base;
+			}
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Drop settings the form sends back exactly as it showed them. The form
+	 * holds every tab, so most of what it sends was never touched; if one of
+	 * those changed since the page was drawn (someone else saved it), the
+	 * stale copy must not be written back over it.
+	 *
+	 * @param string               $page    Kit page slug.
+	 * @param array<string,mixed>  $changes id => submitted value.
+	 * @param array<string,string> $shown   id => version the form was drawn with.
+	 * @return array<string,mixed>
+	 */
+	public static function drop_untouched( string $page, array $changes, array $shown ): array {
+		$screen = Screen::get( self::KIT_ID );
+
+		if ( null === $screen ) {
+			return $changes;
+		}
+
+		$fields = Screen::fields( $screen, $page );
+
+		foreach ( $changes as $id => $raw ) {
+			$field = $fields[ (string) $id ] ?? null;
+
+			if ( null === $field || 'secret' === $field['type'] || ! isset( $shown[ (string) $id ] ) ) {
+				continue;
+			}
+
+			$result = Validator::clean( $field, self::normalize( $field, $raw ) );
+
+			if ( $result['ok'] && Store::hash( $result['value'] ) === $shown[ (string) $id ] ) {
+				unset( $changes[ $id ] );
+			}
+		}
+
+		return $changes;
+	}
+
+	/**
+	 * A submitted value in the form the stored one is compared with: colours
+	 * in lower case, line breaks as LF.
+	 *
+	 * @param array<string,mixed> $field Normalized kit field.
+	 * @param mixed               $raw   Submitted value.
+	 * @return mixed
+	 */
+	private static function normalize( array $field, $raw ) {
+		if ( 'color' === $field['type'] && is_string( $raw ) ) {
+			return strtolower( trim( $raw ) );
+		}
+
+		if ( 'textarea' === $field['type'] && is_string( $raw ) ) {
+			return str_replace( "\r\n", "\n", $raw );
+		}
+
+		return $raw;
+	}
+
+	/**
 	 * Whether a submitted value is the stored one.
 	 *
 	 * @param array<string,mixed> $field  Normalized kit field.
@@ -692,10 +791,7 @@ final class SettingsFields {
 	 */
 	private static function unchanged( array $field, $raw, array $screen ): bool {
 		$current = Store::get( $field, $screen );
-
-		if ( 'color' === $field['type'] && is_string( $raw ) ) {
-			$raw = strtolower( trim( $raw ) );
-		}
+		$raw     = self::normalize( $field, $raw );
 
 		// A form posts line breaks as CRLF, the script as LF: the same text.
 		if ( 'textarea' === $field['type'] && is_string( $raw ) && is_string( $current ) ) {
@@ -792,8 +888,13 @@ final class SettingsFields {
 			return new \WP_Error( 'moksa_forbidden', 'moksa_forbidden', array( 'status' => 403 ) );
 		}
 
-		$changes = self::drop_unchanged( $page, self::posted( $page ) );
-		$bases   = self::posted_secret_bases( $changes );
+		// Settings left as the page showed them are not written; the ones
+		// edited carry the version they were edited from, so a setting
+		// someone else saved in the meantime is reported, not overwritten.
+		// A form without versions has every value written as sent.
+		$shown   = self::posted_bases();
+		$changes = self::drop_untouched( $page, self::drop_unchanged( $page, self::posted( $page ) ), $shown );
+		$bases   = self::posted_secret_bases( $changes ) + array_intersect_key( $shown, $changes );
 		$force   = array_values( array_diff( array_keys( $changes ), array_keys( $bases ) ) );
 		$result  = Screen::save( $screen, $page, $changes, $bases, $force, 'ui' );
 

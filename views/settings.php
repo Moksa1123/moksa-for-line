@@ -376,12 +376,20 @@ defined( 'ABSPATH' ) || exit;
 			</div>
 		<?php endif; ?>
 
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" autocomplete="off" data-moksa-screen="<?php echo esc_attr( SettingsFields::KIT_ID ); ?>">
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" autocomplete="off" novalidate data-moksa-screen="<?php echo esc_attr( SettingsFields::KIT_ID ); ?>">
+			<?php
+			// novalidate: a field on a hidden tab would otherwise stop the
+			// save with a browser bubble nobody can see. The server checks
+			// every value and marks the row instead.
+			?>
 			<?php wp_nonce_field( 'mofoline_settings' ); ?>
 			<input type="hidden" name="action" value="mofoline_save_settings" />
 			<input type="hidden" name="tab" value="<?php echo esc_attr( $current ); ?>" />
 			<?php foreach ( array_keys( $tabs ) as $drawn_tab ) : ?>
 				<input type="hidden" name="panes[]" value="<?php echo esc_attr( $drawn_tab ); ?>" />
+			<?php endforeach; ?>
+			<?php foreach ( SettingsFields::shown_bases() as $shown_id => $shown_base ) : ?>
+				<input type="hidden" name="moksa_shown[<?php echo esc_attr( $shown_id ); ?>]" value="<?php echo esc_attr( $shown_base ); ?>" />
 			<?php endforeach; ?>
 
 			<div class="mowp-shell" data-ns="mofoline"
@@ -592,7 +600,15 @@ defined( 'ABSPATH' ) || exit;
 
 				<?php
 				$pane( 'messaging' );
-				$card( __( 'Messaging API channel', 'moksa-for-line' ), array(), array( 'messaging_channel_id', 'messaging_secret' ) );
+				// With a long-lived token the bot sends nothing until the token
+				// is stored, so it counts towards "set up" too.
+				$card(
+					__( 'Messaging API channel', 'moksa-for-line' ),
+					array(),
+					'long_lived' === (string) Options::get( 'token_mode' )
+						? array( 'messaging_channel_id', 'messaging_secret', 'messaging_token' )
+						: array( 'messaging_channel_id', 'messaging_secret' )
+				);
 				?>
 
 					<div class="mowp-row">

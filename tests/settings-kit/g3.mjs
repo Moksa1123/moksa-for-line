@@ -333,4 +333,36 @@ async function noJs(page, edit) {
 	check('credential box tells password managers to stay out', page2.text.includes('data-lpignore="true"') && page2.text.includes('data-1p-ignore'));
 }
 
+// ---------- 12. a page left open does not write back what others saved ----------
+{
+	await setRaw('mofoline_ai_enabled', '1');
+	await setRaw('mofoline_ai_daily_cap', '300');
+	await setRaw('mofoline_button_text', 'Before');
+	const open = formFields((await admin.req('/wp-admin/admin.php?page=moksa-for-line-settings&tab=general')).text);
+	check('form carries the versions it was drawn with', open.some(([k]) => /^moksa_shown\[mofoline_ai_enabled\]$/.test(k)));
+	check('form has novalidate', /<form [^>]*novalidate[^>]*data-moksa-screen/.test((await admin.req('/wp-admin/admin.php?page=moksa-for-line-settings&tab=general')).text));
+
+	// someone else switches AI replies off and changes the daily cap
+	await setRaw('mofoline_ai_enabled', '0');
+	await setRaw('mofoline_ai_daily_cap', '55');
+
+	// the open page only edits the button text
+	const r1 = await admin.form('/wp-admin/admin-post.php', open.map(([k, v]) => [k, k === 'mofoline_button_text' ? 'After' : v]));
+	const o1 = await opts();
+	check('open page: its own edit saved', r1.location.includes('updated=1') && o1.mofoline_button_text.v === 'After', r1.location);
+	check('open page: untouched settings saved by others are kept', o1.mofoline_ai_enabled.v === '0' && o1.mofoline_ai_daily_cap.v === '55', `${o1.mofoline_ai_enabled.v}/${o1.mofoline_ai_daily_cap.v}`);
+
+	// the open page edits the same setting someone else changed: reported, not overwritten
+	const r2 = await admin.form('/wp-admin/admin-post.php', open.map(([k, v]) => [k, k === 'mofoline_ai_daily_cap' ? '77' : v]));
+	const o2 = await opts();
+	check('same setting changed by both: refused as a conflict', (r2.location.includes('ai_daily_cap%3Aconflict') || r2.location.includes('ai_daily_cap:conflict')) && o2.mofoline_ai_daily_cap.v === '55', r2.location);
+
+	// a form without versions (drawn by the earlier screen) still saves as sent
+	const legacy = open.filter(([k]) => !k.startsWith('moksa_shown['));
+	const r3 = await admin.form('/wp-admin/admin-post.php', legacy.map(([k, v]) => [k, k === 'mofoline_button_text' ? 'Legacy' : v]));
+	check('form without versions: saved as sent', r3.location.includes('updated=1') && (await opts()).mofoline_button_text.v === 'Legacy', r3.location);
+	await setRaw('mofoline_ai_enabled', '0');
+	await setRaw('mofoline_ai_daily_cap', '300');
+}
+
 process.exitCode = summary();
