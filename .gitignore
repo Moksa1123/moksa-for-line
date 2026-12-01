@@ -26,6 +26,8 @@ dist/
 .playwright-mcp/
 *.png
 !.wordpress-org/*.png
+# Images the plugin ships with.
+!assets/img/*.png
 
 # Release builds
 *.zip
