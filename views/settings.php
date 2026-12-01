@@ -48,9 +48,84 @@ defined( 'ABSPATH' ) || exit;
 		}
 	}
 
-	$invalid  = SettingsFields::invalid_stored( $current );
+	$invalid  = SettingsFields::invalid_stored( SettingsFields::PAGE );
 	$messages = SettingsFields::error_messages();
 	$names    = SettingsFields::labels();
+
+	$tab_of = SettingsFields::tab_of();
+	foreach ( array_keys( $refused ) as $refused_key ) {
+		if ( isset( $tab_of[ $refused_key ] ) ) {
+			$current = $tab_of[ $refused_key ];
+			break;
+		}
+	}
+
+	// Which pane and card are open while the panes are drawn.
+	$open = array(
+		'pane' => false,
+		'card' => false,
+	);
+
+	/**
+	 * Close the open card, if any.
+	 */
+	$close_card = function () use ( &$open ) {
+		if ( $open['card'] ) {
+			echo '</div></section>';
+			$open['card'] = false;
+		}
+	};
+
+	/**
+	 * Start a tab's pane (closing the previous one). With JavaScript only
+	 * the active pane shows; without it every pane shows and the one form
+	 * saves them all.
+	 *
+	 * @param string $slug Tab slug.
+	 */
+	$pane = function ( $slug ) use ( &$open, $close_card, $current ) {
+		$close_card();
+		if ( $open['pane'] ) {
+			echo '</div>';
+		}
+		printf(
+			'<div class="mowp-pane%1$s" data-pane="%2$s">',
+			$slug === $current ? '' : ' is-inactive',
+			esc_attr( $slug )
+		);
+		$open['pane'] = true;
+	};
+
+	/**
+	 * Start a section card (closing the previous one), with its state next
+	 * to the title: switches on, set up or not, or settings changed.
+	 *
+	 * @param string   $title Card title.
+	 * @param string[] $keys  Settings in the card.
+	 * @param string[] $setup Settings that must all hold a value for "set up".
+	 */
+	$card = function ( $title, $keys = array(), $setup = array() ) use ( &$open, $close_card ) {
+		$close_card();
+		$status = SettingsFields::card_status( $keys, $setup );
+		printf(
+			'<section class="mowp-section-card" data-key="%1$s"%2$s><div class="mowp-section-card__head"><span class="mowp-section-card__title">%3$s</span><span class="mowp-section-card__chev" aria-hidden="true"></span></div><div class="mowp-section-card__body">',
+			esc_attr( $title ),
+			$status ? ' ' . esc_attr( $status['attr'] ) . '="' . esc_attr( $status['value'] ) . '"' : '',
+			esc_html( $title )
+		);
+		$open['card'] = true;
+	};
+
+	/**
+	 * Close whatever is still open after the last pane.
+	 */
+	$close_all = function () use ( &$open, $close_card ) {
+		$close_card();
+		if ( $open['pane'] ) {
+			echo '</div>';
+			$open['pane'] = false;
+		}
+	};
 
 	/**
 	 * Attributes of a settings row: the anchor the "not saved" notice links
@@ -74,15 +149,21 @@ defined( 'ABSPATH' ) || exit;
 	 *
 	 * @param string $key   Option key.
 	 * @param string $label Setting name.
-	 * @param string $tag   Element to open (td, or label for a setting
+	 * @param string $tag   Element to open (div, or label for a setting
 	 *                      sharing a row with others).
 	 */
-	$cell = function ( $key, $label, $tag = 'td' ) use ( $refused ) {
+	$cell = function ( $key, $label, $tag = 'div' ) use ( $refused ) {
+		$classes = array_filter(
+			array(
+				'div' === $tag ? 'mowp-row__control' : '',
+				isset( $refused[ $key ] ) ? 'moksa-has-error' : '',
+			)
+		);
 		printf(
 			'<%1$s data-moksa-field="%2$s"%3$s><span hidden data-moksa-label>%4$s</span>',
 			tag_escape( $tag ),
 			esc_attr( SettingsFields::id( $key ) ),
-			isset( $refused[ $key ] ) ? ' class="moksa-has-error"' : '',
+			$classes ? ' class="' . esc_attr( implode( ' ', $classes ) ) . '"' : '',
 			esc_html( $label )
 		);
 	};
@@ -163,8 +244,8 @@ defined( 'ABSPATH' ) || exit;
 			$type = 'text';
 		}
 		?>
-		<tr<?php $row_attrs( $key, $when ); ?>>
-			<th scope="row"><label for="moksa-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></th>
+		<div class="mowp-row"<?php $row_attrs( $key, $when ); ?>>
+			<div class="mowp-row__label"><label for="moksa-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></div>
 			<?php $cell( $key, $label ); ?>
 				<input type="<?php echo esc_attr( $type ); ?>"
 					id="moksa-<?php echo esc_attr( $key ); ?>"
@@ -210,8 +291,8 @@ defined( 'ABSPATH' ) || exit;
 				<?php if ( '' !== $help ) : ?>
 					<p class="description"><?php echo wp_kses_post( $help ); ?></p>
 				<?php endif; ?>
-			</td>
-		</tr>
+			</div>
+		</div>
 		<?php
 	};
 
@@ -224,17 +305,20 @@ defined( 'ABSPATH' ) || exit;
 	 */
 	$checkbox = function ( $key, $label, $help = '' ) use ( $row_attrs, $cell, $state ) {
 		?>
-		<tr<?php $row_attrs( $key ); ?>>
-			<th scope="row"><?php echo esc_html( $label ); ?></th>
+		<div class="mowp-row"<?php $row_attrs( $key ); ?>>
+			<div class="mowp-row__label"><?php echo esc_html( $label ); ?></div>
 			<?php $cell( $key, $label ); ?>
-				<label>
-					<input type="checkbox" name="<?php echo esc_attr( SettingsFields::id( $key ) ); ?>" value="yes"
-						<?php checked( (bool) Options::get( $key ) ); ?> />
-					<?php echo esc_html( $help ); ?>
+				<label class="mofoline-switch">
+					<span class="mowp-toggle">
+						<input type="checkbox" name="<?php echo esc_attr( SettingsFields::id( $key ) ); ?>" value="yes"
+							<?php checked( (bool) Options::get( $key ) ); ?> />
+						<span class="mowp-toggle__slider"></span>
+					</span>
+					<span class="mofoline-switch__text"><?php echo esc_html( $help ); ?></span>
 				</label>
 				<?php $state( $key ); ?>
-			</td>
-		</tr>
+			</div>
+		</div>
 		<?php
 	};
 
@@ -249,8 +333,8 @@ defined( 'ABSPATH' ) || exit;
 	$select = function ( $key, $label, $choices, $help = '' ) use ( $row_attrs, $cell, $state, $unavailable ) {
 		$value = (string) Options::get( $key );
 		?>
-		<tr<?php $row_attrs( $key ); ?>>
-			<th scope="row"><label for="moksa-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></th>
+		<div class="mowp-row"<?php $row_attrs( $key ); ?>>
+			<div class="mowp-row__label"><label for="moksa-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></div>
 			<?php $cell( $key, $label ); ?>
 				<select id="moksa-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( SettingsFields::id( $key ) ); ?>">
 					<?php $unavailable( $value, $choices ); ?>
@@ -264,8 +348,8 @@ defined( 'ABSPATH' ) || exit;
 				<?php if ( '' !== $help ) : ?>
 					<p class="description"><?php echo wp_kses_post( $help ); ?></p>
 				<?php endif; ?>
-			</td>
-		</tr>
+			</div>
+		</div>
 		<?php
 	};
 	?>
@@ -292,36 +376,42 @@ defined( 'ABSPATH' ) || exit;
 			</div>
 		<?php endif; ?>
 
-		<nav class="nav-tab-wrapper">
-			<?php foreach ( $tabs as $slug => $label ) : ?>
-				<a class="nav-tab <?php echo $slug === $current ? 'nav-tab-active' : ''; ?>"
-					href="<?php echo esc_url( admin_url( 'admin.php?page=' . AdminModule::SLUG . '-settings&tab=' . $slug ) ); ?>">
-					<?php echo esc_html( $label ); ?>
-				</a>
-			<?php endforeach; ?>
-		</nav>
-
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" autocomplete="off" data-moksa-screen="<?php echo esc_attr( SettingsFields::KIT_ID ); ?>">
 			<?php wp_nonce_field( 'mofoline_settings' ); ?>
 			<input type="hidden" name="action" value="mofoline_save_settings" />
 			<input type="hidden" name="tab" value="<?php echo esc_attr( $current ); ?>" />
 
-			<table class="form-table" role="presentation">
-				<?php if ( 'general' === $current ) : ?>
+			<div class="mowp-shell" data-ns="mofoline"
+				data-moksa-search="<?php esc_attr_e( 'Search settings', 'moksa-for-line' ); ?>"
+				data-moksa-search-empty="<?php esc_attr_e( 'No settings match your search.', 'moksa-for-line' ); ?>"
+				data-moksa-toc="<?php esc_attr_e( 'On this page', 'moksa-for-line' ); ?>">
 
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Callback URL', 'moksa-for-line' ); ?></th>
-						<td>
+				<div class="mowp-tabs nav-tab-wrapper">
+					<?php foreach ( $tabs as $slug => $label ) : ?>
+						<a class="nav-tab<?php echo $slug === $current ? ' nav-tab-active' : ''; ?>" data-tab="<?php echo esc_attr( $slug ); ?>"
+							href="<?php echo esc_url( admin_url( 'admin.php?page=' . AdminModule::SLUG . '-settings&tab=' . $slug ) ); ?>"><?php echo esc_html( $label ); ?></a>
+					<?php endforeach; ?>
+				</div>
+
+				<?php
+				$pane( 'general' );
+				$card( __( 'LINE Login channel', 'moksa-for-line' ), array( 'channel_id', 'channel_secret' ), array( 'channel_id', 'channel_secret' ) );
+				?>
+
+					<div class="mowp-row">
+						<div class="mowp-row__label"><?php esc_html_e( 'Callback URL', 'moksa-for-line' ); ?></div>
+						<div class="mowp-row__control">
 							<button type="button" class="moksa-copyable" data-moksa-copy="<?php echo esc_attr( LoginModule::callback_url() ); ?>"><code><?php echo esc_html( LoginModule::callback_url() ); ?></code></button>
 							<p class="description">
 								<?php esc_html_e( 'Paste this into the LINE Login channel as a Callback URL. It must match exactly, including https and any trailing path.', 'moksa-for-line' ); ?>
 							</p>
-						</td>
-					</tr>
+						</div>
+					</div>
 
 					<?php
 					$field( 'channel_id', __( 'Channel ID', 'moksa-for-line' ), __( 'From the LINE Login channel, not the Messaging API one.', 'moksa-for-line' ) );
 					$field( 'channel_secret', __( 'Channel secret', 'moksa-for-line' ), __( 'Stored encrypted. Only the last four characters are ever shown again.', 'moksa-for-line' ), 'password' );
+					$card( __( 'Accounts', 'moksa-for-line' ), array( 'auto_register', 'sync_profile', 'request_email', 'link_by_email' ) );
 					$checkbox( 'auto_register', __( 'New visitors', 'moksa-for-line' ), __( 'Create a WordPress account the first time someone logs in with LINE', 'moksa-for-line' ) );
 					// Only roles that can do nothing but read: a self-service
 					// sign-up must not be able to mint an editor, let alone an
@@ -333,14 +423,14 @@ defined( 'ABSPATH' ) || exit;
 					$checkbox( 'request_email', __( 'Email address', 'moksa-for-line' ), __( 'Request the email scope (needs approval from LINE first)', 'moksa-for-line' ) );
 					$checkbox( 'link_by_email', __( 'Match by email', 'moksa-for-line' ), __( 'Link to an existing account when the email matches', 'moksa-for-line' ) );
 					?>
-					<tr>
-						<th scope="row"></th>
-						<td>
+					<div class="mowp-row">
+						<div class="mowp-row__label"></div>
+						<div class="mowp-row__control">
 							<p class="description moksa-warning">
 								<?php esc_html_e( 'Matching by email means anyone who controls a LINE account with that address can sign in as the matching WordPress user. Leave it off unless you know every LINE email on your site is verified and trusted.', 'moksa-for-line' ); ?>
 							</p>
-						</td>
-					</tr>
+						</div>
+					</div>
 					<?php
 					$select(
 						'bot_prompt',
@@ -394,8 +484,8 @@ defined( 'ABSPATH' ) || exit;
 					$is_listed = '' !== $destination && isset( $choices[ $destination ] );
 					$mode      = '' === $destination ? 'back' : ( $is_listed ? 'page' : 'custom' );
 					?>
-					<tr<?php $row_attrs( 'login_redirect' ); ?>>
-						<th scope="row"><label for="moksa-login-destination"><?php esc_html_e( 'Default destination', 'moksa-for-line' ); ?></label></th>
+					<div class="mowp-row"<?php $row_attrs( 'login_redirect' ); ?>>
+						<div class="mowp-row__label"><label for="moksa-login-destination"><?php esc_html_e( 'Default destination', 'moksa-for-line' ); ?></label></div>
 						<?php $cell( 'login_redirect', __( 'Default destination', 'moksa-for-line' ) ); ?>
 							<select id="moksa-login-destination" class="widefat" data-moksa-destination>
 								<option value="back" <?php selected( $mode, 'back' ); ?>><?php esc_html_e( 'Back to the page they came from', 'moksa-for-line' ); ?></option>
@@ -416,8 +506,8 @@ defined( 'ABSPATH' ) || exit;
 									placeholder="https://" autocomplete="off" data-moksa-destination-url />
 							</p>
 							<?php $state( 'login_redirect' ); ?>
-						</td>
-					</tr>
+						</div>
+					</div>
 
 					<?php
 					$select(
@@ -433,11 +523,8 @@ defined( 'ABSPATH' ) || exit;
 					);
 					?>
 
-					<tr>
-						<th scope="row" colspan="2"><h2 class="moksa-subhead"><?php esc_html_e( 'Login button', 'moksa-for-line' ); ?></h2></th>
-					</tr>
-
 					<?php
+					$card( __( 'Login button', 'moksa-for-line' ), array( 'button_text', 'button_bg_color', 'button_text_color', 'button_position', 'button_align' ) );
 					$field( 'button_text', __( 'Button text', 'moksa-for-line' ), __( 'Leave blank to use the shortcode label, or the default wording.', 'moksa-for-line' ) );
 					$field(
 						'button_bg_color',
@@ -478,9 +565,9 @@ defined( 'ABSPATH' ) || exit;
 					$checkbox( 'button_divider', __( 'Divider', 'moksa-for-line' ), __( 'Draw a line with "or" between the button and the form', 'moksa-for-line' ) );
 					?>
 
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Preview', 'moksa-for-line' ); ?></th>
-						<td>
+					<div class="mowp-row">
+						<div class="mowp-row__label"><?php esc_html_e( 'Preview', 'moksa-for-line' ); ?></div>
+						<div class="mowp-row__control">
 							<?php
 							// Rendered with the real front-end markup and settings, so
 							// what is shown here is what a visitor sees.
@@ -497,14 +584,17 @@ defined( 'ABSPATH' ) || exit;
 							);
 							?>
 							<p class="description"><?php esc_html_e( 'Save to update the preview.', 'moksa-for-line' ); ?></p>
-						</td>
-					</tr>
+						</div>
+					</div>
 
-				<?php elseif ( 'messaging' === $current ) : ?>
+				<?php
+				$pane( 'messaging' );
+				$card( __( 'Messaging API channel', 'moksa-for-line' ), array(), array( 'messaging_channel_id', 'messaging_secret' ) );
+				?>
 
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Webhook URL', 'moksa-for-line' ); ?></th>
-						<td>
+					<div class="mowp-row">
+						<div class="mowp-row__label"><?php esc_html_e( 'Webhook URL', 'moksa-for-line' ); ?></div>
+						<div class="mowp-row__control">
 							<button type="button" class="moksa-copyable" data-moksa-copy="<?php echo esc_attr( WebhookModule::endpoint_url() ); ?>"><code><?php echo esc_html( WebhookModule::endpoint_url() ); ?></code></button>
 							<p class="description">
 								<?php esc_html_e( 'Paste this into the Messaging API channel, turn on "Use webhook", then press Verify.', 'moksa-for-line' ); ?>
@@ -517,8 +607,8 @@ defined( 'ABSPATH' ) || exit;
 							</p>
 
 							<div class="moksa-feedback" data-moksa-webhook data-moksa-feedback></div>
-						</td>
-					</tr>
+						</div>
+					</div>
 
 					<?php
 					$field( 'messaging_channel_id', __( 'Channel ID', 'moksa-for-line' ), __( 'From the Messaging API channel.', 'moksa-for-line' ) );
@@ -539,22 +629,26 @@ defined( 'ABSPATH' ) || exit;
 						'password',
 						'token_mode=long_lived'
 					);
+					$card( __( 'Messages', 'moksa-for-line' ), array( 'inbox_enabled' ) );
 					$field( 'bot_basic_id', __( 'Official account ID', 'moksa-for-line' ), __( 'For example @moksa. Used by the add-friend shortcode.', 'moksa-for-line' ) );
 					?>
-					<tr<?php $row_attrs( 'greeting_message' ); ?>>
-						<th scope="row"><label for="moksa-greeting_message"><?php esc_html_e( 'Greeting message', 'moksa-for-line' ); ?></label></th>
+					<div class="mowp-row"<?php $row_attrs( 'greeting_message' ); ?>>
+						<div class="mowp-row__label"><label for="moksa-greeting_message"><?php esc_html_e( 'Greeting message', 'moksa-for-line' ); ?></label></div>
 						<?php $cell( 'greeting_message', __( 'Greeting message', 'moksa-for-line' ) ); ?>
 							<textarea id="moksa-greeting_message" name="<?php echo esc_attr( SettingsFields::id( 'greeting_message' ) ); ?>" rows="4" class="large-text"><?php echo esc_textarea( (string) Options::get( 'greeting_message' ) ); ?></textarea>
 							<?php $state( 'greeting_message' ); ?>
 							<p class="description"><?php esc_html_e( 'Sent when someone adds the account. You can use {display_name}, {site_name} and {site_url}.', 'moksa-for-line' ); ?></p>
-						</td>
-					</tr>
+						</div>
+					</div>
 					<?php
 					$field( 'webhook_forward_url', __( 'Forward events to', 'moksa-for-line' ), __( 'Optional. Every webhook delivery is relayed here unchanged, with its signature header, for n8n, Make or your own service.', 'moksa-for-line' ), 'url' );
 					$checkbox( 'inbox_enabled', __( 'Inbox', 'moksa-for-line' ), __( 'Record conversations and allow replying from WordPress', 'moksa-for-line' ) );
 					?>
 
-				<?php elseif ( 'ai' === $current ) : ?>
+				<?php
+				$pane( 'ai' );
+				$card( __( 'AI service', 'moksa-for-line' ), array( 'ai_provider' ) );
+				?>
 
 					<?php
 					$selected  = (string) Options::get( 'ai_provider' );
@@ -564,9 +658,9 @@ defined( 'ABSPATH' ) || exit;
 
 					$select( 'ai_provider', __( 'AI service', 'moksa-for-line' ), Providers::choices(), __( 'The WordPress AI Client is part of WordPress itself from version 7.0, so nothing needs installing to use it. It still needs a provider connected before it can answer.', 'moksa-for-line' ) );
 					?>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Provider status', 'moksa-for-line' ); ?></th>
-						<td>
+					<div class="mowp-row">
+						<div class="mowp-row__label"><?php esc_html_e( 'Provider status', 'moksa-for-line' ); ?></div>
+						<div class="mowp-row__control">
 							<?php
 							// Three states, not two. "Present" and "ready" are
 							// different questions: a service can be installed,
@@ -593,10 +687,11 @@ defined( 'ABSPATH' ) || exit;
 								<span class="moksa-pill moksa-pill--warn"><?php esc_html_e( 'AI Engine is not active', 'moksa-for-line' ); ?></span>
 								<p class="description"><?php esc_html_e( 'Install and activate AI Engine, then configure a chatbot in it. AI replies stay switched off until then.', 'moksa-for-line' ); ?></p>
 							<?php endif; ?>
-						</td>
-					</tr>
+						</div>
+					</div>
 
 					<?php
+					$card( __( 'Replies', 'moksa-for-line' ), array( 'ai_enabled' ) );
 					$checkbox( 'ai_enabled', __( 'AI replies', 'moksa-for-line' ), __( 'Let the AI answer messages no rule or flow handled', 'moksa-for-line' ) );
 
 					// A chatbot with its own persona and knowledge base is an AI
@@ -615,12 +710,15 @@ defined( 'ABSPATH' ) || exit;
 					$field( 'ai_handoff_keyword', __( 'Hand-off keyword', 'moksa-for-line' ), __( 'When a message contains this, the bot stops answering and the conversation is flagged for a human.', 'moksa-for-line' ) );
 					?>
 
-				<?php elseif ( 'liff' === $current ) : ?>
+				<?php
+				$pane( 'liff' );
+				$card( __( 'LIFF apps', 'moksa-for-line' ), array( 'liff_id', 'liff_chat_id', 'liff_pay_id' ) );
+				?>
 
 					<?php $liff_endpoint = \Mofoline\Liff\LiffModule::endpoint_url(); ?>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Endpoint URL', 'moksa-for-line' ); ?></th>
-						<td>
+					<div class="mowp-row">
+						<div class="mowp-row__label"><?php esc_html_e( 'Endpoint URL', 'moksa-for-line' ); ?></div>
+						<div class="mowp-row__control">
 							<?php if ( '' !== $liff_endpoint ) : ?>
 								<button type="button" class="moksa-copyable" data-moksa-copy="<?php echo esc_attr( $liff_endpoint ); ?>"><code><?php echo esc_html( $liff_endpoint ); ?></code></button>
 								<p class="description">
@@ -635,31 +733,36 @@ defined( 'ABSPATH' ) || exit;
 								</p>
 								<div class="moksa-feedback" data-moksa-feedback data-moksa-liff-feedback></div>
 							<?php endif; ?>
-						</td>
-					</tr>
+						</div>
+					</div>
 
 					<?php
 					$field( 'liff_id', __( 'Default LIFF ID', 'moksa-for-line' ), __( 'Used by the LIFF shortcodes unless one is given explicitly.', 'moksa-for-line' ) );
 					$field( 'liff_chat_id', __( 'Chat LIFF ID', 'moksa-for-line' ), __( 'Optional separate LIFF app for the chat shortcode.', 'moksa-for-line' ) );
 					$field( 'liff_pay_id', __( 'Payment LIFF ID', 'moksa-for-line' ), __( 'Optional separate LIFF app for in-app payment pages.', 'moksa-for-line' ) );
 					?>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Shortcodes', 'moksa-for-line' ); ?></th>
-						<td>
+					<?php $card( __( 'Shortcodes', 'moksa-for-line' ) ); ?>
+					<div class="mowp-row">
+						<div class="mowp-row__label"><?php esc_html_e( 'Shortcodes', 'moksa-for-line' ); ?></div>
+						<div class="mowp-row__control">
 							<p><code>[mofoline_liff_profile]</code> &mdash; <?php esc_html_e( 'greets the visitor by their LINE name', 'moksa-for-line' ); ?></p>
 							<p><code>[mofoline_chat]</code> &mdash; <?php esc_html_e( 'a message box that posts into the inbox', 'moksa-for-line' ); ?></p>
 							<p><code>[mofoline_login]</code> &mdash; <?php esc_html_e( 'the sign-in button', 'moksa-for-line' ); ?></p>
 							<p><code>[mofoline_add_friend]</code> &mdash; <?php esc_html_e( 'a link to your official account', 'moksa-for-line' ); ?></p>
-						</td>
-					</tr>
+						</div>
+					</div>
 
-				<?php elseif ( 'woo' === $current ) : ?>
+				<?php if ( isset( $tabs['woo'] ) ) : ?>
+					<?php
+					$pane( 'woo' );
+					$card( __( 'Order notifications', 'moksa-for-line' ), array( 'woo_notify', 'woo_wait_for_tracking' ) );
+					?>
 
 					<?php
 					$checkbox( 'woo_notify', __( 'Order notifications', 'moksa-for-line' ), __( 'Message the customer in LINE when their order status changes', 'moksa-for-line' ) );
 					?>
-					<tr<?php $row_attrs( 'woo_notify_statuses' ); ?>>
-						<th scope="row"><?php esc_html_e( 'Notify on', 'moksa-for-line' ); ?></th>
+					<div class="mowp-row"<?php $row_attrs( 'woo_notify_statuses' ); ?>>
+						<div class="mowp-row__label"><?php esc_html_e( 'Notify on', 'moksa-for-line' ); ?></div>
 						<?php $cell( 'woo_notify_statuses', __( 'Notify on', 'moksa-for-line' ) ); ?>
 							<?php
 							$selected_statuses = (array) Options::get( 'woo_notify_statuses' );
@@ -676,11 +779,11 @@ defined( 'ABSPATH' ) || exit;
 							<p class="description">
 								<?php esc_html_e( 'Each notification is a push message and is billed. The customer only hears about a given order and status once, however many times the status is set.', 'moksa-for-line' ); ?>
 							</p>
-						</td>
-					</tr>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Templates', 'moksa-for-line' ); ?></th>
-						<td>
+						</div>
+					</div>
+					<div class="mowp-row">
+						<div class="mowp-row__label"><?php esc_html_e( 'Templates', 'moksa-for-line' ); ?></div>
+						<div class="mowp-row__control">
 							<p class="description">
 								<?php
 								printf(
@@ -690,16 +793,16 @@ defined( 'ABSPATH' ) || exit;
 								);
 								?>
 							</p>
-						</td>
-					</tr>
+						</div>
+					</div>
 
 					<?php
 					$field( 'woo_notify_delay', __( 'Delay before sending', 'moksa-for-line' ), __( 'Seconds. Useful when another plugin adjusts the order right after the status changes. 0 sends immediately.', 'moksa-for-line' ), 'number' );
 					$checkbox( 'woo_wait_for_tracking', __( 'Wait for tracking', 'moksa-for-line' ), __( 'Hold the shipping notification until the tracking number appears', 'moksa-for-line' ) );
 					?>
-					<tr id="moksa-row-woo_tracking_status">
-						<th scope="row"><?php esc_html_e( 'Tracking wait', 'moksa-for-line' ); ?></th>
-						<td>
+					<div class="mowp-row" id="moksa-row-woo_tracking_status">
+						<div class="mowp-row__label"><?php esc_html_e( 'Tracking wait', 'moksa-for-line' ); ?></div>
+						<div class="mowp-row__control">
 							<span id="moksa-row-woo_tracking_delay"></span><span id="moksa-row-woo_tracking_retries"></span>
 							<?php $cell( 'woo_tracking_status', __( 'On status', 'moksa-for-line' ), 'label' ); ?>
 								<?php esc_html_e( 'On status', 'moksa-for-line' ); ?>
@@ -732,20 +835,21 @@ defined( 'ABSPATH' ) || exit;
 							<p class="description">
 								<?php esc_html_e( 'Tracking numbers are read from ECPay, RY Tools, Advanced Shipment Tracking and WooCommerce Shipment Tracking. After the last attempt the notification is sent anyway, without the number.', 'moksa-for-line' ); ?>
 							</p>
-						</td>
-					</tr>
+						</div>
+					</div>
 
 					<?php
 					$field( 'woo_history_days', __( 'Keep notification history for', 'moksa-for-line' ), __( 'Days. Set to 0 to keep it indefinitely.', 'moksa-for-line' ), 'number' );
+					$card( __( 'My Account', 'moksa-for-line' ), array( 'woo_account_tab', 'woo_login_buttons', 'member_card' ) );
 					$checkbox( 'woo_account_tab', __( 'My Account tab', 'moksa-for-line' ), __( 'Add a LINE tab where customers can link and unlink their account', 'moksa-for-line' ) );
 					$checkbox( 'woo_login_buttons', __( 'Login buttons', 'moksa-for-line' ), __( 'Offer LINE sign-in on the account and checkout pages', 'moksa-for-line' ) );
 					$checkbox( 'member_card', __( 'Membership card', 'moksa-for-line' ), __( 'Show customers a card with a QR code that staff can scan at the counter', 'moksa-for-line' ) );
 					?>
 
 					<?php if ( Options::get( 'member_card' ) ) : ?>
-						<tr>
-							<th scope="row"><?php esc_html_e( 'Counter lookup', 'moksa-for-line' ); ?></th>
-							<td>
+						<div class="mowp-row">
+							<div class="mowp-row__label"><?php esc_html_e( 'Counter lookup', 'moksa-for-line' ); ?></div>
+							<div class="mowp-row__control">
 								<p class="description">
 									<?php esc_html_e( 'Staff scan a card with any phone camera. When the camera will not read it, they can type the code the customer reads out:', 'moksa-for-line' ); ?>
 								</p>
@@ -757,8 +861,8 @@ defined( 'ABSPATH' ) || exit;
 								<p class="description">
 									<?php esc_html_e( 'Both pages are staff-only: anyone else who opens a card sees a sign-in prompt and nothing about the customer.', 'moksa-for-line' ); ?>
 								</p>
-							</td>
-						</tr>
+							</div>
+						</div>
 					<?php endif; ?>
 
 					<?php
@@ -767,23 +871,23 @@ defined( 'ABSPATH' ) || exit;
 					// work, but from here that looks like the setting is broken.
 					if ( Options::get( 'woo_login_buttons' ) && '' === (string) Options::get( 'channel_id' ) ) :
 						?>
-						<tr>
-							<th scope="row"></th>
-							<td>
+						<div class="mowp-row">
+							<div class="mowp-row__label"></div>
+							<div class="mowp-row__control">
 								<div class="notice notice-warning inline">
 									<p>
 										<?php esc_html_e( 'Those buttons are switched on but nothing is drawn yet: signing in with LINE needs the LINE Login channel, which has no credentials.', 'moksa-for-line' ); ?>
 										<a href="<?php echo esc_url( admin_url( 'admin.php?page=' . AdminModule::SLUG . '-settings&tab=general' ) ); ?>"><?php esc_html_e( 'Fill them in', 'moksa-for-line' ); ?></a>
 									</p>
 								</div>
-							</td>
-						</tr>
+							</div>
+						</div>
 						<?php
 					endif;
 					?>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Payments', 'moksa-for-line' ); ?></th>
-						<td>
+					<div class="mowp-row">
+						<div class="mowp-row__label"><?php esc_html_e( 'Payments', 'moksa-for-line' ); ?></div>
+						<div class="mowp-row__control">
 							<p class="description">
 								<?php
 								printf(
@@ -793,10 +897,15 @@ defined( 'ABSPATH' ) || exit;
 								);
 								?>
 							</p>
-						</td>
-					</tr>
+						</div>
+					</div>
 
-				<?php elseif ( 'pay' === $current ) : ?>
+				<?php endif; ?>
+
+				<?php
+				$pane( 'pay' );
+				$card( __( 'LINE Pay', 'moksa-for-line' ), array( 'pay_enabled', 'pay_sandbox' ) );
+				?>
 
 					<?php
 					$checkbox( 'pay_enabled', __( 'LINE Pay', 'moksa-for-line' ), __( 'Enable LINE Pay for WooCommerce and payment links', 'moksa-for-line' ) );
@@ -815,16 +924,19 @@ defined( 'ABSPATH' ) || exit;
 						__( 'Must match both your LINE Pay merchant currency and the WooCommerce store currency, or the gateway hides itself at checkout.', 'moksa-for-line' )
 					);
 					?>
-					<tr>
-						<th scope="row"></th>
-						<td>
+					<div class="mowp-row">
+						<div class="mowp-row__label"></div>
+						<div class="mowp-row__control">
 							<p class="description">
 								<?php esc_html_e( 'Payments are captured as soon as the customer confirms. If money arrives for an order that is no longer waiting for payment (for example, one already cancelled), it is refunded automatically and a note is added to the order.', 'moksa-for-line' ); ?>
 							</p>
-						</td>
-					</tr>
+						</div>
+					</div>
 
-				<?php else : ?>
+				<?php
+				$pane( 'advanced' );
+				$card( __( 'Logs and retention', 'moksa-for-line' ), array( 'log_level', 'log_retention_days', 'inbox_retention_days' ) );
+				?>
 
 					<?php
 					$select(
@@ -841,9 +953,10 @@ defined( 'ABSPATH' ) || exit;
 					$field( 'log_retention_days', __( 'Keep logs for', 'moksa-for-line' ), __( 'Days. Older rows are deleted daily.', 'moksa-for-line' ), 'number' );
 					$field( 'inbox_retention_days', __( 'Keep conversations for', 'moksa-for-line' ), __( 'Days. Set to 0 to keep messages forever.', 'moksa-for-line' ), 'number' );
 					?>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Encryption', 'moksa-for-line' ); ?></th>
-						<td>
+					<?php $card( __( 'Encryption', 'moksa-for-line' ) ); ?>
+					<div class="mowp-row">
+						<div class="mowp-row__label"><?php esc_html_e( 'Encryption', 'moksa-for-line' ); ?></div>
+						<div class="mowp-row__control">
 							<?php if ( \Mofoline\Support\Crypto::available() ) : ?>
 								<span class="moksa-pill moksa-pill--ok"><?php esc_html_e( 'Credentials are encrypted at rest', 'moksa-for-line' ); ?></span>
 								<p class="description"><?php esc_html_e( 'Keys are derived from this site\'s WordPress salts, so a database dump alone cannot reveal them. Changing the salts in wp-config.php makes stored credentials unreadable and they will need re-entering.', 'moksa-for-line' ); ?></p>
@@ -851,13 +964,13 @@ defined( 'ABSPATH' ) || exit;
 								<span class="moksa-pill moksa-pill--warn"><?php esc_html_e( 'Not available on this server', 'moksa-for-line' ); ?></span>
 								<p class="description"><?php esc_html_e( 'OpenSSL with AES-256-GCM is missing, so credentials are stored as plain text.', 'moksa-for-line' ); ?></p>
 							<?php endif; ?>
-						</td>
-					</tr>
+						</div>
+					</div>
 
-				<?php endif; ?>
-			</table>
+				<?php $close_all(); ?>
 
-			<?php submit_button(); ?>
+				<p class="submit mowp-save"><?php submit_button( null, 'primary', 'submit', false ); ?></p>
+			</div>
 		</form>
 	</div>
 	<?php

@@ -42,7 +42,14 @@ final class SettingsFields {
 	const CAP = 'manage_options';
 
 	/**
+	 * The one moksa-kit page the screen is: every tab is a pane of the same
+	 * form, so search and the section list reach all of them.
+	 */
+	const PAGE = 'main';
+
+	/**
 	 * Settings shown on each tab, in schema key form (without the prefix).
+	 * Tabs are panes of the one settings page (see PAGE).
 	 *
 	 * Keys not listed here -- db_version, ai_fallback_only, pay_capture -- are
 	 * not on the screen, so neither the form nor the REST route can change them.
@@ -176,7 +183,7 @@ final class SettingsFields {
 				'prefix'     => Options::PREFIX,
 				'rest_ns'    => self::REST_NS,
 				'capability' => self::CAP,
-				'pages'      => array_keys( self::PAGES ),
+				'pages'      => array( self::PAGE ),
 				'fields'     => array( self::class, 'for_page' ),
 				'current'    => array( self::class, 'current_page' ),
 				'messages'   => self::messages(),
@@ -194,27 +201,42 @@ final class SettingsFields {
 	 *
 	 * @return string[]
 	 */
-	public static function pages(): array {
-		$pages = array_keys( self::PAGES );
+	public static function tabs(): array {
+		$tabs = array_keys( self::PAGES );
 
 		if ( ! class_exists( 'WooCommerce' ) ) {
-			$pages = array_values( array_diff( $pages, array( 'woo' ) ) );
+			$tabs = array_values( array_diff( $tabs, array( 'woo' ) ) );
 		}
 
-		return $pages;
+		return $tabs;
 	}
 
 	/**
-	 * The tab of the settings screen being shown, or '' anywhere else.
+	 * The tab a setting is shown on, by schema key.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function tab_of(): array {
+		$out = array();
+
+		foreach ( self::tabs() as $tab ) {
+			foreach ( self::PAGES[ $tab ] as $key ) {
+				$out[ $key ] = $tab;
+			}
+		}
+
+		return $out;
+	}
+
+	/**
+	 * The kit page on the settings screen, or '' anywhere else.
 	 */
 	public static function current_page(): string {
 		if ( ! is_admin() || AdminModule::SLUG . '-settings' !== Ajax::query_key( 'page' ) ) {
 			return '';
 		}
 
-		$tab = Ajax::query_key( 'tab', 'general' );
-
-		return in_array( $tab, self::pages(), true ) ? $tab : 'general';
+		return self::PAGE;
 	}
 
 	/**
@@ -238,26 +260,91 @@ final class SettingsFields {
 	}
 
 	/**
-	 * Field descriptions of one tab, in moksa-kit's format.
+	 * Field descriptions of the settings page (every tab on this site), in
+	 * moksa-kit's format.
 	 *
-	 * @param string $page Tab slug.
+	 * @param string $page Kit page slug.
 	 * @return array<int,array<string,mixed>>
 	 */
 	public static function for_page( string $page ): array {
-		if ( ! in_array( $page, self::pages(), true ) ) {
+		if ( self::PAGE !== $page ) {
 			return array();
 		}
 
 		$schema = Options::schema();
 		$out    = array();
 
-		foreach ( self::PAGES[ $page ] as $key ) {
+		foreach ( array_keys( self::tab_of() ) as $key ) {
 			if ( isset( $schema[ $key ] ) ) {
 				$out[] = self::describe( $key, $schema[ $key ] );
 			}
 		}
 
 		return $out;
+	}
+
+	/**
+	 * What a section card says next to its title: for switches, how many are
+	 * on (counted live by the page); for credentials, whether the channel is
+	 * set up; otherwise how many settings differ from the defaults.
+	 *
+	 * @param string[] $keys  Schema keys in the card.
+	 * @param string[] $setup Keys that must all hold a value for "set up".
+	 * @return array{attr:string,value:string}|array{}
+	 */
+	public static function card_status( array $keys, array $setup = array() ): array {
+		$schema = Options::schema();
+
+		if ( $setup ) {
+			foreach ( $setup as $key ) {
+				if ( '' === (string) Options::get( $key ) ) {
+					return array(
+						'attr'  => 'data-status',
+						'value' => __( 'Not set up yet', 'moksa-for-line' ),
+					);
+				}
+			}
+
+			return array(
+				'attr'  => 'data-status',
+				'value' => __( 'Set up', 'moksa-for-line' ),
+			);
+		}
+
+		foreach ( $keys as $key ) {
+			if ( 'bool' === ( $schema[ $key ]['type'] ?? '' ) ) {
+				return array(
+					'attr'  => 'data-status-template',
+					/* translators: 1: number of switched-on settings in this section, 2: number of switches in it. */
+					'value' => __( '%1$d of %2$d on', 'moksa-for-line' ),
+				);
+			}
+		}
+
+		$changed = 0;
+
+		foreach ( $keys as $key ) {
+			if ( ! isset( $schema[ $key ] ) || ! empty( $schema[ $key ]['secret'] ) ) {
+				continue;
+			}
+
+			if ( wp_json_encode( self::to_kit( Options::get( $key ), $schema[ $key ], $key ) ) !== wp_json_encode( self::to_kit( $schema[ $key ]['default'], $schema[ $key ], $key ) ) ) {
+				++$changed;
+			}
+		}
+
+		if ( ! $changed ) {
+			return array(
+				'attr'  => 'data-status',
+				'value' => __( 'Default settings', 'moksa-for-line' ),
+			);
+		}
+
+		return array(
+			'attr'  => 'data-status',
+			/* translators: %d: number of settings in this section that differ from the defaults. */
+			'value' => sprintf( _n( '%d setting changed', '%d settings changed', $changed, 'moksa-for-line' ), $changed ),
+		);
 	}
 
 	/**
@@ -660,15 +747,16 @@ final class SettingsFields {
 	}
 
 	/**
-	 * Save one tab from the classic form. The caller has checked the nonce.
+	 * Save the classic form (every tab is in it). The caller has checked the
+	 * nonce.
 	 *
-	 * @param string $page Tab slug.
 	 * @return array<string,mixed>|\WP_Error
 	 */
-	public static function save_form( string $page ) {
+	public static function save_form() {
+		$page   = self::PAGE;
 		$screen = Screen::get( self::KIT_ID );
 
-		if ( null === $screen || ! in_array( $page, self::pages(), true ) ) {
+		if ( null === $screen ) {
 			return new \WP_Error( 'moksa_unknown_screen', 'moksa_unknown_screen', array( 'status' => 400 ) );
 		}
 
@@ -779,7 +867,7 @@ final class SettingsFields {
 			return '';
 		}
 
-		return in_array( $m[1], self::pages(), true ) ? $m[1] : '';
+		return self::PAGE === strtolower( $m[1] ) ? self::PAGE : '';
 	}
 
 	/**

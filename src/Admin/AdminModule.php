@@ -177,6 +177,15 @@ class AdminModule {
 			self::asset_version( 'assets/css/admin.css' )
 		);
 
+		// The settings screen is built on the shared shell: section cards, pill
+		// tabs, search, the section list and card states.
+		if ( self::SLUG . '-settings' === $page ) {
+			wp_add_inline_style( 'mofoline-admin', \Moksa\Kit\SettingsUi::css() . '.mowp-shell .mowp-row[hidden]{display:none}' );
+			wp_register_script( 'mofoline-settings-ui', false, array(), MOFOLINE_VERSION, true );
+			wp_enqueue_script( 'mofoline-settings-ui' );
+			wp_add_inline_script( 'mofoline-settings-ui', \Moksa\Kit\SettingsUi::js() );
+		}
+
 		// The front-end sheet is registered on wp_enqueue_scripts, which never
 		// fires in admin, so enqueuing it by handle here silently did nothing
 		// and the login button preview rendered as unstyled text. Register it
@@ -604,14 +613,13 @@ class AdminModule {
 
 		check_admin_referer( 'mofoline_settings' );
 
-		// A tab this site does not have (WooCommerce switched off while the
-		// page was open) is refused as a whole: reading another tab's form
-		// from it would take every box on that tab as unticked.
+		// Every tab is in the one form; `tab` only says which pane to show
+		// again afterwards.
 		$tab    = Ajax::key( 'tab' );
-		$result = SettingsFields::save_form( $tab );
+		$result = SettingsFields::save_form();
 		$args   = array(
 			'page' => self::SLUG . '-settings',
-			'tab'  => in_array( $tab, SettingsFields::pages(), true ) ? $tab : 'general',
+			'tab'  => in_array( $tab, SettingsFields::tabs(), true ) ? $tab : 'general',
 		);
 
 		if ( is_wp_error( $result ) ) {
