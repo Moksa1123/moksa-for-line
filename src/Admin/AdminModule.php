@@ -184,6 +184,31 @@ class AdminModule {
 			wp_register_script( 'mofoline-settings-ui', false, array(), MOFOLINE_VERSION, true );
 			wp_enqueue_script( 'mofoline-settings-ui' );
 			wp_add_inline_script( 'mofoline-settings-ui', \Moksa\Kit\SettingsUi::js() );
+			// The shell swaps panes in place. The tab shown is copied into the
+			// form and the address, so a save through the form and a reload
+			// both come back to it.
+			wp_add_inline_script(
+				'mofoline-settings-ui',
+				<<<'JS'
+document.addEventListener('click', function () {
+	setTimeout(function () {
+		var active = document.querySelector('.mowp-tabs .nav-tab-active[data-tab]');
+		var field = document.querySelector('form[data-moksa-screen] input[name="tab"]');
+		if (!active || !field || field.value === active.getAttribute('data-tab')) {
+			return;
+		}
+		field.value = active.getAttribute('data-tab');
+		try {
+			var url = new URL(window.location.href);
+			url.searchParams.set('tab', field.value);
+			url.searchParams.delete('refused');
+			url.searchParams.delete('updated');
+			window.history.replaceState(null, '', url.toString());
+		} catch (e) {}
+	}, 0);
+});
+JS
+			);
 		}
 
 		// The front-end sheet is registered on wp_enqueue_scripts, which never

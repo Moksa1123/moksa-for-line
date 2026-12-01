@@ -380,6 +380,9 @@ defined( 'ABSPATH' ) || exit;
 			<?php wp_nonce_field( 'mofoline_settings' ); ?>
 			<input type="hidden" name="action" value="mofoline_save_settings" />
 			<input type="hidden" name="tab" value="<?php echo esc_attr( $current ); ?>" />
+			<?php foreach ( array_keys( $tabs ) as $drawn_tab ) : ?>
+				<input type="hidden" name="panes[]" value="<?php echo esc_attr( $drawn_tab ); ?>" />
+			<?php endforeach; ?>
 
 			<div class="mowp-shell" data-ns="mofoline"
 				data-moksa-search="<?php esc_attr_e( 'Search settings', 'moksa-for-line' ); ?>"

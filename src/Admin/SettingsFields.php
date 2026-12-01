@@ -229,6 +229,23 @@ final class SettingsFields {
 	}
 
 	/**
+	 * Tabs the posted form was drawn with: the `panes` it lists, or, from a
+	 * form that lists none, only the `tab` it was on. Tabs this site no
+	 * longer has are left out.
+	 *
+	 * @return string[]
+	 */
+	public static function drawn_tabs(): array {
+		$drawn = Ajax::keys( 'panes' );
+
+		if ( ! $drawn ) {
+			$drawn = array( Ajax::key( 'tab' ) );
+		}
+
+		return array_values( array_intersect( self::tabs(), $drawn ) );
+	}
+
+	/**
 	 * The kit page on the settings screen, or '' anywhere else.
 	 */
 	public static function current_page(): string {
@@ -528,13 +545,18 @@ final class SettingsFields {
 	}
 
 	/**
-	 * Values from the classic form, cleaned for their type, for one tab.
+	 * Values from the classic form, cleaned for their type.
 	 *
 	 * An unticked box posts nothing and means "no"; an unticked list means
 	 * "none". A secret posted empty keeps the stored one; `<id>__clear` asks
 	 * to remove it.
 	 *
-	 * @param string $page Tab slug.
+	 * Because silence means "off", only settings on the tabs the form was
+	 * drawn with are read. A form drawn before WooCommerce was switched on
+	 * has no WooCommerce tab, and a form from before the tabs were one page
+	 * holds a single tab; neither may switch off what it never showed.
+	 *
+	 * @param string $page Kit page slug.
 	 * @return array<string,mixed> id => value, only for fields the user may change.
 	 */
 	public static function posted( string $page ): array {
@@ -545,9 +567,15 @@ final class SettingsFields {
 		}
 
 		$changes = array();
+		$drawn   = self::drawn_tabs();
+		$tab_of  = self::tab_of();
 
 		foreach ( Screen::fields( $screen, $page ) as $id => $field ) {
 			if ( ! Field::writable( $field ) ) {
+				continue;
+			}
+
+			if ( ! in_array( $tab_of[ self::key( (string) $id ) ] ?? '', $drawn, true ) ) {
 				continue;
 			}
 

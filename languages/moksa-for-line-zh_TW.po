@@ -3,17 +3,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Moksa for LINE 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/moksa-for-line\n"
+"Language: zh_TW\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language: zh_TW\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Domain: moksa-for-line\n"
 
 #. Plugin Name of the plugin
 #: moksa-for-line.php
 msgid "Moksa for LINE"
-msgstr ""
+msgstr "Moksa for LINE"
 
 #. Plugin URI of the plugin
 #: moksa-for-line.php
@@ -35,103 +35,75 @@ msgstr ""
 msgid "https://moksaweb.com/"
 msgstr ""
 
-#: src/Admin/AdminModule.php:46
-#: views/inbox.php:19
-#: views/inbox.php:45
-#: views/settings.php:418
+#: src/Admin/AdminModule.php:46 views/inbox.php:19 views/inbox.php:45 views/settings.php:418
 msgid "Inbox"
 msgstr "收件匣"
 
-#: src/Admin/AdminModule.php:56
-#: src/Admin/AdminModule.php:57
-#: src/Liff/LiffModule.php:106
-#: src/Member/MemberModule.php:300
-#: src/Woo/WooModule.php:669
-#: views/dashboard.php:35
+#: src/Admin/AdminModule.php:56 src/Admin/AdminModule.php:57 src/Liff/LiffModule.php:106 src/Member/MemberModule.php:300 src/Woo/WooModule.php:669 views/dashboard.php:35
 msgid "LINE"
-msgstr ""
+msgstr "LINE"
 
 #: src/Admin/AdminModule.php:66
 msgid "Dashboard"
 msgstr "總覽"
 
-#: src/Admin/AdminModule.php:68
-#: views/replies.php:34
+#: src/Admin/AdminModule.php:68 views/replies.php:34
 msgid "Auto replies"
 msgstr "自動回覆"
 
-#: src/Admin/AdminModule.php:69
-#: views/flows.php:38
+#: src/Admin/AdminModule.php:69 views/flows.php:38
 msgid "Conversation flows"
 msgstr "對話流程"
 
-#: src/Admin/AdminModule.php:70
-#: views/flex.php:24
+#: src/Admin/AdminModule.php:70 views/flex.php:24
 msgid "Flex messages"
 msgstr "Flex 訊息"
 
-#: src/Admin/AdminModule.php:71
-#: views/richmenus.php:18
+#: src/Admin/AdminModule.php:71 views/richmenus.php:18
 msgid "Rich menus"
 msgstr "圖文選單"
 
-#: src/Admin/AdminModule.php:72
-#: views/imagemaps.php:19
+#: src/Admin/AdminModule.php:72 views/imagemaps.php:19
 msgid "Imagemaps"
 msgstr "圖片訊息"
 
-#: src/Admin/AdminModule.php:73
-#: views/templates.php:20
+#: src/Admin/AdminModule.php:73 views/templates.php:20
 msgid "Template messages"
 msgstr "訊息範本"
 
-#: src/Admin/AdminModule.php:74
-#: views/broadcast.php:37
+#: src/Admin/AdminModule.php:74 views/broadcast.php:37
 msgid "Broadcast"
 msgstr "群發訊息"
 
-#: src/Admin/AdminModule.php:75
-#: views/users.php:27
+#: src/Admin/AdminModule.php:75 views/users.php:27
 msgid "LINE users"
 msgstr "LINE 使用者"
 
-#: src/Admin/AdminModule.php:76
-#: src/Woo/NotifyTemplates.php:48
-#: views/notifications.php:19
-#: views/notifications.php:42
-#: views/settings.php:523
+#: src/Admin/AdminModule.php:76 src/Woo/NotifyTemplates.php:48 views/notifications.php:19 views/notifications.php:42 views/settings.php:523
 msgid "Order notifications"
 msgstr "訂單通知"
 
-#: src/Admin/AdminModule.php:77
-#: views/payments.php:22
-#: views/payments.php:38
-#: views/settings.php:641
+#: src/Admin/AdminModule.php:77 views/payments.php:22 views/payments.php:38 views/settings.php:641
 msgid "Payments"
 msgstr "收款"
 
-#: src/Admin/AdminModule.php:78
-#: views/logs.php:65
+#: src/Admin/AdminModule.php:78 views/logs.php:65
 msgid "Logs"
 msgstr "紀錄"
 
-#: src/Admin/AdminModule.php:79
-#: src/Admin/AdminModule.php:412
+#: src/Admin/AdminModule.php:79 src/Admin/AdminModule.php:412
 msgid "Settings"
 msgstr "設定"
 
-#: src/Admin/AdminModule.php:107
-#: src/Admin/AdminModule.php:108
+#: src/Admin/AdminModule.php:107 src/Admin/AdminModule.php:108
 msgid "Notification templates"
 msgstr "通知範本"
 
-#: src/Admin/AdminModule.php:251
-#: src/Imagemap/ImagemapModule.php:262
+#: src/Admin/AdminModule.php:251 src/Imagemap/ImagemapModule.php:262
 msgid "Saved."
 msgstr "已儲存。"
 
-#: src/Admin/AdminModule.php:252
-#: src/Frontend/ShortcodeModule.php:85
+#: src/Admin/AdminModule.php:252 src/Frontend/ShortcodeModule.php:85
 msgid "Copied"
 msgstr "已複製"
 
@@ -151,8 +123,7 @@ msgstr "不要"
 msgid "The question"
 msgstr "問題內容"
 
-#: src/Admin/AdminModule.php:257
-#: src/Bot/AutoReply.php:70
+#: src/Admin/AdminModule.php:257 src/Bot/AutoReply.php:70
 msgid "Text"
 msgstr "文字"
 
@@ -168,21 +139,15 @@ msgstr "一組輪播最多 10 張卡片。"
 msgid "A template needs at least one card."
 msgstr "範本至少要有一張卡片。"
 
-#: src/Admin/AdminModule.php:264
-#: src/Inbox/InboxModule.php:109
-#: views/inbox.php:39
+#: src/Admin/AdminModule.php:264 src/Inbox/InboxModule.php:109 views/inbox.php:39
 msgid "bot"
 msgstr "機器人"
 
-#: src/Admin/AdminModule.php:265
-#: src/Inbox/InboxModule.php:110
-#: views/inbox.php:40
+#: src/Admin/AdminModule.php:265 src/Inbox/InboxModule.php:110 views/inbox.php:40
 msgid "human"
 msgstr "真人"
 
-#: src/Admin/AdminModule.php:266
-#: src/Inbox/InboxModule.php:111
-#: views/inbox.php:41
+#: src/Admin/AdminModule.php:266 src/Inbox/InboxModule.php:111 views/inbox.php:41
 msgid "closed"
 msgstr "已結束"
 
@@ -192,8 +157,7 @@ msgstr "已結束"
 msgid "%d cards. The customer swipes sideways to reach the rest."
 msgstr "共 %d 張卡片，客人要左右滑動才看得到其他張。"
 
-#: src/Admin/AdminModule.php:270
-#: src/Flex/FlexModule.php:262
+#: src/Admin/AdminModule.php:270 src/Flex/FlexModule.php:262
 msgid "Headline"
 msgstr "標題"
 
@@ -201,8 +165,7 @@ msgstr "標題"
 msgid "No products found."
 msgstr "找不到商品。"
 
-#: src/Admin/AdminModule.php:272
-#: src/Woo/ProductCards.php:212
+#: src/Admin/AdminModule.php:272 src/Woo/ProductCards.php:212
 msgid "Out of stock"
 msgstr "已售完"
 
@@ -220,8 +183,7 @@ msgstr "要用這些商品取代目前的卡片嗎？"
 msgid "Text under it"
 msgstr "標題下方的文字"
 
-#: src/Admin/AdminModule.php:277
-#: views/replies.php:176
+#: src/Admin/AdminModule.php:277 views/replies.php:176
 msgid "Image URL"
 msgstr "圖片網址"
 
@@ -233,8 +195,7 @@ msgstr "按鈕文字"
 msgid "Button link"
 msgstr "按鈕連結"
 
-#: src/Admin/AdminModule.php:280
-#: src/Flex/FlexModule.php:292
+#: src/Admin/AdminModule.php:280 src/Flex/FlexModule.php:292
 msgid "Find out more"
 msgstr "了解更多"
 
@@ -256,8 +217,7 @@ msgstr "往左移"
 msgid "Move right"
 msgstr "往右移"
 
-#: src/Admin/AdminModule.php:286
-#: src/Admin/AdminModule.php:300
+#: src/Admin/AdminModule.php:286 src/Admin/AdminModule.php:300
 msgid "Duplicate"
 msgstr "複製"
 
@@ -329,12 +289,7 @@ msgstr "（還沒填問題）"
 msgid "Their answer"
 msgstr "客人的回答"
 
-#: src/Admin/AdminModule.php:305
-#: src/Admin/AdminModule.php:347
-#: src/Bot/Flow.php:365
-#: src/Bot/Flow.php:366
-#: src/Bot/Flow.php:462
-#: src/Frontend/ShortcodeModule.php:82
+#: src/Admin/AdminModule.php:305 src/Admin/AdminModule.php:347 src/Bot/Flow.php:365 src/Bot/Flow.php:366 src/Bot/Flow.php:462 src/Frontend/ShortcodeModule.php:82
 msgid "Cancel"
 msgstr "取消"
 
@@ -403,8 +358,7 @@ msgstr "另外還會附上 Flex 卡片「%s」，顯示在這則訊息下方。"
 msgid "Nothing to send yet."
 msgstr "還沒有可以送出的內容。"
 
-#: src/Admin/AdminModule.php:326
-#: views/notifications.php:170
+#: src/Admin/AdminModule.php:326 views/notifications.php:170
 msgid "Send again"
 msgstr "重新發送"
 
@@ -450,8 +404,7 @@ msgstr "「%1$s」與背景的對比只有 %2$s，可讀的最低標準是 %3$s�
 msgid "That did not work."
 msgstr "操作沒有成功。"
 
-#: src/Admin/AdminModule.php:339
-#: src/Frontend/ShortcodeModule.php:81
+#: src/Admin/AdminModule.php:339 src/Frontend/ShortcodeModule.php:81
 msgid "Yes, do it"
 msgstr "確定執行"
 
@@ -470,8 +423,7 @@ msgctxt "confirmation button"
 msgid "Clear"
 msgstr "清除"
 
-#: src/Admin/AdminModule.php:343
-#: src/Admin/AdminModule.php:344
+#: src/Admin/AdminModule.php:343 src/Admin/AdminModule.php:344
 msgctxt "confirmation button"
 msgid "Replace"
 msgstr "取代"
@@ -504,23 +456,15 @@ msgstr "處理中…"
 msgid "Rich menu image"
 msgstr "圖文選單圖片"
 
-#: src/Admin/AdminModule.php:353
-#: views/imagemaps.php:43
-#: views/replies.php:105
-#: views/richmenus.php:108
-#: views/templates.php:31
+#: src/Admin/AdminModule.php:353 views/imagemaps.php:43 views/replies.php:105 views/richmenus.php:108 views/templates.php:31
 msgid "Editing"
 msgstr "編輯中"
 
-#: src/Admin/AdminModule.php:354
-#: src/RichMenu/RichMenuModule.php:102
-#: views/richmenus.php:107
-#: views/richmenus.php:205
+#: src/Admin/AdminModule.php:354 src/RichMenu/RichMenuModule.php:102 views/richmenus.php:107 views/richmenus.php:205
 msgid "Menu"
 msgstr "選單"
 
-#: src/Admin/AdminModule.php:355
-#: views/logs.php:173
+#: src/Admin/AdminModule.php:355 views/logs.php:173
 msgid "Area"
 msgstr "區塊"
 
@@ -666,8 +610,7 @@ msgstr "LINE Pay 已切換到正式環境"
 msgid "Sandbox mode is on, so no real money moves. Turn it off when you go live."
 msgstr "目前是沙盒模式，不會有實際金流。正式上線前請關閉。"
 
-#: src/Admin/AdminModule.php:513
-#: views/settings.php:700
+#: src/Admin/AdminModule.php:513 views/settings.php:700
 msgid "Credentials are encrypted at rest"
 msgstr "憑證已加密儲存"
 
@@ -761,9 +704,7 @@ msgstr "你沒有權限重新發送通知。"
 msgid "That row does not name an order and a status to resend."
 msgstr "這一列沒有指明要重送哪張訂單、哪個狀態。"
 
-#: src/Admin/AdminModule.php:833
-#: src/Woo/NotifyTemplates.php:578
-#: src/Woo/NotifyTemplates.php:637
+#: src/Admin/AdminModule.php:833 src/Woo/NotifyTemplates.php:578 src/Woo/NotifyTemplates.php:637
 msgid "WooCommerce is not active."
 msgstr "WooCommerce 沒有啟用。"
 
@@ -787,8 +728,7 @@ msgstr "無法載入這個範本。"
 msgid "Write a message or choose a template first."
 msgstr "請先輸入訊息內容或選擇一個範本。"
 
-#: src/Admin/AdminModule.php:887
-#: src/Woo/NotifyTemplates.php:633
+#: src/Admin/AdminModule.php:887 src/Woo/NotifyTemplates.php:633
 msgid "Enter a LINE user id to send the test to."
 msgstr "請輸入要接收測試訊息的 LINE 使用者 ID。"
 
@@ -870,8 +810,7 @@ msgstr "LINE 每次最多只接受 %d 則訊息。"
 msgid "Message %d is missing its type."
 msgstr "第 %d 則訊息沒有 type。"
 
-#: src/Api/RichMenuClient.php:51
-#: src/RichMenu/RichMenuModule.php:436
+#: src/Api/RichMenuClient.php:51 src/RichMenu/RichMenuModule.php:436
 msgid "Rich menu images must be JPEG or PNG."
 msgstr "圖文選單圖片必須是 JPEG 或 PNG。"
 
@@ -895,8 +834,7 @@ msgstr "這個站台沒有啟用 AI Engine。"
 msgid "AI Engine has no AI service with an API key yet. Add one under Meow Apps > AI Engine > Settings."
 msgstr "AI Engine 還沒有任何帶 API 金鑰的 AI 服務。請到 Meow Apps > AI Engine > Settings 新增一組。"
 
-#: src/Bot/Ai/AiEngineProvider.php:155
-#: src/Bot/Ai/CoreAiProvider.php:139
+#: src/Bot/Ai/AiEngineProvider.php:155 src/Bot/Ai/CoreAiProvider.php:139
 msgid "The AI returned an empty answer."
 msgstr "AI 回傳了空白的答案。"
 
@@ -958,8 +896,7 @@ msgstr "WordPress AI（WordPress 7.0 起內建）"
 msgid "AI Engine (Meow Apps)"
 msgstr "AI Engine（Meow Apps）"
 
-#: src/Bot/Ai/Providers.php:34
-#: views/broadcast.php:69
+#: src/Bot/Ai/Providers.php:34 views/broadcast.php:69
 msgid "None"
 msgstr "無"
 
@@ -1012,8 +949,7 @@ msgid "Please choose an option:"
 msgstr "請選擇一個項目："
 
 #. translators: %s: JSON parser message.
-#: src/Bot/BotModule.php:79
-#: src/Flex/FlexModule.php:87
+#: src/Bot/BotModule.php:79 src/Flex/FlexModule.php:87
 #, php-format
 msgid "That is not valid JSON: %s"
 msgstr "這不是有效的 JSON：%s"
@@ -1114,9 +1050,7 @@ msgstr "有訪客在 LINE 上完成了「%s」。"
 msgid "Display name"
 msgstr "顯示名稱"
 
-#: src/Bot/Flow.php:276
-#: views/broadcast.php:114
-#: views/users.php:42
+#: src/Bot/Flow.php:276 views/broadcast.php:114 views/users.php:42
 msgid "LINE user id"
 msgstr "LINE 使用者 ID"
 
@@ -1178,67 +1112,51 @@ msgstr "熊大 & 兔兔（第二彈）"
 msgid "Choose at least one product."
 msgstr "請至少選擇一項商品。"
 
-#: src/Flex/FlexModule.php:100
-#: src/Template/TemplateModule.php:69
+#: src/Flex/FlexModule.php:100 src/Template/TemplateModule.php:69
 msgid "This template will not send as it stands."
 msgstr "這個範本目前的狀態無法送出。"
 
-#: src/Flex/FlexModule.php:119
-#: src/Template/TemplateModule.php:89
+#: src/Flex/FlexModule.php:119 src/Template/TemplateModule.php:89
 msgid "The template could not be saved."
 msgstr "範本儲存失敗。"
 
-#: src/Flex/FlexModule.php:125
-#: src/Template/TemplateModule.php:95
+#: src/Flex/FlexModule.php:125 src/Template/TemplateModule.php:95
 msgid "Template saved."
 msgstr "範本已儲存。"
 
-#: src/Flex/FlexModule.php:139
-#: src/Template/TemplateModule.php:173
-#: src/Template/TemplateModule.php:198
+#: src/Flex/FlexModule.php:139 src/Template/TemplateModule.php:173 src/Template/TemplateModule.php:198
 msgid "That template no longer exists."
 msgstr "這個範本已經不存在了。"
 
-#: src/Flex/FlexModule.php:142
-#: src/Template/TemplateModule.php:201
+#: src/Flex/FlexModule.php:142 src/Template/TemplateModule.php:201
 msgid "Template deleted."
 msgstr "範本已刪除。"
 
-#: src/Flex/FlexModule.php:157
-#: src/Flex/FlexModule.php:221
-#: src/Template/TemplateModule.php:213
+#: src/Flex/FlexModule.php:157 src/Flex/FlexModule.php:221 src/Template/TemplateModule.php:213
 msgid "That is not valid JSON."
 msgstr "這不是有效的 JSON。"
 
-#: src/Flex/FlexModule.php:170
-#: src/Template/TemplateModule.php:116
+#: src/Flex/FlexModule.php:170 src/Template/TemplateModule.php:116
 msgid "Found problems before contacting LINE."
 msgstr "在送給 LINE 之前就發現問題。"
 
-#: src/Flex/FlexModule.php:180
-#: src/Template/TemplateModule.php:126
+#: src/Flex/FlexModule.php:180 src/Template/TemplateModule.php:126
 msgid "Passed the local checks. Connect the Messaging API channel to also validate against LINE."
 msgstr "已通過本機檢查。連接 Messaging API 頻道後還可以再交給 LINE 驗證一次。"
 
-#: src/Flex/FlexModule.php:191
-#: src/Template/TemplateModule.php:141
+#: src/Flex/FlexModule.php:191 src/Template/TemplateModule.php:141
 msgid "LINE rejected this template."
 msgstr "LINE 拒絕了這個範本。"
 
-#: src/Flex/FlexModule.php:200
-#: src/Template/TemplateModule.php:150
+#: src/Flex/FlexModule.php:200 src/Template/TemplateModule.php:150
 msgid "LINE accepted this template."
 msgstr "LINE 接受了這個範本。"
 
-#: src/Flex/FlexModule.php:215
-#: src/Imagemap/ImagemapModule.php:299
-#: src/Template/TemplateModule.php:166
+#: src/Flex/FlexModule.php:215 src/Imagemap/ImagemapModule.php:299 src/Template/TemplateModule.php:166
 msgid "Enter the LINE user id to send the test to."
 msgstr "請輸入要接收測試訊息的 LINE 使用者 ID。"
 
-#: src/Flex/FlexModule.php:230
-#: src/Imagemap/ImagemapModule.php:316
-#: src/Template/TemplateModule.php:183
+#: src/Flex/FlexModule.php:230 src/Imagemap/ImagemapModule.php:316 src/Template/TemplateModule.php:183
 msgid "Sent. Check the chat on your phone."
 msgstr "已送出，請在手機的聊天室確認。"
 
@@ -1258,13 +1176,11 @@ msgstr "訂單摘要"
 msgid "Order confirmed"
 msgstr "訂單已確認"
 
-#: src/Flex/FlexModule.php:320
-#: src/Woo/WooModule.php:472
+#: src/Flex/FlexModule.php:320 src/Woo/WooModule.php:472
 msgid "Total"
 msgstr "合計"
 
-#: src/Flex/FlexModule.php:361
-#: src/Template/TemplateModule.php:220
+#: src/Flex/FlexModule.php:361 src/Template/TemplateModule.php:220
 msgid "You do not have permission to manage templates."
 msgstr "你沒有權限管理範本。"
 
@@ -1429,8 +1345,7 @@ msgstr "關閉"
 msgid "That did not work"
 msgstr "沒有成功，請再試一次"
 
-#: src/Frontend/ShortcodeModule.php:104
-#: views/settings.php:360
+#: src/Frontend/ShortcodeModule.php:104 views/settings.php:360
 msgid "Log in with LINE"
 msgstr "使用 LINE 登入"
 
@@ -1446,16 +1361,11 @@ msgstr "加入 LINE 好友"
 msgid "Set the official account basic ID in the LINE settings first"
 msgstr "請先在 LINE 設定填入官方帳號基本 ID"
 
-#: src/Frontend/ShortcodeModule.php:283
-#: src/Woo/WooModule.php:608
-#: src/Woo/WooModule.php:710
+#: src/Frontend/ShortcodeModule.php:283 src/Woo/WooModule.php:608 src/Woo/WooModule.php:710
 msgid "LINE account"
 msgstr "LINE 帳號"
 
-#: src/Frontend/ShortcodeModule.php:286
-#: views/logs.php:74
-#: views/notifications.php:108
-#: views/payments.php:80
+#: src/Frontend/ShortcodeModule.php:286 views/logs.php:74 views/notifications.php:108 views/payments.php:80
 msgid "Status"
 msgstr "狀態"
 
@@ -1481,8 +1391,7 @@ msgstr "沒有連結 LINE 帳號。只有本人能連結"
 msgid "That image could not be read from the media library."
 msgstr "無法從媒體庫讀取這張圖片。"
 
-#: src/Imagemap/ImagemapImages.php:86
-#: src/RichMenu/RichMenuModule.php:413
+#: src/Imagemap/ImagemapImages.php:86 src/RichMenu/RichMenuModule.php:413
 msgid "Could not read the image dimensions."
 msgstr "無法讀取圖片尺寸。"
 
@@ -1514,8 +1423,7 @@ msgstr "這則圖片訊息的圖檔不見了。請重新選擇圖片並儲存。
 msgid "LINE only accepts an imagemap image over HTTPS, and this site is served over plain HTTP."
 msgstr "LINE 只接受用 HTTPS 提供的圖片訊息圖檔，而這個站台是純 HTTP。"
 
-#: src/Imagemap/ImagemapModule.php:202
-#: src/RichMenu/RichMenuModule.php:453
+#: src/Imagemap/ImagemapModule.php:202 src/RichMenu/RichMenuModule.php:453
 msgid "The tappable areas could not be read."
 msgstr "無法讀取可點擊區塊的設定。"
 
@@ -1523,8 +1431,7 @@ msgstr "無法讀取可點擊區塊的設定。"
 msgid "Give this imagemap a name."
 msgstr "請幫這則圖片訊息取個名稱。"
 
-#: src/Imagemap/ImagemapModule.php:210
-#: src/Template/TemplateModule.php:61
+#: src/Imagemap/ImagemapModule.php:210 src/Template/TemplateModule.php:61
 msgid "Fallback text is required: it is all the customer sees in the chat list."
 msgstr "備援文字是必填的：客人在聊天列表裡只看得到它。"
 
@@ -1536,8 +1443,7 @@ msgstr "請先選擇橫幅圖片。"
 msgid "The imagemap could not be saved."
 msgstr "圖片訊息儲存失敗。"
 
-#: src/Imagemap/ImagemapModule.php:283
-#: src/Imagemap/ImagemapModule.php:305
+#: src/Imagemap/ImagemapModule.php:283 src/Imagemap/ImagemapModule.php:305
 msgid "That imagemap no longer exists."
 msgstr "這則圖片訊息已經不存在了。"
 
@@ -1553,13 +1459,11 @@ msgstr "你沒有權限管理圖片訊息。"
 msgid "You cannot reply to conversations."
 msgstr "你沒有權限回覆對話。"
 
-#: src/Inbox/InboxModule.php:283
-#: src/Liff/LiffModule.php:260
+#: src/Inbox/InboxModule.php:283 src/Liff/LiffModule.php:260
 msgid "Write something first."
 msgstr "請先輸入內容。"
 
-#: src/Inbox/InboxModule.php:289
-#: src/Inbox/InboxModule.php:364
+#: src/Inbox/InboxModule.php:289 src/Inbox/InboxModule.php:364
 msgid "That conversation no longer exists."
 msgstr "這則對話已經不存在了。"
 
@@ -1629,11 +1533,7 @@ msgstr "位置"
 msgid "[Sticker]"
 msgstr "[貼圖]"
 
-#: src/Inbox/Messages.php:148
-#: src/Woo/NotifyTemplates.php:87
-#: views/broadcast.php:58
-#: views/logs.php:174
-#: views/replies.php:138
+#: src/Inbox/Messages.php:148 src/Woo/NotifyTemplates.php:87 views/broadcast.php:58 views/logs.php:174 views/replies.php:138
 msgid "Message"
 msgstr "訊息"
 
@@ -1645,10 +1545,7 @@ msgstr "Flex"
 msgid "[Flex]"
 msgstr "[Flex]"
 
-#: src/Inbox/Messages.php:177
-#: views/notifications.php:110
-#: views/replies.php:144
-#: views/templates.php:30
+#: src/Inbox/Messages.php:177 views/notifications.php:110 views/replies.php:144 views/templates.php:30
 msgid "Template"
 msgstr "範本"
 
@@ -1684,13 +1581,11 @@ msgstr "這次的連線無法驗證，請從 LINE 重新開啟頁面。"
 msgid "This session belongs to a different channel."
 msgstr "這次的連線屬於另一個頻道。"
 
-#: src/Liff/LiffModule.php:407
-#: src/Liff/LiffModule.php:438
+#: src/Liff/LiffModule.php:407 src/Liff/LiffModule.php:438
 msgid "No LIFF ID has been configured yet."
 msgstr "還沒有設定 LIFF ID。"
 
-#: src/Liff/LiffModule.php:413
-#: src/Liff/LiffModule.php:447
+#: src/Liff/LiffModule.php:413 src/Liff/LiffModule.php:447
 msgid "Connecting to LINE..."
 msgstr "正在連線到 LINE…"
 
@@ -1706,9 +1601,7 @@ msgstr "傳訊息給我們，我們會在您的 LINE 聊天室回覆。"
 msgid "Your message"
 msgstr "您的訊息"
 
-#: src/Liff/LiffModule.php:452
-#: views/broadcast.php:123
-#: views/inbox.php:152
+#: src/Liff/LiffModule.php:452 views/broadcast.php:123 views/inbox.php:152
 msgid "Send"
 msgstr "送出"
 
@@ -1834,8 +1727,7 @@ msgstr "已解除 LINE 帳號連結。"
 msgid "The sign-in could not be completed. Please try again."
 msgstr "無法完成登入，請再試一次。"
 
-#: src/Login/LoginModule.php:903
-#: views/settings.php:20
+#: src/Login/LoginModule.php:903 views/settings.php:20
 msgid "LINE Login"
 msgstr "LINE Login"
 
@@ -1851,9 +1743,7 @@ msgstr "這張卡已失效，可能換過新的了"
 msgid "That account no longer exists"
 msgstr "這個帳號已經不存在了"
 
-#: src/Member/MemberModule.php:202
-#: src/Member/MemberModule.php:418
-#: src/Member/MemberModule.php:421
+#: src/Member/MemberModule.php:202 src/Member/MemberModule.php:418 src/Member/MemberModule.php:421
 msgid "Member card"
 msgstr "會員卡"
 
@@ -1873,8 +1763,7 @@ msgctxt "member-since date"
 msgid "F j, Y"
 msgstr "Y年n月j日"
 
-#: src/Member/MemberModule.php:241
-#: src/Member/MemberModule.php:453
+#: src/Member/MemberModule.php:241 src/Member/MemberModule.php:453
 msgid "Member code"
 msgstr "會員代碼"
 
@@ -1946,8 +1835,7 @@ msgstr "店員登入"
 msgid "Go to the shop"
 msgstr "前往商店"
 
-#: src/Member/MemberModule.php:443
-#: src/Member/MemberModule.php:446
+#: src/Member/MemberModule.php:443 src/Member/MemberModule.php:446
 msgid "Find a member"
 msgstr "查詢會員"
 
@@ -1963,8 +1851,7 @@ msgstr "查詢"
 msgid "The code has no I, L or O -- read those as 1, 1 and 0"
 msgstr "代碼沒有 I、L、O，看到請當成 1、1、0"
 
-#: src/Member/MemberModule.php:542
-#: views/settings.php:598
+#: src/Member/MemberModule.php:542 views/settings.php:598
 msgid "Membership card"
 msgstr "會員卡"
 
@@ -2000,14 +1887,7 @@ msgstr "你還沒登入"
 msgid "The old code has stopped working. This one is yours now"
 msgstr "舊的代碼已失效，這張是新的"
 
-#: src/Pay/BlocksSupport.php:72
-#: src/Pay/PayModule.php:99
-#: src/Pay/WooGateway.php:25
-#: src/Pay/WooGateway.php:35
-#: src/Pay/WooGateway.php:54
-#: views/settings.php:24
-#: views/settings.php:658
-#: assets/js/pay-blocks.js:21
+#: src/Pay/BlocksSupport.php:72 src/Pay/PayModule.php:99 src/Pay/WooGateway.php:25 src/Pay/WooGateway.php:35 src/Pay/WooGateway.php:54 views/settings.php:24 views/settings.php:658 assets/js/pay-blocks.js:21
 msgid "LINE Pay"
 msgstr "LINE Pay"
 
@@ -2015,8 +1895,7 @@ msgstr "LINE Pay"
 msgid "A transaction id or order id is required."
 msgstr "必須提供交易 ID 或訂單 ID。"
 
-#: src/Pay/LinePayClient.php:184
-#: src/Pay/LinePayClient.php:223
+#: src/Pay/LinePayClient.php:184 src/Pay/LinePayClient.php:223
 msgid "LINE Pay is not configured. Add the Channel ID and Channel Secret first."
 msgstr "LINE Pay 尚未設定，請先填入 Channel ID 與 Channel Secret。"
 
@@ -2110,8 +1989,7 @@ msgstr "這筆訂單不是用 LINE Pay 付款的。"
 msgid "No LINE Pay record exists for this order. The payment may never have been started."
 msgstr "這筆訂單沒有 LINE Pay 紀錄，可能從未開始付款。"
 
-#: src/Pay/PayModule.php:151
-#: views/payments.php:82
+#: src/Pay/PayModule.php:151 views/payments.php:82
 msgid "Created"
 msgstr "建立時間"
 
@@ -2131,8 +2009,7 @@ msgstr "已付款"
 msgid "Partly refunded"
 msgstr "部分退款"
 
-#: src/Pay/PayModule.php:156
-#: src/Pay/PayModule.php:182
+#: src/Pay/PayModule.php:156 src/Pay/PayModule.php:182
 msgid "Refunded"
 msgstr "已退款"
 
@@ -2148,25 +2025,19 @@ msgstr "顧客取消"
 msgid "Expired unpaid"
 msgstr "逾時未付款"
 
-#: src/Pay/PayModule.php:160
-#: views/logs.php:103
-#: views/notifications.php:93
+#: src/Pay/PayModule.php:160 views/logs.php:103 views/notifications.php:93
 msgid "Failed"
 msgstr "失敗"
 
-#: src/Pay/PayModule.php:173
-#: views/settings.php:661
+#: src/Pay/PayModule.php:173 views/settings.php:661
 msgid "Sandbox"
 msgstr "沙盒"
 
-#: src/Pay/PayModule.php:178
-#: views/payments.php:60
-#: views/payments.php:79
+#: src/Pay/PayModule.php:178 views/payments.php:60 views/payments.php:79
 msgid "Amount"
 msgstr "金額"
 
-#: src/Pay/PayModule.php:186
-#: views/payments.php:81
+#: src/Pay/PayModule.php:186 views/payments.php:81
 msgid "Transaction"
 msgstr "交易編號"
 
@@ -2174,8 +2045,7 @@ msgstr "交易編號"
 msgid "None yet"
 msgstr "尚無"
 
-#: src/Pay/PayModule.php:195
-#: views/payments.php:77
+#: src/Pay/PayModule.php:195 views/payments.php:77
 msgid "Reference"
 msgstr "參考編號"
 
@@ -2199,9 +2069,7 @@ msgstr "訂單已收到，但 LINE Pay 付款沒有完成。你可以從帳戶�
 msgid "Your order is in and we are waiting for LINE Pay to confirm the payment. This usually takes a moment."
 msgstr "訂單已收到，正在等 LINE Pay 確認付款，通常一下子就好。"
 
-#: src/Pay/PayModule.php:334
-#: src/Pay/PayModule.php:353
-#: src/Pay/PayModule.php:411
+#: src/Pay/PayModule.php:334 src/Pay/PayModule.php:353 src/Pay/PayModule.php:411
 msgid "That payment could not be found."
 msgstr "找不到這筆付款。"
 
@@ -2281,8 +2149,7 @@ msgstr "使用 LINE Pay 付款"
 msgid "Take payments through LINE Pay. Credentials are configured under LINE > Settings > LINE Pay."
 msgstr "透過 LINE Pay 收款。憑證請在 LINE > 設定 > LINE Pay 裡設定。"
 
-#: src/Pay/WooGateway.php:36
-#: src/Pay/WooGateway.php:60
+#: src/Pay/WooGateway.php:36 src/Pay/WooGateway.php:60
 msgid "Pay with LINE Pay, LINE Points or a registered card."
 msgstr "可使用 LINE Pay、LINE Points 或已綁定的信用卡付款。"
 
@@ -2365,14 +2232,12 @@ msgid "Discount"
 msgstr "折扣"
 
 #. translators: %s: order number.
-#: src/Pay/WooGateway.php:368
-#: src/Woo/WooModule.php:447
+#: src/Pay/WooGateway.php:368 src/Woo/WooModule.php:447
 #, php-format
 msgid "Order %s"
 msgstr "訂單 %s"
 
-#: src/RichMenu/RichMenuModule.php:80
-#: src/RichMenu/RichMenuModule.php:519
+#: src/RichMenu/RichMenuModule.php:80 src/RichMenu/RichMenuModule.php:519
 msgid "That rich menu no longer exists."
 msgstr "這個圖文選單已經不存在了。"
 
@@ -2720,13 +2585,7 @@ msgstr "還沒有任何通知範本。"
 msgid "When to send"
 msgstr "什麼時候發送"
 
-#: src/Woo/NotifyTemplates.php:96
-#: views/broadcast.php:131
-#: views/flex.php:134
-#: views/flows.php:131
-#: views/replies.php:207
-#: views/settings.php:347
-#: views/templates.php:112
+#: src/Woo/NotifyTemplates.php:96 views/broadcast.php:131 views/flex.php:134 views/flows.php:131 views/replies.php:207 views/settings.php:347 views/templates.php:112
 msgid "Preview"
 msgstr "預覽"
 
@@ -2770,17 +2629,11 @@ msgstr "移除"
 msgid "A Flex Message bubble or carousel, as JSON. Values in braces are replaced with the order's details before sending."
 msgstr "Flex 訊息的 bubble 或 carousel，以 JSON 表示。大括號裡的變數會在送出前換成該筆訂單的資料。"
 
-#: src/Woo/NotifyTemplates.php:231
-#: views/flex.php:122
-#: views/imagemaps.php:121
-#: views/templates.php:100
+#: src/Woo/NotifyTemplates.php:231 views/flex.php:122 views/imagemaps.php:121 views/templates.php:100
 msgid "Send a test to"
 msgstr "發送測試給"
 
-#: src/Woo/NotifyTemplates.php:234
-#: views/flex.php:124
-#: views/imagemaps.php:123
-#: views/templates.php:102
+#: src/Woo/NotifyTemplates.php:234 views/flex.php:124 views/imagemaps.php:123 views/templates.php:102
 msgid "Send test"
 msgstr "發送測試"
 
@@ -2792,12 +2645,7 @@ msgstr "會用最近一筆訂單的資料填入變數。請先儲存。"
 msgid "Drawn from your most recent order, so the values are real ones."
 msgstr "取自你最近一筆訂單，所以這些值都是真的。"
 
-#: src/Woo/NotifyTemplates.php:262
-#: views/broadcast.php:25
-#: views/flex.php:21
-#: views/flows.php:15
-#: views/replies.php:23
-#: views/templates.php:17
+#: src/Woo/NotifyTemplates.php:262 views/broadcast.php:25 views/flex.php:21 views/flows.php:15 views/replies.php:23 views/templates.php:17
 msgid "Your official account"
 msgstr "你的官方帳號"
 
@@ -2809,14 +2657,7 @@ msgstr "重新整理預覽"
 msgid "Click a name to copy it. The last column is what it resolves to for your most recent order, so a blank one is a value your shop does not fill in."
 msgstr "點名稱就會複製。最後一欄是它在你最近一筆訂單上的值，空白就表示你的店沒有填這個資料。"
 
-#: src/Woo/NotifyTemplates.php:290
-#: views/flows.php:50
-#: views/imagemaps.php:49
-#: views/replies.php:65
-#: views/replies.php:110
-#: views/richmenus.php:37
-#: views/richmenus.php:115
-#: views/users.php:41
+#: src/Woo/NotifyTemplates.php:290 views/flows.php:50 views/imagemaps.php:49 views/replies.php:65 views/replies.php:110 views/richmenus.php:37 views/richmenus.php:115 views/users.php:41
 msgid "Name"
 msgstr "名稱"
 
@@ -2867,8 +2708,7 @@ msgid "Any order"
 msgstr "所有訂單"
 
 #. translators: 1: order number, 2: status label.
-#: src/Woo/NotifyTemplates.php:534
-#: src/Woo/WooModule.php:528
+#: src/Woo/NotifyTemplates.php:534 src/Woo/WooModule.php:528
 #, php-format
 msgid "Order %1$s: %2$s"
 msgstr "訂單 %1$s：%2$s"
@@ -2877,8 +2717,7 @@ msgstr "訂單 %1$s：%2$s"
 msgid "You cannot preview notifications."
 msgstr "你沒有預覽通知的權限。"
 
-#: src/Woo/NotifyTemplates.php:584
-#: src/Woo/NotifyTemplates.php:643
+#: src/Woo/NotifyTemplates.php:584 src/Woo/NotifyTemplates.php:643
 msgid "There are no orders yet to build a preview from."
 msgstr "還沒有訂單可以用來產生預覽。"
 
@@ -2926,8 +2765,7 @@ msgstr "付款"
 msgid "From other plugins"
 msgstr "來自其他外掛"
 
-#: src/Woo/OrderContext.php:407
-#: views/notifications.php:97
+#: src/Woo/OrderContext.php:407 views/notifications.php:97
 msgid "Order number"
 msgstr "訂單編號"
 
@@ -2995,13 +2833,11 @@ msgstr "收件地址"
 msgid "Shipping city"
 msgstr "收件城市"
 
-#: src/Woo/OrderContext.php:424
-#: src/Woo/TriggerRules.php:162
+#: src/Woo/OrderContext.php:424 src/Woo/TriggerRules.php:162
 msgid "Shipping method"
 msgstr "配送方式"
 
-#: src/Woo/OrderContext.php:425
-#: src/Woo/TriggerRules.php:161
+#: src/Woo/OrderContext.php:425 src/Woo/TriggerRules.php:161
 msgid "Payment method"
 msgstr "付款方式"
 
@@ -3065,13 +2901,11 @@ msgstr "%1$s（原價 %2$s）"
 msgid "Order total"
 msgstr "訂單總額"
 
-#: src/Woo/TriggerRules.php:175
-#: src/Woo/TriggerRules.php:179
+#: src/Woo/TriggerRules.php:175 src/Woo/TriggerRules.php:179
 msgid "is"
 msgstr "等於"
 
-#: src/Woo/TriggerRules.php:176
-#: src/Woo/TriggerRules.php:180
+#: src/Woo/TriggerRules.php:176 src/Woo/TriggerRules.php:180
 msgid "is not"
 msgstr "不等於"
 
@@ -3286,14 +3120,11 @@ msgstr "回覆客人來訊是免費的；推播、群播與群發則會計費。
 msgid "The preview is an approximation. Use \"Check\" to validate against LINE itself, and \"Send test\" to see the real thing in a chat."
 msgstr "預覽只是近似的樣子。用「檢查」交給 LINE 驗證，用「發送測試」在聊天室裡看真正的效果。"
 
-#: views/flex.php:36
-#: views/templates.php:37
+#: views/flex.php:36 views/templates.php:37
 msgid "Template name"
 msgstr "範本名稱"
 
-#: views/flex.php:41
-#: views/imagemaps.php:54
-#: views/templates.php:42
+#: views/flex.php:41 views/imagemaps.php:54 views/templates.php:42
 msgid "Fallback text"
 msgstr "備援文字"
 
@@ -3345,8 +3176,7 @@ msgstr "卡片"
 msgid "One card, or up to %d side by side that the customer swipes through."
 msgstr "一張卡片，或最多 %d 張並排讓客人左右滑動。"
 
-#: views/flex.php:102
-#: views/templates.php:82
+#: views/flex.php:102 views/templates.php:82
 msgid "+ Add a card"
 msgstr "+ 新增卡片"
 
@@ -3358,26 +3188,19 @@ msgstr "改回單張卡片"
 msgid "Bubble or carousel JSON"
 msgstr "Bubble 或 carousel 的 JSON"
 
-#: views/flex.php:112
-#: views/flows.php:99
-#: views/imagemaps.php:112
-#: views/richmenus.php:215
-#: views/templates.php:90
+#: views/flex.php:112 views/flows.php:99 views/imagemaps.php:112 views/richmenus.php:215 views/templates.php:90
 msgid "Edit the JSON directly"
 msgstr "直接編輯 JSON"
 
-#: views/flex.php:116
-#: views/templates.php:94
+#: views/flex.php:116 views/templates.php:94
 msgid "Save template"
 msgstr "儲存範本"
 
-#: views/flex.php:117
-#: views/templates.php:95
+#: views/flex.php:117 views/templates.php:95
 msgid "Check"
 msgstr "檢查"
 
-#: views/flex.php:118
-#: views/templates.php:96
+#: views/flex.php:118 views/templates.php:96
 msgid "New template"
 msgstr "新增範本"
 
@@ -3397,24 +3220,15 @@ msgstr "聊天列表與鎖定畫面"
 msgid "All the customer sees until they open the chat. This is the fallback text, not the bubble."
 msgstr "客人點開聊天室之前只會看到這些。這是備援文字，不是卡片。"
 
-#: views/flex.php:169
-#: views/templates.php:133
+#: views/flex.php:169 views/templates.php:133
 msgid "Saved templates"
 msgstr "已儲存的範本"
 
-#: views/flex.php:172
-#: views/flows.php:150
-#: views/imagemaps.php:136
-#: views/templates.php:136
+#: views/flex.php:172 views/flows.php:150 views/imagemaps.php:136 views/templates.php:136
 msgid "None yet."
 msgstr "還沒有。"
 
-#: views/flex.php:177
-#: views/flows.php:156
-#: views/imagemaps.php:152
-#: views/replies.php:93
-#: views/richmenus.php:78
-#: views/templates.php:142
+#: views/flex.php:177 views/flows.php:156 views/imagemaps.php:152 views/replies.php:93 views/richmenus.php:78 views/templates.php:142
 msgid "Delete"
 msgstr "刪除"
 
@@ -3462,8 +3276,7 @@ msgstr "完全等於這段文字"
 msgid "contains this"
 msgstr "包含這段文字"
 
-#: views/flows.php:63
-#: views/replies.php:115
+#: views/flows.php:63 views/replies.php:115
 msgid "Trigger text"
 msgstr "觸發文字"
 
@@ -3519,8 +3332,7 @@ msgstr "可以使用 {display_name}、{site_name}、{site_url}，以及任何一
 msgid "Email submissions to"
 msgstr "回覆寄送到"
 
-#: views/flows.php:116
-#: views/replies.php:194
+#: views/flows.php:116 views/replies.php:194
 msgid "Active"
 msgstr "啟用"
 
@@ -3540,13 +3352,11 @@ msgstr "從觸發到最後一個答案的完整對話。按鈕畫在 LINE 實際
 msgid "Saved flows"
 msgstr "已儲存的流程"
 
-#: views/flows.php:155
-#: views/flows.php:164
+#: views/flows.php:155 views/flows.php:164
 msgid "Submissions"
 msgstr "回覆記錄"
 
-#: views/flows.php:168
-#: views/notifications.php:106
+#: views/flows.php:168 views/notifications.php:106
 msgid "When"
 msgstr "時間"
 
@@ -3588,8 +3398,7 @@ msgstr "顯示在聊天列表和推播通知，那些地方畫不出圖片。"
 msgid "Banner image"
 msgstr "橫幅圖片"
 
-#: views/imagemaps.php:63
-#: views/richmenus.php:160
+#: views/imagemaps.php:63 views/richmenus.php:160
 msgid "Choose image"
 msgstr "選擇圖片"
 
@@ -3605,13 +3414,11 @@ msgstr "可點擊範圍"
 msgid "Drag on the image to draw a region. Click one to move, resize or set what it does. Coordinates are in the 1040-wide space LINE renders in."
 msgstr "在圖上拖曳畫出範圍。點選既有範圍可以移動、調整大小或設定它的動作。座標是以 LINE 實際算圖的 1040 寬度為基準。"
 
-#: views/imagemaps.php:77
-#: views/richmenus.php:171
+#: views/imagemaps.php:77 views/richmenus.php:171
 msgid "Start from a layout:"
 msgstr "從版面開始："
 
-#: views/imagemaps.php:83
-#: views/richmenus.php:177
+#: views/imagemaps.php:83 views/richmenus.php:177
 msgid "Clear"
 msgstr "清除"
 
@@ -3623,8 +3430,7 @@ msgstr "請先選擇橫幅圖片才能開始畫範圍。"
 msgid "Tappable regions as JSON"
 msgstr "可點擊範圍的 JSON"
 
-#: views/imagemaps.php:116
-#: views/richmenus.php:233
+#: views/imagemaps.php:116 views/richmenus.php:233
 msgid "Save"
 msgstr "儲存"
 
@@ -3632,8 +3438,7 @@ msgstr "儲存"
 msgid "New imagemap"
 msgstr "新增圖片訊息"
 
-#: views/imagemaps.php:124
-#: views/templates.php:103
+#: views/imagemaps.php:124 views/templates.php:103
 msgid "Save first. Push messages are billed."
 msgstr "請先儲存。推播訊息會計費。"
 
@@ -3697,9 +3502,7 @@ msgstr "搜尋對話"
 msgid "Search name or message"
 msgstr "搜尋名稱或訊息"
 
-#: views/inbox.php:63
-#: views/logs.php:138
-#: views/notifications.php:100
+#: views/inbox.php:63 views/logs.php:138 views/notifications.php:100
 msgid "Filter"
 msgstr "篩選"
 
@@ -3731,18 +3534,15 @@ msgstr "在左邊選一則對話，就能閱讀並回覆。"
 msgid "LINE only accepts these from a bot. Pick one, then press Send. It is billed like any other message."
 msgstr "LINE 只接受機器人傳送這些貼圖。選一張，然後按送出。跟一般訊息一樣會計費。"
 
-#: views/inbox.php:129
-#: views/inbox.php:131
+#: views/inbox.php:129 views/inbox.php:131
 msgid "Send a sticker"
 msgstr "傳送貼圖"
 
-#: views/inbox.php:141
-#: views/inbox.php:143
+#: views/inbox.php:141 views/inbox.php:143
 msgid "Remove this sticker"
 msgstr "移除這張貼圖"
 
-#: views/inbox.php:149
-#: views/replies.php:68
+#: views/inbox.php:149 views/replies.php:68
 msgid "Reply"
 msgstr "回覆"
 
@@ -3750,13 +3550,11 @@ msgstr "回覆"
 msgid "Write a reply"
 msgstr "輸入回覆內容"
 
-#: views/logs.php:22
-#: views/settings.php:688
+#: views/logs.php:22 views/settings.php:688
 msgid "Warnings and errors"
 msgstr "警告與錯誤"
 
-#: views/logs.php:23
-#: views/settings.php:689
+#: views/logs.php:23 views/settings.php:689
 msgid "Errors only"
 msgstr "只看錯誤"
 
@@ -3772,8 +3570,7 @@ msgstr "只看資訊"
 msgid "Debug only"
 msgstr "只看除錯"
 
-#: views/logs.php:27
-#: views/settings.php:686
+#: views/logs.php:27 views/settings.php:686
 msgid "Everything"
 msgstr "全部"
 
@@ -4029,13 +3826,11 @@ msgstr "規則先比對強度（完全相符、開頭、比對式、包含、萬
 msgid "Trigger"
 msgstr "觸發"
 
-#: views/replies.php:67
-#: views/replies.php:120
+#: views/replies.php:67 views/replies.php:120
 msgid "Match"
 msgstr "比對方式"
 
-#: views/replies.php:69
-#: views/replies.php:187
+#: views/replies.php:69 views/replies.php:187
 msgid "Priority"
 msgstr "優先順序"
 
@@ -4055,8 +3850,7 @@ msgstr "還沒有任何規則。"
 msgid "off"
 msgstr "已停用"
 
-#: views/replies.php:92
-#: views/richmenus.php:72
+#: views/replies.php:92 views/richmenus.php:72
 msgid "Edit"
 msgstr "編輯"
 
@@ -4114,8 +3908,7 @@ msgstr "選單圖片必須是 %1$s 或 %2$s 像素，JPEG 或 PNG，且不超過
 msgid "To build tabs, give several menus the same tab group and point their tab buttons at each other with a \"switch tab\" action."
 msgstr "要做分頁，把幾個選單設成同一個分頁群組，再用「切換分頁」動作讓它們的分頁按鈕互指。"
 
-#: views/richmenus.php:38
-#: views/richmenus.php:134
+#: views/richmenus.php:38 views/richmenus.php:134
 msgid "Tab group"
 msgstr "分頁群組"
 
@@ -4245,8 +4038,7 @@ msgstr "與 LINE 比對"
 msgid "Messaging API"
 msgstr "Messaging API"
 
-#: views/settings.php:22
-#: views/settings.php:464
+#: views/settings.php:22 views/settings.php:464
 msgid "AI replies"
 msgstr "AI 回覆"
 
@@ -4300,8 +4092,7 @@ msgstr "Callback URL"
 msgid "Paste this into the LINE Login channel as a Callback URL. It must match exactly, including https and any trailing path."
 msgstr "把這個貼到 LINE Login 頻道的 Callback URL。必須完全一致，包含 https 和後面的路徑。"
 
-#: views/settings.php:194
-#: views/settings.php:389
+#: views/settings.php:194 views/settings.php:389
 msgid "Channel ID"
 msgstr "Channel ID"
 
@@ -4309,8 +4100,7 @@ msgstr "Channel ID"
 msgid "From the LINE Login channel, not the Messaging API one."
 msgstr "取自 LINE Login 頻道，不是 Messaging API 那個。"
 
-#: views/settings.php:195
-#: views/settings.php:390
+#: views/settings.php:195 views/settings.php:390
 msgid "Channel secret"
 msgstr "Channel Secret"
 
@@ -5161,8 +4951,177 @@ msgstr "尚未設定。"
 msgid "Nothing was saved. These settings were not accepted:"
 msgstr "這次什麼都沒有儲存。下列設定不符合規則："
 
-#: views/settings.php
 #. translators: %s: a stored setting value that is no longer one of the choices.
+#: views/settings.php
 #, php-format
 msgid "%s (no longer available)"
 msgstr "%s（已不能選）"
+
+msgid "Not set up yet"
+msgstr "尚未設定"
+
+msgid "Set up"
+msgstr "已設定"
+
+msgid "%1$d of %2$d on"
+msgstr "已開啟 %1$d／%2$d 項"
+
+msgid "Default settings"
+msgstr "預設設定"
+
+msgid "%d setting changed"
+msgid_plural "%d settings changed"
+msgstr[0] "已變更 %d 項設定"
+
+msgid "LINE had already accepted this send, so it was not sent again."
+msgstr "LINE 先前已經收下這次傳送，所以不會重複傳送。"
+
+msgid "LINE Login is not set up on this site yet."
+msgstr "這個網站還沒設定好 LINE 登入。"
+
+msgid "An account with this email already exists. Sign in with your password first, then link LINE from your profile."
+msgstr "這個電子郵件已經有帳號了。請先用密碼登入，再到個人資料連結 LINE。"
+
+msgid "This account is already linked to a different LINE account. Unlink it first, then link the new one."
+msgstr "這個帳號已經連結到另一個 LINE 帳號。請先解除連結，再連結新的帳號。"
+
+msgid "Updating the membership card index: %1$d of %2$d accounts checked, %3$d cards added. Cards not yet added show \"being updated\" when scanned."
+msgstr "正在更新會員卡索引：已檢查 %1$d／%2$d 個帳號，加入 %3$d 張會員卡。還沒加入的會員卡掃描時會顯示「更新中」。"
+
+msgid "Member records are being updated. Please try again in a few minutes"
+msgstr "會員資料更新中，請過幾分鐘再試一次"
+
+msgid "This payment has already been refunded."
+msgstr "這筆付款已經退款了。"
+
+msgid "The LINE Pay balance changed during payment. Ask the customer to try again."
+msgstr "付款過程中 LINE Pay 餘額有變動，請客人再試一次。"
+
+msgid "Too many transactions were requested at once (the limit is 100)."
+msgstr "一次要求的交易筆數太多（上限 100 筆）。"
+
+msgid "The money is held, not taken. Capture it with the order action \"Capture LINE Pay payment\" before shipping, or it is released when the order is cancelled. An expired authorisation can no longer be captured."
+msgstr "款項已保留但尚未扣款。出貨前請用訂單動作「LINE Pay 請款」完成請款，否則取消訂單時會自動釋放。授權過期後就無法再請款。"
+
+msgid "A second LINE Pay payment (%s) was started for this order after it was already paid. It was not confirmed, so the customer was not charged twice."
+msgstr "這張訂單付款完成後，又有人發起了第二筆 LINE Pay 付款（%s）。這筆付款沒有確認，客人不會被重複扣款。"
+
+msgid "This order has already been paid. This payment was not taken."
+msgstr "這張訂單已經付過款了，這次付款不會扣款。"
+
+msgid "LINE Pay reports this payment as already refunded, so the order was not marked as paid."
+msgstr "LINE Pay 回報這筆付款已經退款，所以訂單沒有標為已付款。"
+
+msgid "LINE Pay authorised the payment but it has not been captured. Use the order action \"Capture LINE Pay payment\" before shipping."
+msgstr "LINE Pay 已授權這筆付款，但還沒請款。出貨前請先執行訂單動作「LINE Pay 請款」。"
+
+msgid "LINE Pay took %2$s for this order while it was %1$s, and the automatic refund failed: %3$s Refund it by hand in the LINE Pay merchant centre."
+msgstr "這張訂單在 %1$s 狀態時，LINE Pay 扣了 %2$s，但自動退款失敗：%3$s 請到 LINE Pay 商家後台手動退款。"
+
+msgid "LINE Pay took %2$s for this order while it was %1$s. The order was left as it was and the money was returned to the customer automatically."
+msgstr "這張訂單在 %1$s 狀態時，LINE Pay 扣了 %2$s。訂單維持原狀，款項已自動退還給客人。"
+
+msgid "Capture LINE Pay payment"
+msgstr "LINE Pay 請款"
+
+msgid "LINE Pay could not capture this payment: %s If the authorisation has expired, the money can no longer be taken -- collect payment from the customer again."
+msgstr "LINE Pay 無法為這筆付款請款：%s 如果授權已過期，就無法再扣款——請向客人重新收款。"
+
+msgid "LINE Pay payment captured."
+msgstr "LINE Pay 已請款。"
+
+msgid "Authorised but never captured -- the money may never have been taken."
+msgstr "已授權但從未請款——這筆錢可能根本沒有扣到。"
+
+msgid "Recorded as paid from a LINE Pay reply that actually means \"already refunded\"."
+msgstr "LINE Pay 回傳的其實是「已退款」，卻被記成已付款。"
+
+msgid "Moksa for LINE: please check these LINE Pay orders"
+msgstr "Moksa for LINE：請檢查這些 LINE Pay 訂單"
+
+msgid "Version 1.0.0 could mark some LINE Pay orders as paid when the money was not taken. Compare each one with the LINE Pay merchant centre. Nothing has been changed."
+msgstr "1.0.0 版可能把部分 LINE Pay 訂單標成已付款，但其實沒有扣到款。請逐筆和 LINE Pay 商家後台核對。系統沒有更動任何資料。"
+
+msgid "LINE Pay cannot be used for an order in this currency."
+msgstr "這個幣別的訂單無法使用 LINE Pay。"
+
+msgid "Picture URL"
+msgstr "大頭貼網址"
+
+msgid "Status message"
+msgstr "狀態消息"
+
+msgid "Email from LINE"
+msgstr "來自 LINE 的電子郵件"
+
+msgid "LINE form answers"
+msgstr "LINE 表單回覆"
+
+msgid "Date"
+msgstr "日期"
+
+msgid "LINE Pay payments"
+msgstr "LINE Pay 付款"
+
+msgid "LINE messages"
+msgstr "LINE 訊息"
+
+msgid "Direction"
+msgstr "方向"
+
+msgid "From you"
+msgstr "你傳出"
+
+msgid "To you"
+msgstr "傳給你"
+
+msgid "LINE Pay payment records were kept for the shop's accounts, with the LINE user id removed."
+msgstr "LINE Pay 付款紀錄已為商店帳務保留，但已移除 LINE 使用者 ID。"
+
+msgid "When you sign in with LINE, message our LINE Official Account, or pay with LINE Pay, this site stores your LINE user id, display name, profile picture address and status message, and your email address if you allowed LINE to share it."
+msgstr "當你用 LINE 登入、傳訊息給我們的 LINE 官方帳號，或用 LINE Pay 付款時，本站會儲存你的 LINE 使用者 ID、顯示名稱、大頭貼網址和狀態消息；如果你同意 LINE 分享電子郵件地址，也會儲存你的電子郵件地址。"
+
+msgid "Messages you send to our LINE Official Account, and our replies, are stored so our staff can answer you. Answers you give in LINE forms are stored as submissions. LINE Pay payments are recorded with their amount and status."
+msgstr "你傳給我們 LINE 官方帳號的訊息，以及我們的回覆都會儲存下來，方便客服人員回覆你。你在 LINE 表單填寫的答案會存成回覆記錄。LINE Pay 付款會記錄金額和狀態。"
+
+msgid "Messages are sent to and received from LINE (LY Corporation). If AI replies are switched on, your message text is passed to the AI service the site has configured. If webhook forwarding is set up, every message is also passed to the address the site owner chose."
+msgstr "訊息會經由 LINE（LY Corporation）傳送和接收。如果開啟了 AI 回覆，你的訊息文字會傳給本站設定的 AI 服務。如果設定了 Webhook 轉送，每則訊息也會轉送到網站管理員指定的網址。"
+
+msgid "Messages and logs are deleted automatically after the retention period set by the site owner. You can ask for an export or erasure of this data through the site's privacy tools, which work for LINE accounts linked to a site account."
+msgstr "訊息和紀錄超過網站管理員設定的保存期限後會自動刪除。你可以透過本站的隱私工具要求匯出或清除這些資料；已連結本站帳號的 LINE 帳號都適用。"
+
+msgid "Search settings"
+msgstr "搜尋設定"
+
+msgid "No settings match your search."
+msgstr "找不到符合的設定。"
+
+msgid "On this page"
+msgstr "本頁目錄"
+
+msgid "LINE Login channel"
+msgstr "LINE Login 頻道"
+
+msgid "Accounts"
+msgstr "帳號"
+
+msgid "Messaging API channel"
+msgstr "Messaging API 頻道"
+
+msgid "Messages"
+msgstr "訊息"
+
+msgid "Replies"
+msgstr "回覆"
+
+msgid "LIFF apps"
+msgstr "LIFF 應用程式"
+
+msgid "My Account"
+msgstr "我的帳號"
+
+msgid "Payments are captured as soon as the customer confirms. If money arrives for an order that is no longer waiting for payment (for example, one already cancelled), it is refunded automatically and a note is added to the order."
+msgstr "客人確認付款後就會立刻請款。如果款項進來時，訂單已經不在等待付款狀態（例如已經取消），系統會自動退款，並在訂單加上備註。"
+
+msgid "Logs and retention"
+msgstr "紀錄與保存期限"

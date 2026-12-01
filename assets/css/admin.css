@@ -1994,3 +1994,61 @@ input[type="color"] {
 .moksa-notify-preview .moksa-phone-chat {
 	max-width: 420px;
 }
+
+/* Settings rows: help text always sits under the control it explains. The
+   inline-block above is for the older screens; here it put some help beside
+   a select or number box and the rest under it, in the same card. */
+.mowp-shell .mowp-row__control > .description {
+	display: block;
+	margin-top: 6px;
+}
+
+/* A select sizes itself to its longest choice; on a phone that ran past the
+   card, cutting off the choice being read. */
+.mowp-shell .mowp-row__control select {
+	max-width: 100%;
+}
+
+/* A switch and its caption share one line, centred on each other. */
+.mofoline-switch {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	cursor: pointer;
+}
+
+/* Side by side, a row's label lines up with the middle of its control. The
+   shared offset is set for shorter boxes than this screen's 40px ones, and a
+   switch is given the same height so both kinds of row read the same. */
+@media (min-width: 1100px) {
+	.mowp-shell .mowp-row > .mowp-row__label {
+		padding-top: 11px;
+	}
+
+	.mowp-shell .mowp-row__control > .mofoline-switch {
+		min-height: 40px;
+	}
+
+	.mowp-shell .mowp-row__control > .moksa-copyable:first-child {
+		margin-top: 7px;
+	}
+
+	.mowp-shell .mowp-row__control > input[type="color"] {
+		height: 40px;
+	}
+
+	/* A row that opens with text or ticks rather than a box lines its label
+	   up with that first line instead. */
+	.mowp-shell .mowp-row:not(:has(.mowp-row__control :is(input[type="text"], input[type="number"], input[type="url"], input[type="password"], input[type="color"], select, textarea, .mofoline-switch, .moksa-copyable, .mofoline-button))) > .mowp-row__label {
+		padding-top: 6px;
+	}
+
+	.mowp-shell .mowp-row__control > p:first-of-type:not(.description),
+	.mowp-shell .mowp-row__control > .moksa-inline-check {
+		margin-top: 6px;
+	}
+
+	.mowp-shell .mowp-row__control > .moksa-pill:first-of-type {
+		margin-top: 4px;
+	}
+}
