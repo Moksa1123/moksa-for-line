@@ -89,6 +89,10 @@ main() {
 	# .mo was never loaded by WordPress anyway.
 	find "${STAGE}/languages" \( -name '*.po' -o -name '*.mo' -o -name '*.l10n.php' \) -delete 2>/dev/null || true
 
+	# Empty folders are not in git, so a stray one in the working tree would
+	# change the zip.
+	find "${STAGE}" -mindepth 1 -type d -empty -delete 2>/dev/null || true
+
 	# Syntax check what is actually going out, not what is in the working copy.
 	if ! command -v php >/dev/null 2>&1; then
 		echo "php is not on PATH, so the package cannot be syntax checked." >&2
@@ -104,6 +108,16 @@ main() {
 			exit 1
 		fi
 	done < <(find "${STAGE}" -name '*.php')
+
+	# git stores LF (.gitattributes); a CRLF copy in the working tree would
+	# change the zip. Checked in PHP: Git Bash's grep misses a lone CR.
+	local crlf_stage="${STAGE}" crlf_files
+	command -v cygpath >/dev/null 2>&1 && crlf_stage="$(cygpath -w "${STAGE}")"
+	if ! crlf_files="$(php "${ROOT}/bin/crlf-check.php" "${crlf_stage}")"; then
+		echo "CRLF line endings in shipped files (git has LF; check them out again):" >&2
+		echo "${crlf_files}" >&2
+		exit 1
+	fi
 
 	# And the JavaScript. A broken .js does not stop the plugin loading, it just
 	# makes an editor quietly stop working in the browser, which is how a string
