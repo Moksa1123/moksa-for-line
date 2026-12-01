@@ -167,18 +167,18 @@ final class Ajax {
 	}
 
 	/**
-	 * A key or token from the request, as typed.
+	 * A key or token from the request, unchanged.
 	 *
-	 * Credentials can hold characters a text cleaner would change, so only
-	 * control characters are dropped; the settings validation checks the
-	 * rest before anything is stored.
+	 * It goes to the settings validation as typed, which refuses control
+	 * characters the same way for the form and the REST save; Options then
+	 * cleans it as it cleans every text setting before it is encrypted.
 	 *
 	 * @param string $key Field name.
 	 */
 	public static function credential( string $key ): string {
 		$value = self::scalar( INPUT_POST, $key );
 
-		return null === $value ? '' : (string) filter_var( $value, FILTER_UNSAFE_RAW, FILTER_FLAG_STRIP_LOW );
+		return null === $value ? '' : $value;
 	}
 
 	/**

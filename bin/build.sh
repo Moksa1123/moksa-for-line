@@ -122,32 +122,33 @@ main() {
 		echo "node is not on PATH, so the JavaScript was not syntax checked." >&2
 	fi
 
-	if command -v zip >/dev/null 2>&1; then
-		( cd "${DIST}" && zip -qr "${SLUG}.zip" "${SLUG}" )
-	else
-		# Windows Git Bash ships no zip, and PowerShell cannot read the
-		# /c/... paths this shell uses, so translate them first.
-		local shell_to_windows="cat"
-		command -v cygpath >/dev/null 2>&1 && shell_to_windows="cygpath -w"
-
-		local win_stage win_zip powershell_bin=""
-		win_stage="$(${shell_to_windows} "${STAGE}")"
-		win_zip="$(${shell_to_windows} "${DIST}/${SLUG}.zip")"
-
-		command -v pwsh >/dev/null 2>&1 && powershell_bin="pwsh"
-		[[ -z "${powershell_bin}" ]] && command -v powershell >/dev/null 2>&1 && powershell_bin="powershell"
-
-		if [[ -z "${powershell_bin}" ]]; then
-			echo "No zip tool found. The staged folder is at ${STAGE}." >&2
-			exit 1
-		fi
-
-		"${powershell_bin}" -NoProfile -Command \
-			"Compress-Archive -Path '${win_stage}' -DestinationPath '${win_zip}' -Force"
+	# Same commit, same bytes: entries sorted, one timestamp, fixed
+	# permissions (bin/zip-dir.php). The timestamp is the last commit that
+	# touched a shipped file, so commits to docs or scripts do not change it.
+	local shipped=( "${INCLUDE_FILES[@]}" "${INCLUDE_DIRS[@]}" )
+	if [[ -z "${SOURCE_DATE_EPOCH:-}" ]]; then
+		SOURCE_DATE_EPOCH="$(git -C "${ROOT}" log -1 --format=%ct -- "${shipped[@]}" 2>/dev/null || true)"
 	fi
+	if [[ -z "${SOURCE_DATE_EPOCH}" ]]; then
+		echo "Cannot read a commit time for the shipped files; set SOURCE_DATE_EPOCH." >&2
+		exit 1
+	fi
+	export SOURCE_DATE_EPOCH
+
+	if [[ -n "$(git -C "${ROOT}" status --porcelain -- "${shipped[@]}" 2>/dev/null)" ]]; then
+		echo "Note: shipped files have uncommitted changes; this zip matches the working copy, not a commit." >&2
+	fi
+
+	local stage_arg="${STAGE}" zip_arg="${DIST}/${SLUG}.zip"
+	if command -v cygpath >/dev/null 2>&1; then
+		stage_arg="$(cygpath -w "${STAGE}")"
+		zip_arg="$(cygpath -w "${DIST}/${SLUG}.zip")"
+	fi
+	php "${ROOT}/bin/zip-dir.php" "${stage_arg}" "${zip_arg}" "${SLUG}"
 
 	echo "Wrote dist/${SLUG}.zip"
 	echo "Files: $(find "${STAGE}" -type f | wc -l)"
+	echo "Commit time: ${SOURCE_DATE_EPOCH}"
 }
 
 main "$@"

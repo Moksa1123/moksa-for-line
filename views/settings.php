@@ -109,6 +109,32 @@ defined( 'ABSPATH' ) || exit;
 	};
 
 	/**
+	 * Keep a stored choice that is no longer on offer (a removed order status,
+	 * a deleted chatbot): it stays selected and marked, so saving the page
+	 * without touching it keeps it instead of picking the first option.
+	 *
+	 * @param string $value   Stored value.
+	 * @param array  $choices Value => label on offer.
+	 */
+	$unavailable = function ( $value, $choices ) {
+		if ( '' === $value || isset( $choices[ $value ] ) ) {
+			return;
+		}
+
+		printf(
+			'<option value="%1$s" selected>%2$s</option>',
+			esc_attr( $value ),
+			esc_html(
+				sprintf(
+					/* translators: %s: a stored setting value that is no longer one of the choices. */
+					__( '%s (no longer available)', 'moksa-for-line' ),
+					$value
+				)
+			)
+		);
+	};
+
+	/**
 	 * Render a text field.
 	 *
 	 * A credential is never put back into the page: the box is empty, the
@@ -130,6 +156,12 @@ defined( 'ABSPATH' ) || exit;
 		$id     = SettingsFields::id( $key );
 		$value  = $secret ? '' : (string) Options::get( $key );
 		$mask   = $secret ? Options::mask( $key ) : '';
+
+		// A colour input can only show #rrggbb; anything else stored (#fff, a
+		// name) would be shown and posted back as #000000. Show it as text.
+		if ( 'color' === $type && '' !== $value && ! preg_match( '/^#[0-9a-f]{6}$/i', $value ) ) {
+			$type = 'text';
+		}
 		?>
 		<tr<?php $row_attrs( $key, $when ); ?>>
 			<th scope="row"><label for="moksa-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></th>
@@ -145,6 +177,11 @@ defined( 'ABSPATH' ) || exit;
 					// Channel ID. new-password is the token they actually honour.
 					?>
 					autocomplete="<?php echo $secret ? 'new-password' : 'off'; ?>"
+					<?php
+					// The box is empty on purpose; password managers that ignore
+					// new-password would otherwise fill the site login into it.
+					echo $secret ? 'data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"' : '';
+					?>
 					<?php echo $secret ? 'placeholder="' . esc_attr__( 'Leave unchanged to keep the stored value', 'moksa-for-line' ) . '"' : ''; ?> />
 				<?php if ( $secret ) : ?>
 					<input type="hidden" name="<?php echo esc_attr( $id . '__rev' ); ?>" value="<?php echo esc_attr( SettingsFields::secret_rev( $key ) ); ?>" />
@@ -209,13 +246,14 @@ defined( 'ABSPATH' ) || exit;
 	 * @param array  $choices Value => label.
 	 * @param string $help    Help text.
 	 */
-	$select = function ( $key, $label, $choices, $help = '' ) use ( $row_attrs, $cell, $state ) {
+	$select = function ( $key, $label, $choices, $help = '' ) use ( $row_attrs, $cell, $state, $unavailable ) {
 		$value = (string) Options::get( $key );
 		?>
 		<tr<?php $row_attrs( $key ); ?>>
 			<th scope="row"><label for="moksa-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></th>
 			<?php $cell( $key, $label ); ?>
 				<select id="moksa-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( SettingsFields::id( $key ) ); ?>">
+					<?php $unavailable( $value, $choices ); ?>
 					<?php foreach ( $choices as $choice_value => $choice_label ) : ?>
 						<option value="<?php echo esc_attr( $choice_value ); ?>" <?php selected( $value, (string) $choice_value ); ?>>
 							<?php echo esc_html( $choice_label ); ?>
@@ -666,6 +704,7 @@ defined( 'ABSPATH' ) || exit;
 							<?php $cell( 'woo_tracking_status', __( 'On status', 'moksa-for-line' ), 'label' ); ?>
 								<?php esc_html_e( 'On status', 'moksa-for-line' ); ?>
 								<select name="<?php echo esc_attr( SettingsFields::id( 'woo_tracking_status' ) ); ?>">
+									<?php $unavailable( (string) Options::get( 'woo_tracking_status' ), \Mofoline\Woo\NotifyTemplates::order_statuses() ); ?>
 									<?php foreach ( \Mofoline\Woo\NotifyTemplates::order_statuses() as $slug => $label ) : ?>
 										<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( (string) Options::get( 'woo_tracking_status' ), $slug ); ?>>
 											<?php echo esc_html( $label ); ?>

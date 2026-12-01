@@ -118,10 +118,15 @@ final class SettingsFields {
 
 	/**
 	 * Settings whose change shows up elsewhere on the screen only after a
-	 * reload: the button preview, rows that appear or go away, menu entries.
+	 * reload: the button preview, rows that appear or go away, menu entries,
+	 * and a credential's "stored" line and its "clear" box.
 	 */
 	const RELOAD = array(
 		'channel_id',
+		'channel_secret',
+		'messaging_secret',
+		'messaging_token',
+		'pay_channel_secret',
 		'button_text',
 		'button_bg_color',
 		'button_text_color',
@@ -151,6 +156,14 @@ final class SettingsFields {
 	 * @var string[]
 	 */
 	private static $written = array();
+
+	/**
+	 * Settings a REST save sent but this request dropped as unchanged; the
+	 * response still reports them saved so the page stops marking them.
+	 *
+	 * @var string[]
+	 */
+	private static $dropped = array();
 
 	/**
 	 * Register the screen with moksa-kit. Runs on every request.
@@ -256,9 +269,12 @@ final class SettingsFields {
 	 */
 	private static function describe( string $key, array $spec ): array {
 		$field = array(
-			'id'         => self::id( $key ),
-			'default'    => self::to_kit( $spec['default'], $spec, $key ),
-			'after_save' => in_array( $key, self::RELOAD, true ) ? 'reload' : '',
+			'id'            => self::id( $key ),
+			'default'       => self::to_kit( $spec['default'], $spec, $key ),
+			'after_save'    => in_array( $key, self::RELOAD, true ) ? 'reload' : '',
+			// An emptied box is stored empty, as it always was; Options
+			// reads an empty value as the default.
+			'empty_default' => false,
 		);
 
 		if ( ! empty( $spec['secret'] ) ) {
@@ -453,7 +469,7 @@ final class SettingsFields {
 					$changes[ $id ] = Ajax::flag( $id ) ? 'yes' : 'no';
 					break;
 				case 'multiselect':
-					$changes[ $id ] = Ajax::keys( $id );
+					$changes[ $id ] = Ajax::texts( $id );
 					break;
 				case 'secret':
 					if ( Ajax::flag( $id . '__clear' ) ) {
@@ -537,6 +553,13 @@ final class SettingsFields {
 				continue;
 			}
 
+			// An emptied number box has always meant 0 here (the help text
+			// says so: 0 is "no limit" or "keep forever").
+			if ( 'number' === $field['type'] && is_string( $raw ) && '' === trim( $raw ) ) {
+				$raw            = '0';
+				$changes[ $id ] = '0';
+			}
+
 			if ( self::unchanged( $field, $raw, $screen ) ) {
 				unset( $changes[ $id ] );
 			}
@@ -557,6 +580,15 @@ final class SettingsFields {
 
 		if ( 'color' === $field['type'] && is_string( $raw ) ) {
 			$raw = strtolower( trim( $raw ) );
+		}
+
+		// A form posts line breaks as CRLF, the script as LF: the same text.
+		if ( 'textarea' === $field['type'] && is_string( $raw ) && is_string( $current ) ) {
+			$raw     = str_replace( "\r\n", "\n", $raw );
+			$current = str_replace( "\r\n", "\n", $current );
+			if ( $raw === $current ) {
+				return true;
+			}
 		}
 
 		$result = Validator::clean( $field, $raw );
@@ -679,9 +711,10 @@ final class SettingsFields {
 			return $response;
 		}
 
-		$kept = self::drop_unchanged( $page, $body['changes'] );
+		$kept          = self::drop_unchanged( $page, $body['changes'] );
+		self::$dropped = array_values( array_diff( array_map( 'strval', array_keys( $body['changes'] ) ), array_map( 'strval', array_keys( $kept ) ) ) );
 
-		if ( count( $kept ) !== count( $body['changes'] ) ) {
+		if ( wp_json_encode( $kept ) !== wp_json_encode( $body['changes'] ) ) {
 			$body['changes'] = (object) $kept;
 			$request->set_body( (string) wp_json_encode( $body ) );
 		}
@@ -700,8 +733,32 @@ final class SettingsFields {
 	public static function rest_after_save( $response, $handler, $request ) {
 		unset( $handler );
 
-		if ( '' !== self::rest_page( $request ) ) {
-			self::after_save();
+		$page = self::rest_page( $request );
+
+		if ( '' === $page ) {
+			return $response;
+		}
+
+		self::after_save();
+
+		// Settings dropped as unchanged are reported as saved, with their
+		// current version, so the page stops counting them as unsaved.
+		$dropped       = self::$dropped;
+		self::$dropped = array();
+		$screen        = Screen::get( self::KIT_ID );
+
+		if ( $dropped && null !== $screen && $response instanceof \WP_REST_Response && 200 === $response->get_status() ) {
+			$data   = (array) $response->get_data();
+			$fields = Screen::fields( $screen, $page );
+
+			foreach ( $dropped as $id ) {
+				if ( isset( $fields[ $id ] ) && ! isset( $data['saved'][ $id ] ) ) {
+					$data['saved'][ $id ] = Store::public_value( $fields[ $id ], $screen );
+					$data['base'][ $id ]  = Store::base( $fields[ $id ], $screen );
+				}
+			}
+
+			$response->set_data( $data );
 		}
 
 		return $response;
@@ -717,7 +774,8 @@ final class SettingsFields {
 			return '';
 		}
 
-		if ( 1 !== preg_match( '#^/' . preg_quote( self::REST_NS, '#' ) . '/settings/([a-z0-9_-]+)$#', (string) $request->get_route(), $m ) ) {
+		// WordPress matches routes without regard to case, so this does too.
+		if ( 1 !== preg_match( '#^/' . preg_quote( self::REST_NS, '#' ) . '/settings/([a-z0-9_-]+)$#i', (string) $request->get_route(), $m ) ) {
 			return '';
 		}
 

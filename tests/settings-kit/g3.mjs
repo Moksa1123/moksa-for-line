@@ -233,4 +233,65 @@ async function noJs(page, edit) {
 	check('lower-case colour from the form leaves #06C755 untouched', r.location.includes('updated=1') && (await opts()).mofoline_button_bg_color.v === '#06C755');
 }
 
+// ---------- 11. G4 findings ----------
+{
+	// stored choice no longer offered stays selected and untouched
+	await setRaw('mofoline_woo_tracking_status', 'gone-status');
+	const page = await admin.req('/wp-admin/admin.php?page=moksa-for-line-settings&tab=woo');
+	check('unavailable choice shown selected', page.text.includes('gone-status (no longer available)') || page.text.includes('gone-status'));
+	const r = await noJs('woo');
+	check('no-JS untouched keeps unavailable choice', r.location.includes('updated=1') && (await opts()).mofoline_woo_tracking_status.v === 'gone-status', r.location);
+	await setRaw('mofoline_woo_tracking_status', 'wc-completed');
+
+	// short hex colour shown as text and kept
+	await setRaw('mofoline_button_text_color', '#fff');
+	const g = await admin.req('/wp-admin/admin.php?page=moksa-for-line-settings&tab=general');
+	check('short hex colour drawn as text input', /type="text"\s+id="moksa-button_text_color"/.test(g.text));
+	const r2 = await noJs('general');
+	check('no-JS untouched keeps #fff', r2.location.includes('updated=1') && (await opts()).mofoline_button_text_color.v === '#fff');
+	await setRaw('mofoline_button_text_color', '#FFFFFF');
+
+	// unknown tab refused as a whole
+	const snap = await opts();
+	const html = await admin.req('/wp-admin/admin.php?page=moksa-for-line-settings&tab=general');
+	const f = formFields(html.text).map(([k, v]) => [k, k === 'tab' ? 'nosuchtab' : v]).filter(([k]) => k !== 'mofoline_auto_register');
+	const r3 = await admin.form('/wp-admin/admin-post.php', f);
+	check('unknown tab refused, nothing written', r3.location.includes('refused=') && JSON.stringify(snap) === JSON.stringify(await opts()), r3.location);
+
+	// REST: a value sent unchanged is reported saved
+	const gg = await admin.rest('GET', NS + 'liff');
+	const cur = gg.json.fields.mofoline_liff_id.value;
+	const r4 = await admin.rest('POST', NS + 'liff', { changes: { mofoline_liff_id: cur, mofoline_liff_chat_id: 'chat-' + Date.now() % 1000 }, base: { mofoline_liff_id: gg.json.fields.mofoline_liff_id.base, mofoline_liff_chat_id: gg.json.fields.mofoline_liff_chat_id.base } });
+	check('unchanged field still reported saved with base', r4.status === 200 && r4.json.saved.mofoline_liff_id === cur && r4.json.base.mofoline_liff_id === gg.json.fields.mofoline_liff_id.base, r4.text.slice(0, 200));
+
+	// REST: route in another case still drops untouched legacy values
+	await setRaw('mofoline_button_text_color', 'white');
+	const g2 = await admin.rest('GET', NS + 'general');
+	const r5 = await admin.rest('POST', '/MOFOLINE/v1/settings/general', { changes: { mofoline_button_text_color: 'white', mofoline_button_text: 'Upper ok' }, base: { mofoline_button_text_color: g2.json.fields.mofoline_button_text_color.base, mofoline_button_text: g2.json.fields.mofoline_button_text.base } });
+	check('upper-case route: untouched legacy dropped', r5.status === 200 && (await opts()).mofoline_button_text.v === 'Upper ok', `status ${r5.status}`);
+	await setRaw('mofoline_button_text_color', '#FFFFFF');
+
+	// emptied number box means 0
+	const r6 = await save('ai', { mofoline_ai_daily_cap: '' });
+	check('emptied number stored as 0', r6.status === 200 && (await opts()).mofoline_ai_daily_cap.v === '0', `status ${r6.status}`);
+	// emptied text stored empty, not the default
+	const r7 = await save('ai', { mofoline_ai_handoff_keyword: '' });
+	check('emptied text stored empty', r7.status === 200 && (await opts()).mofoline_ai_handoff_keyword.v === '');
+
+	// CRLF from the form is the same text
+	await save('messaging', { mofoline_greeting_message: 'A\nB' });
+	const r8 = await noJs('messaging', (ff) => ff.map(([k, v]) => [k, k === 'mofoline_greeting_message' ? v.replace(/\r?\n/g, '\r\n') : v]));
+	check('CRLF form post leaves LF text untouched', r8.location.includes('updated=1') && (await opts()).mofoline_greeting_message.v === 'A\nB');
+
+	// control character in a credential refused on both paths
+	const r9 = await noJs('pay', (ff) => ff.map(([k, v]) => [k, k === 'mofoline_pay_channel_secret' ? 'bad\u0001secret' : v]));
+	check('no-JS credential with control char refused', r9.location.includes('pay_channel_secret'), r9.location);
+
+	// credential save asks for a reload
+	const r10 = await save('pay', { mofoline_pay_channel_secret: { action: 'replace', value: 'reload-me-5555' } });
+	check('credential save returns reload', r10.status === 200 && r10.json.reload === true);
+	const page2 = await admin.req('/wp-admin/admin.php?page=moksa-for-line-settings&tab=pay');
+	check('credential box tells password managers to stay out', page2.text.includes('data-lpignore="true"') && page2.text.includes('data-1p-ignore'));
+}
+
 process.exitCode = summary();

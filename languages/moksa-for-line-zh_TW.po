@@ -5160,3 +5160,9 @@ msgstr "尚未設定。"
 #: src/Admin/SettingsFields.php
 msgid "Nothing was saved. These settings were not accepted:"
 msgstr "這次什麼都沒有儲存。下列設定不符合規則："
+
+#: views/settings.php
+#. translators: %s: a stored setting value that is no longer one of the choices.
+#, php-format
+msgid "%s (no longer available)"
+msgstr "%s（已不能選）"

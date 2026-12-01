@@ -604,13 +604,14 @@ class AdminModule {
 
 		check_admin_referer( 'mofoline_settings' );
 
-		$tab = Ajax::key( 'tab', 'general' );
-		$tab = in_array( $tab, SettingsFields::pages(), true ) ? $tab : 'general';
-
+		// A tab this site does not have (WooCommerce switched off while the
+		// page was open) is refused as a whole: reading another tab's form
+		// from it would take every box on that tab as unticked.
+		$tab    = Ajax::key( 'tab' );
 		$result = SettingsFields::save_form( $tab );
 		$args   = array(
 			'page' => self::SLUG . '-settings',
-			'tab'  => $tab,
+			'tab'  => in_array( $tab, SettingsFields::pages(), true ) ? $tab : 'general',
 		);
 
 		if ( is_wp_error( $result ) ) {
