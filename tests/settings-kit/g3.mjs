@@ -1,0 +1,236 @@
+// G3 for line 1.4.0 settings on moksa-kit, against a local Playground.
+import { Client, formFields, check, summary } from './lib.mjs';
+
+const NS = '/mofoline/v1/settings/';
+const PAGES = {
+	general: 16, messaging: 8, ai: 6, liff: 3, woo: 11, pay: 5, advanced: 3,
+};
+
+const admin = await new Client().login('admin', 'password');
+// The first admin visit on a fresh site is WooCommerce's own setup redirect.
+await admin.req('/wp-admin/');
+await admin.req('/wp-admin/admin.php?page=moksa-for-line-settings');
+
+async function opts() {
+	const r = await admin.rest('GET', '/g3/v1/options');
+	const map = {};
+	for (const row of r.json) map[row.option_name] = { v: row.option_value, a: row.autoload };
+	return map;
+}
+async function setRaw(name, value) {
+	return admin.rest('POST', '/g3/v1/set', { name, value });
+}
+async function delRaw(name) {
+	return admin.rest('POST', '/g3/v1/set', { name, delete: true });
+}
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// ---------- 1. pages render, fields registered ----------
+for (const [page, count] of Object.entries(PAGES)) {
+	const html = await admin.req(`/wp-admin/admin.php?page=moksa-for-line&tab=${page}`.replace('moksa-for-line&', 'moksa-for-line-settings&'));
+	check(`page ${page} renders`, html.status === 200 && html.text.includes('data-moksa-screen="mofoline"') && !/Fatal error|Warning:|Notice:/.test(html.text));
+	check(`page ${page} loads kit script`, html.text.includes('moksa-kit-admin-screen') || html.text.includes('admin-screen.js'));
+	check(`page ${page} has no old field names`, !/name="mofoline\[/.test(html.text) && !html.text.includes('mofoline_booleans'));
+	const g = await admin.rest('GET', NS + page);
+	const n = g.json && g.json.fields ? Object.keys(g.json.fields).length : -1;
+	check(`REST GET ${page} lists ${count} fields`, g.status === 200 && n === count, `got ${n}`);
+}
+
+// ---------- 2. unregistered keys refused (whitelist 400) ----------
+const before = await opts();
+for (const [page, id] of [['advanced', 'mofoline_db_version'], ['ai', 'mofoline_ai_fallback_only'], ['pay', 'mofoline_pay_capture'], ['general', 'siteurl'], ['general', 'mofoline_log_level']]) {
+	const r = await admin.rest('POST', NS + page, { changes: { [id]: 'yes' }, base: {} });
+	check(`400 for ${id} on ${page}`, r.status === 400 && r.json && r.json.code === 'moksa_unknown_field', `status ${r.status}`);
+}
+check('whitelist refusals wrote nothing', same(before, await opts()));
+
+// ---------- 3. 422: bad values, whole batch refused ----------
+const bad = [
+	['advanced', 'mofoline_log_retention_days', '-1', 'out_of_range'],
+	['advanced', 'mofoline_log_level', 'loud', 'invalid_choice'],
+	['messaging', 'mofoline_webhook_forward_url', 'javascript:alert(1)', 'bad_format'],
+	['general', 'mofoline_channel_id', 'me@example.com', 'bad_format'],
+	['messaging', 'mofoline_messaging_channel_id', '12ab', 'bad_format'],
+	['pay', 'mofoline_pay_channel_id', '123', 'bad_format'],
+	['general', 'mofoline_button_bg_color', 'red', 'bad_format'],
+	['general', 'mofoline_new_user_role', 'administrator', 'invalid_choice'],
+	['ai', 'mofoline_ai_max_chars', '6000', 'out_of_range'],
+	['general', 'mofoline_channel_secret', { action: 'steal' }, 'bad_format'],
+	['woo', 'mofoline_woo_notify_statuses', ['completed', 'bogus'], 'invalid_choice'],
+];
+for (const [page, id, value, code] of bad) {
+	const ok = page === 'general' ? { mofoline_button_text: 'Batch partner ' + id } : page === 'advanced' ? { mofoline_inbox_retention_days: '77' } : {};
+	const r = await admin.rest('POST', NS + page, { changes: Object.assign({}, ok, { [id]: value }), base: {} });
+	check(`422 ${id}=${JSON.stringify(value)}`, r.status === 422 && r.json && r.json.data && r.json.data.errors && r.json.data.errors[id] === code, `status ${r.status} ${r.text.slice(0, 160)}`);
+}
+check('422 batches wrote nothing (incl. valid partner fields)', same(before, await opts()));
+
+// ---------- 4. round trip per type: stored format and autoload ----------
+async function save(page, changes) {
+	const g = await admin.rest('GET', NS + page);
+	const base = {};
+	for (const id of Object.keys(changes)) base[id] = g.json.fields[id].base;
+	return admin.rest('POST', NS + page, { changes, base });
+}
+const rt = [
+	['general', 'mofoline_sync_profile', 'no', '0'],
+	['general', 'mofoline_sync_profile', 'yes', '1'],
+	['ai', 'mofoline_ai_daily_cap', '5', '5'],
+	['advanced', 'mofoline_log_level', 'error', 'error'],
+	['messaging', 'mofoline_webhook_forward_url', 'https://example.test/hook?a=1&b=%20x', 'https://example.test/hook?a=1&b=%20x'],
+	['messaging', 'mofoline_greeting_message', 'Hi {display_name}\nline two', 'Hi {display_name}\nline two'],
+	['woo', 'mofoline_woo_notify_statuses', ['processing', 'completed', 'on-hold'], '["processing","completed","on-hold"]'],
+	['general', 'mofoline_button_text', 'Sign in', 'Sign in'],
+	['general', 'mofoline_button_bg_color', '#123abc', '#123abc'],
+	['general', 'mofoline_channel_id', '1234567890', '1234567890'],
+	['general', 'mofoline_login_duration', '30', '30'],
+];
+for (const [page, id, value, raw] of rt) {
+	const r = await save(page, { [id]: value });
+	const o = (await opts())[id];
+	check(`round trip ${id}`, r.status === 200 && o && o.v === raw && /^(no|off)$/.test(o.a), `status ${r.status} stored ${o && JSON.stringify(o.v)} autoload ${o && o.a}`);
+}
+
+// toggles read back the same
+{
+	const g = await admin.rest('GET', NS + 'general');
+	check('toggle reads yes after 1', g.json.fields.mofoline_sync_profile.value === 'yes');
+}
+
+// ---------- 5. secrets ----------
+{
+	const r1 = await save('general', { mofoline_channel_secret: { action: 'replace', value: 'abcdEFGH1234secret' } });
+	const o = await opts();
+	const dec = await admin.rest('GET', '/g3/v1/decrypt?key=channel_secret');
+	check('secret replace 200, response hides value', r1.status === 200 && same(r1.json.saved.mofoline_channel_secret, { set: true }) && !r1.text.includes('abcdEFGH'));
+	check('secret stored encrypted, decrypts back', o.mofoline_channel_secret && !o.mofoline_channel_secret.v.includes('abcdEFGH') && dec.json.value === 'abcdEFGH1234secret');
+	check('secret _rev written, autoload off', o.mofoline_channel_secret_rev && /^(no|off)$/.test(o.mofoline_channel_secret_rev.a) && /^(no|off)$/.test(o.mofoline_channel_secret.a));
+	const g = await admin.rest('GET', NS + 'general');
+	check('GET never returns secret value or hash', same(g.json.fields.mofoline_channel_secret.value, { set: true }) && !g.text.includes('abcdEFGH') && g.json.fields.mofoline_channel_secret.base === o.mofoline_channel_secret_rev.v);
+	const html = await admin.req('/wp-admin/admin.php?page=moksa-for-line-settings&tab=general');
+	check('page shows mask, never the secret', html.text.includes('1234') && !html.text.includes('abcdEFGH1234secret') && html.text.includes('mofoline_channel_secret__clear'));
+
+	// stale secret base → 409 without values
+	const staleRev = g.json.fields.mofoline_channel_secret.base;
+	await save('general', { mofoline_channel_secret: { action: 'replace', value: 'second-secret-9999' } });
+	const r409 = await admin.rest('POST', NS + 'general', { changes: { mofoline_channel_secret: { action: 'clear' } }, base: { mofoline_channel_secret: staleRev } });
+	check('clear with stale rev → 409, secret_changed, no value', r409.status === 409 && same(r409.json.data.secret_changed, ['mofoline_channel_secret']) && !r409.text.includes('second-secret') && same(r409.json.data.conflicts, []));
+	const dec2 = await admin.rest('GET', '/g3/v1/decrypt?key=channel_secret');
+	check('409 left the secret in place', dec2.json.value === 'second-secret-9999');
+	const rc = await save('general', { mofoline_channel_secret: { action: 'clear' } });
+	const o2 = await opts();
+	check('clear with current rev → stored empty', rc.status === 200 && o2.mofoline_channel_secret.v === '' && same(rc.json.saved.mofoline_channel_secret, { set: false }));
+}
+
+// ---------- 6. 409 for ordinary fields ----------
+{
+	const g = await admin.rest('GET', NS + 'liff');
+	const stale = g.json.fields.mofoline_liff_id.base;
+	await save('liff', { mofoline_liff_id: 'first-1234' });
+	const r = await admin.rest('POST', NS + 'liff', { changes: { mofoline_liff_id: 'mine-5678' }, base: { mofoline_liff_id: stale } });
+	const o = await opts();
+	check('stale base → 409 with current value', r.status === 409 && r.json.data.conflicts[0].id === 'mofoline_liff_id' && r.json.data.conflicts[0].current === 'first-1234');
+	check('409 wrote nothing', o.mofoline_liff_id.v === 'first-1234');
+	const f = await admin.rest('POST', NS + 'liff', { changes: { mofoline_liff_id: 'mine-5678' }, base: { mofoline_liff_id: stale }, force: ['mofoline_liff_id'] });
+	check('force → 200 and written', f.status === 200 && (await opts()).mofoline_liff_id.v === 'mine-5678');
+}
+
+// ---------- 7. nonce and roles ----------
+{
+	const r = await admin.rest('POST', NS + 'liff', { changes: { mofoline_liff_id: 'no-nonce' }, base: {} }, { nonce: false });
+	check('no X-WP-Nonce → refused', r.status === 401 || r.status === 403, `status ${r.status}`);
+	const anon = new Client();
+	const a = await anon.rest('GET', NS + 'general', undefined, { nonce: false });
+	check('anonymous GET → 401', a.status === 401, `status ${a.status}`);
+	for (const role of ['editor', 'shop_manager', 'subscriber']) {
+		await admin.rest('POST', '/g3/v1/user', { login: 'g3_' + role, role });
+		const c = await new Client().login('g3_' + role, 'g3-pass-123');
+		const gr = await c.rest('GET', NS + 'general');
+		const pr = await c.rest('POST', NS + 'liff', { changes: { mofoline_liff_id: 'by-' + role }, base: {} });
+		check(`${role}: REST GET/POST forbidden`, gr.status === 403 && pr.status === 403, `${gr.status}/${pr.status}`);
+		const fp = await c.form('/wp-admin/admin-post.php', [['action', 'mofoline_save_settings'], ['tab', 'liff'], ['mofoline_liff_id', 'by-' + role]]);
+		check(`${role}: admin-post forbidden`, fp.status === 403 || fp.status === 302 && !fp.location.includes('updated=1'), `status ${fp.status}`);
+	}
+	check('roles changed nothing', (await opts()).mofoline_liff_id.v === 'mine-5678');
+}
+
+// ---------- 8. no-JS: every tab saved untouched → byte-identical ----------
+async function noJs(page, edit) {
+	const html = await admin.req(`/wp-admin/admin.php?page=moksa-for-line-settings&tab=${page}`);
+	let fields = formFields(html.text);
+	if (edit) fields = edit(fields);
+	return admin.form('/wp-admin/admin-post.php', fields);
+}
+{
+	const snap = await opts();
+	for (const page of Object.keys(PAGES)) {
+		const r = await noJs(page);
+		check(`no-JS save untouched ${page} → updated`, r.status === 302 && r.location.includes('updated=1'), r.location);
+	}
+	const after = await opts();
+	const diff = Object.keys(Object.assign({}, snap, after)).filter((k) => !same(snap[k], after[k]));
+	check('no-JS untouched saves: every option byte-identical (value+autoload)', diff.length === 0, diff.join(','));
+
+	// change one value without JS
+	const r = await noJs('advanced', (f) => f.map(([k, v]) => [k, k === 'mofoline_log_retention_days' ? '45' : v]));
+	check('no-JS change written', r.location.includes('updated=1') && (await opts()).mofoline_log_retention_days.v === '45');
+	// invalid change without JS → refused, nothing written
+	const r2 = await noJs('advanced', (f) => f.map(([k, v]) => [k, k === 'mofoline_log_retention_days' ? '-3' : k === 'mofoline_inbox_retention_days' ? '12' : v]));
+	const o = await opts();
+	check('no-JS invalid → refused list, nothing written', r2.location.includes('refused=log_retention_days%3Aout_of_range') || r2.location.includes('refused=log_retention_days:out_of_range'), r2.location);
+	check('no-JS invalid batch wrote nothing', o.mofoline_log_retention_days.v === '45' && (!o.mofoline_inbox_retention_days || o.mofoline_inbox_retention_days.v !== '12'));
+	const shown = await admin.req(r2.location.replace(/^https?:\/\/[^/]+/, ''));
+	check('refused field marked on page with anchor', shown.text.includes('moksa-has-error') && shown.text.includes('href="#moksa-row-log_retention_days"'));
+	// toggle off without JS (unticked box posts nothing)
+	await noJs('general', (f) => f.filter(([k]) => k !== 'mofoline_button_divider'));
+	check('no-JS unticked toggle → stored 0', (await opts()).mofoline_button_divider.v === '0');
+	// secret replace + clear without JS
+	await noJs('pay', (f) => f.map(([k, v]) => [k, k === 'mofoline_pay_channel_secret' ? 'pay-secret-4321' : v]));
+	const dec = await admin.rest('GET', '/g3/v1/decrypt?key=pay_channel_secret');
+	check('no-JS secret replace', dec.json.value === 'pay-secret-4321');
+	const keep = await noJs('pay');
+	const dec2 = await admin.rest('GET', '/g3/v1/decrypt?key=pay_channel_secret');
+	check('no-JS empty secret box keeps it', keep.location.includes('updated=1') && dec2.json.value === 'pay-secret-4321');
+	const htmlPay = await admin.req('/wp-admin/admin.php?page=moksa-for-line-settings&tab=pay');
+	const formPay = formFields(htmlPay.text);
+	await setRaw('mofoline_pay_channel_secret_rev', 'someone-else');
+	const conflicted = await admin.form('/wp-admin/admin-post.php', [...formPay, ['mofoline_pay_channel_secret__clear', '1']]);
+	check('no-JS clear with stale rev → refused as conflict', conflicted.location.includes('pay_channel_secret%3Aconflict') || conflicted.location.includes('pay_channel_secret:conflict'), conflicted.location);
+	const cleared = await noJs('pay', (f) => [...f, ['mofoline_pay_channel_secret__clear', '1']]);
+	check('no-JS clear with current rev', cleared.location.includes('updated=1') && (await opts()).mofoline_pay_channel_secret.v === '');
+}
+
+// ---------- 9. stored values the rules refuse ----------
+{
+	await setRaw('mofoline_button_text_color', 'white');
+	await setRaw('mofoline_messaging_channel_id', 'me@example.com');
+	const page = await admin.req('/wp-admin/admin.php?page=moksa-for-line-settings&tab=general');
+	check('legacy invalid shows hint', page.text.includes('does not meet the current rules'));
+	// no-JS: untouched invalid value does not block
+	const r = await noJs('general', (f) => f.map(([k, v]) => [k, k === 'mofoline_button_text' ? 'Legacy ok' : v]));
+	const o = await opts();
+	check('no-JS other field saves despite legacy invalid', r.location.includes('updated=1') && o.mofoline_button_text.v === 'Legacy ok' && o.mofoline_button_text_color.v === 'white');
+	const rm = await noJs('messaging');
+	check('no-JS untouched messaging (legacy channel id) saves', rm.location.includes('updated=1') && (await opts()).mofoline_messaging_channel_id.v === 'me@example.com');
+	// REST: sending the stored invalid value back counts as untouched
+	const g = await admin.rest('GET', NS + 'general');
+	const rr = await admin.rest('POST', NS + 'general', { changes: { mofoline_button_text_color: 'white', mofoline_button_text: 'REST ok' }, base: { mofoline_button_text_color: g.json.fields.mofoline_button_text_color.base, mofoline_button_text: g.json.fields.mofoline_button_text.base } });
+	const o2 = await opts();
+	check('REST untouched legacy invalid is dropped, other saved', rr.status === 200 && o2.mofoline_button_text.v === 'REST ok' && o2.mofoline_button_text_color.v === 'white', `status ${rr.status}`);
+	// changing it to another invalid value is refused
+	const ri = await admin.rest('POST', NS + 'general', { changes: { mofoline_button_text_color: 'black' }, base: {}, force: ['mofoline_button_text_color'] });
+	check('changing legacy invalid to invalid → 422', ri.status === 422);
+	await setRaw('mofoline_button_text_color', '#FFFFFF');
+	await setRaw('mofoline_messaging_channel_id', '');
+}
+
+// ---------- 10. uppercase colour is not a change ----------
+{
+	await setRaw('mofoline_button_bg_color', '#06C755');
+	const g = await admin.rest('GET', NS + 'general');
+	check('colour handed to the kit in lower case', g.json.fields.mofoline_button_bg_color.value === '#06c755');
+	const r = await noJs('general', (f) => f.map(([k, v]) => [k, k === 'mofoline_button_bg_color' ? '#06c755' : v]));
+	check('lower-case colour from the form leaves #06C755 untouched', r.location.includes('updated=1') && (await opts()).mofoline_button_bg_color.v === '#06C755');
+}
+
+process.exitCode = summary();

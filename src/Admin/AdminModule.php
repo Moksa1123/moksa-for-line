@@ -11,7 +11,6 @@ use Mofoline\Support\Db;
 use Mofoline\Api\MessagingClient;
 use Mofoline\Bot\Ai\Providers;
 use Mofoline\Inbox\Conversations;
-use Mofoline\Support\Migrator;
 use Mofoline\Support\Options;
 use Mofoline\Admin\Ajax;
 
@@ -25,6 +24,8 @@ class AdminModule {
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
 		add_action( 'admin_post_mofoline_save_settings', array( $this, 'save_settings' ) );
+		// On init, not earlier: the screen's sentences need translations loaded.
+		add_action( 'init', array( SettingsFields::class, 'register' ) );
 		add_action( 'admin_notices', array( $this, 'setup_notice' ) );
 		add_action( 'wp_ajax_mofoline_broadcast', array( $this, 'ajax_broadcast' ) );
 		add_action( 'wp_ajax_mofoline_clear_logs', array( $this, 'ajax_clear_logs' ) );
@@ -242,6 +243,7 @@ class AdminModule {
 				'nonce'    => wp_create_nonce( 'mofoline_admin' ),
 				'strings'  => array(
 					'saved'                 => __( 'Saved.', 'moksa-for-line' ),
+					'flexEmpty'             => __( 'Paste the JSON or pick a starting point, and the preview appears here.', 'moksa-for-line' ),
 					'copied'                => __( 'Copied', 'moksa-for-line' ),
 					'templateButton'        => __( 'Button', 'moksa-for-line' ),
 					'templateYes'           => __( 'Yes', 'moksa-for-line' ),
@@ -588,104 +590,80 @@ class AdminModule {
 	// --- Settings ---------------------------------------------------------------------
 
 	/**
-	 * Persist the settings form.
+	 * Save one tab of the settings form when the page is used without its
+	 * script (the script saves over REST instead).
+	 *
+	 * Both paths go through moksa-kit with the same rules: only settings that
+	 * differ from what is stored are checked and written, and if any of them
+	 * is refused nothing is written and the refused settings are marked.
 	 */
 	public function save_settings(): void {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( SettingsFields::CAP ) ) {
 			wp_die( esc_html__( 'You do not have permission to change these settings.', 'moksa-for-line' ), 403 );
 		}
 
 		check_admin_referer( 'mofoline_settings' );
 
-		$tab       = Ajax::key( 'tab', 'general' );
-		$schema    = Options::schema();
-		$submitted = Ajax::fields_typed(
-			'mofoline',
-			static function ( string $field ) use ( $schema ): string {
-				$type = (string) ( $schema[ $field ]['type'] ?? 'string' );
+		$tab = Ajax::key( 'tab', 'general' );
+		$tab = in_array( $tab, SettingsFields::pages(), true ) ? $tab : 'general';
 
-				if ( 'url' === $type ) {
-					return 'url';
-				}
-
-				return 'text' === $type ? 'textarea' : 'text';
-			}
+		$result = SettingsFields::save_form( $tab );
+		$args   = array(
+			'page' => self::SLUG . '-settings',
+			'tab'  => $tab,
 		);
 
-		foreach ( $submitted as $key => $value ) {
-			if ( ! isset( $schema[ $key ] ) || 'db_version' === $key ) {
-				continue;
-			}
-
-			// An untouched secret field posts back the mask, which must not
-			// overwrite the real credential.
-			if ( ! empty( $schema[ $key ]['secret'] ) && ( '' === $value || false !== strpos( (string) $value, "\xE2\x80\xA2" ) ) ) {
-				continue;
-			}
-
-			Options::set( $key, $value );
-		}
-
-		// Unchecked checkboxes are absent from the POST, so every boolean on
-		// the submitted tab is explicitly set to false when missing.
-		foreach ( Ajax::keys( 'mofoline_booleans' ) as $key ) {
-			if ( isset( $schema[ $key ] ) && 'bool' === $schema[ $key ]['type'] && ! isset( $submitted[ $key ] ) ) {
-				Options::set( $key, false );
-			}
-		}
-
-		// Order status checkboxes are a list rather than a single value, so
-		// they are handled outside the schema loop. An empty submission on the
-		// WooCommerce tab means "notify on nothing", which is a real choice.
-		if ( 'woo' === $tab ) {
-			Options::set( 'woo_notify_statuses', Ajax::keys( 'mofoline_woo_statuses' ) );
-		}
-
-		// The role for new accounts is chosen from a list of harmless roles;
-		// a value from outside that list -- an old setting, or a hand-made
-		// request -- falls back to the least a role can be.
-		if ( isset( $submitted['new_user_role'] ) && ! isset( \Mofoline\Login\LoginModule::registration_roles()[ (string) $submitted['new_user_role'] ] ) ) {
-			Options::set( 'new_user_role', 'subscriber' );
-		}
-
-		// A LINE channel id is a ten digit number. Anything else is a mistake --
-		// most often a browser autofilling an email address into the field
-		// because it sits next to a password input. Storing it would produce a
-		// login failure whose message points nowhere near the cause.
-		$warnings = array();
-
-		foreach ( array( 'channel_id', 'messaging_channel_id', 'pay_channel_id' ) as $id_key ) {
-			$value = (string) Options::get( $id_key );
-
-			if ( '' !== $value && ! preg_match( '/^\d{7,15}$/', $value ) ) {
-				$warnings[] = $id_key;
-			}
-		}
-
-		if ( $warnings ) {
-			set_transient( 'mofoline_settings_warning', $warnings, 60 );
+		if ( is_wp_error( $result ) ) {
+			$args['refused'] = self::refused_list( $result );
 		} else {
-			delete_transient( 'mofoline_settings_warning' );
+			$args['updated'] = 1;
 		}
 
-		Options::flush_cache();
-
-		// A changed messaging secret invalidates any cached token.
-		\Mofoline\Api\TokenManager::forget();
-
-		Migrator::maybe_upgrade();
-
-		wp_safe_redirect(
-			add_query_arg(
-				array(
-					'page'    => self::SLUG . '-settings',
-					'tab'     => $tab,
-					'updated' => 1,
-				),
-				admin_url( 'admin.php' )
-			)
-		);
+		wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php' ) ) );
 		exit;
+	}
+
+	/**
+	 * The refused settings of a failed save, as "key:code,key:code" for the
+	 * address the form returns to.
+	 *
+	 * @param \WP_Error $error Error from moksa-kit.
+	 */
+	private static function refused_list( \WP_Error $error ): string {
+		$data    = (array) $error->get_error_data();
+		$refused = array();
+
+		foreach ( (array) ( $data['errors'] ?? array() ) as $id => $code ) {
+			$refused[ (string) $id ] = sanitize_key( (string) $code );
+		}
+
+		foreach ( (array) ( $data['conflicts'] ?? array() ) as $conflict ) {
+			if ( is_array( $conflict ) && isset( $conflict['id'] ) ) {
+				$refused[ (string) $conflict['id'] ] = 'conflict';
+			}
+		}
+
+		foreach ( (array) ( $data['secret_changed'] ?? array() ) as $id ) {
+			$refused[ (string) $id ] = 'conflict';
+		}
+
+		if ( isset( $data['field'] ) ) {
+			$refused[ (string) $data['field'] ] = 'bad_format';
+		}
+
+		$parts = array();
+
+		foreach ( $refused as $id => $code ) {
+			$key = SettingsFields::key( $id );
+
+			if ( '' !== $key ) {
+				$parts[] = $key . ':' . $code;
+			}
+		}
+
+		// A request refused as a whole (no permission, unknown screen) still
+		// reports as refused rather than as saved.
+		return $parts ? implode( ',', $parts ) : 'form:bad_format';
 	}
 
 	// --- Broadcast -------------------------------------------------------------------------

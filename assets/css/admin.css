@@ -2,8 +2,21 @@
  * Admin styles for the LINE screens.
  */
 
+/*
+ * LINE green as the accent of the shared settings layer (moksa-kit), on the
+ * LINE screens only. Plain #06c755 behind white text reads at about 2.3:1, so
+ * it is kept for decoration (borders, bars, dots); anything carrying text or
+ * a small icon uses the darker shade, about 5.5:1 against white.
+ */
+.moksa-screen--line {
+	--moksa-accent: #06c755;
+	--moksa-accent-strong: #037a35;
+	--moksa-accent-soft: #e6f9ee;
+}
+
 .mofoline-wrap {
 	--moksa-green: #06c755;
+	--moksa-green-strong: #037a35;
 	--moksa-border: #dcdcde;
 	--moksa-muted: #646970;
 	/* One ceiling for every form control on these screens. See below. */
@@ -208,7 +221,7 @@
 
 .moksa-checklist__item--done::before {
 	content: "\f147";
-	color: var(--moksa-green);
+	color: var(--moksa-green-strong);
 }
 
 .moksa-checklist__item--todo::before {
@@ -1514,6 +1527,32 @@
 	color: #5b4708;
 }
 
+/* A refused setting is usually also an unsaved one; the error bar wins. */
+.moksa-screen--line form[data-moksa-ready] .moksa-has-error {
+	box-shadow: inset 3px 0 0 var(--moksa-danger, #b32d2e);
+}
+
+.moksa-flex-preview__empty {
+	color: var(--moksa-muted);
+	padding: 12px;
+	margin: 0;
+}
+
+.moksa-secret-state,
+.moksa-secret-clear {
+	margin: 6px 0 0;
+}
+
+.moksa-secret-clear .description {
+	display: block;
+	margin-top: 2px;
+}
+
+.moksa-refused ul {
+	margin: 0 0 8px 18px;
+	list-style: disc;
+}
+
 .moksa-flex-preview__error {
 	color: #a02222;
 	padding: 12px;
@@ -1926,8 +1965,8 @@ input[type="color"] {
 }
 
 .moksa-params .moksa-param__key.is-copied {
-	border-color: var(--moksa-green);
-	background: var(--moksa-green);
+	border-color: var(--moksa-green-strong);
+	background: var(--moksa-green-strong);
 }
 
 .moksa-params .moksa-param__key.is-copied code,

@@ -7,6 +7,7 @@
 
 use Mofoline\Admin\Ajax;
 use Mofoline\Admin\AdminModule;
+use Mofoline\Admin\SettingsFields;
 use Mofoline\Bot\Ai\Providers;
 use Mofoline\Frontend\ShortcodeModule;
 use Mofoline\Login\LoginModule;
@@ -34,8 +35,85 @@ defined( 'ABSPATH' ) || exit;
 	$current = Ajax::query_key( 'tab', 'general' );
 	$current = isset( $tabs[ $current ] ) ? $current : 'general';
 
+	// Settings the last save refused ("key:code,key:code" in the address the
+	// form returns to), and settings whose stored value the current rules
+	// would refuse. Neither is rewritten; the rows only say so.
+	$refused = array();
+
+	foreach ( array_filter( explode( ',', Ajax::query_text( 'refused' ) ) ) as $refused_item ) {
+		$refused_parts = explode( ':', $refused_item, 2 );
+
+		if ( 2 === count( $refused_parts ) ) {
+			$refused[ sanitize_key( $refused_parts[0] ) ] = sanitize_key( $refused_parts[1] );
+		}
+	}
+
+	$invalid  = SettingsFields::invalid_stored( $current );
+	$messages = SettingsFields::error_messages();
+	$names    = SettingsFields::labels();
+
+	/**
+	 * Attributes of a settings row: the anchor the "not saved" notice links
+	 * to, and the optional "otherkey=value" condition.
+	 *
+	 * @param string $key  Option key.
+	 * @param string $when Optional "otherkey=value" condition.
+	 */
+	$row_attrs = function ( $key, $when = '' ) {
+		printf(
+			' id="moksa-row-%1$s"%2$s',
+			esc_attr( $key ),
+			'' !== $when ? ' data-moksa-visible-when="' . esc_attr( $when ) . '"' : ''
+		);
+	};
+
+	/**
+	 * Open the cell moksa-kit marks for a setting: it puts the "unsaved" bar
+	 * and any error message in here, and names the setting by the hidden
+	 * label when it asks about a conflict.
+	 *
+	 * @param string $key   Option key.
+	 * @param string $label Setting name.
+	 * @param string $tag   Element to open (td, or label for a setting
+	 *                      sharing a row with others).
+	 */
+	$cell = function ( $key, $label, $tag = 'td' ) use ( $refused ) {
+		printf(
+			'<%1$s data-moksa-field="%2$s"%3$s><span hidden data-moksa-label>%4$s</span>',
+			tag_escape( $tag ),
+			esc_attr( SettingsFields::id( $key ) ),
+			isset( $refused[ $key ] ) ? ' class="moksa-has-error"' : '',
+			esc_html( $label )
+		);
+	};
+
+	/**
+	 * Why a row is marked: refused by the last save, or a stored value the
+	 * rules no longer accept (kept as it is until it is changed).
+	 *
+	 * @param string $key Option key.
+	 */
+	$state = function ( $key ) use ( $refused, $invalid, $messages ) {
+		if ( isset( $refused[ $key ] ) ) {
+			$code = $refused[ $key ];
+			printf(
+				'<p class="moksa-field-error" role="alert">%s</p>',
+				esc_html( $messages[ $code ] ?? $messages['bad_format'] )
+			);
+		} elseif ( isset( $invalid[ $key ] ) ) {
+			printf(
+				'<p class="description moksa-warning">%s</p>',
+				esc_html__( 'The value stored here does not meet the current rules. It is kept as it is, and saving other settings still works; change it to fix it.', 'moksa-for-line' )
+			);
+		}
+	};
+
 	/**
 	 * Render a text field.
+	 *
+	 * A credential is never put back into the page: the box is empty, the
+	 * row says whether one is stored (and its last four characters), and an
+	 * empty box keeps it. "Clear" removes it, with a line on what stops.
 	 *
 	 * @param string $key   Option key.
 	 * @param string $label Field label.
@@ -46,17 +124,19 @@ defined( 'ABSPATH' ) || exit;
 	 *                      field nobody can act on yet is not offered as if they
 	 *                      could.
 	 */
-	$field = function ( $key, $label, $help = '', $type = 'text', $when = '' ) {
+	$field = function ( $key, $label, $help = '', $type = 'text', $when = '' ) use ( $row_attrs, $cell, $state ) {
 		$schema = Options::schema();
 		$secret = ! empty( $schema[ $key ]['secret'] );
-		$value  = $secret ? Options::mask( $key ) : (string) Options::get( $key );
+		$id     = SettingsFields::id( $key );
+		$value  = $secret ? '' : (string) Options::get( $key );
+		$mask   = $secret ? Options::mask( $key ) : '';
 		?>
-		<tr<?php echo '' !== $when ? ' data-moksa-visible-when="' . esc_attr( $when ) . '"' : ''; ?>>
+		<tr<?php $row_attrs( $key, $when ); ?>>
 			<th scope="row"><label for="moksa-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></th>
-			<td>
+			<?php $cell( $key, $label ); ?>
 				<input type="<?php echo esc_attr( $type ); ?>"
 					id="moksa-<?php echo esc_attr( $key ); ?>"
-					name="mofoline[<?php echo esc_attr( $key ); ?>]"
+					name="<?php echo esc_attr( $id ); ?>"
 					value="<?php echo esc_attr( $value ); ?>"
 					class="regular-text"
 					<?php
@@ -66,6 +146,30 @@ defined( 'ABSPATH' ) || exit;
 					?>
 					autocomplete="<?php echo $secret ? 'new-password' : 'off'; ?>"
 					<?php echo $secret ? 'placeholder="' . esc_attr__( 'Leave unchanged to keep the stored value', 'moksa-for-line' ) . '"' : ''; ?> />
+				<?php if ( $secret ) : ?>
+					<input type="hidden" name="<?php echo esc_attr( $id . '__rev' ); ?>" value="<?php echo esc_attr( SettingsFields::secret_rev( $key ) ); ?>" />
+					<?php if ( '' !== $mask ) : ?>
+						<p class="moksa-secret-state">
+							<?php
+							printf(
+								/* translators: %s: the stored credential, all but its last four characters hidden. */
+								esc_html__( 'Stored: %s', 'moksa-for-line' ),
+								'<code>' . esc_html( $mask ) . '</code>'
+							);
+							?>
+						</p>
+						<p class="moksa-secret-clear">
+							<label>
+								<input type="checkbox" name="<?php echo esc_attr( $id . '__clear' ); ?>" value="1" />
+								<?php esc_html_e( 'Clear the stored value', 'moksa-for-line' ); ?>
+							</label>
+							<span class="description"><?php echo esc_html( SettingsFields::clear_effect( $key ) ); ?></span>
+						</p>
+					<?php else : ?>
+						<p class="moksa-secret-state"><?php esc_html_e( 'Not set yet.', 'moksa-for-line' ); ?></p>
+					<?php endif; ?>
+				<?php endif; ?>
+				<?php $state( $key ); ?>
 				<?php if ( '' !== $help ) : ?>
 					<p class="description"><?php echo wp_kses_post( $help ); ?></p>
 				<?php endif; ?>
@@ -78,20 +182,20 @@ defined( 'ABSPATH' ) || exit;
 	 * Render a checkbox.
 	 *
 	 * @param string $key   Option key.
-	 * @param string $label Field label.
-	 * @param string $help  Help text.
+	 * @param string $label Row label.
+	 * @param string $help  Checkbox caption.
 	 */
-	$checkbox = function ( $key, $label, $help = '' ) {
+	$checkbox = function ( $key, $label, $help = '' ) use ( $row_attrs, $cell, $state ) {
 		?>
-		<tr>
+		<tr<?php $row_attrs( $key ); ?>>
 			<th scope="row"><?php echo esc_html( $label ); ?></th>
-			<td>
-				<input type="hidden" name="mofoline_booleans[]" value="<?php echo esc_attr( $key ); ?>" />
+			<?php $cell( $key, $label ); ?>
 				<label>
-					<input type="checkbox" name="mofoline[<?php echo esc_attr( $key ); ?>]" value="1"
+					<input type="checkbox" name="<?php echo esc_attr( SettingsFields::id( $key ) ); ?>" value="yes"
 						<?php checked( (bool) Options::get( $key ) ); ?> />
 					<?php echo esc_html( $help ); ?>
 				</label>
+				<?php $state( $key ); ?>
 			</td>
 		</tr>
 		<?php
@@ -102,22 +206,23 @@ defined( 'ABSPATH' ) || exit;
 	 *
 	 * @param string $key     Option key.
 	 * @param string $label   Field label.
-	 * @param array  $choices value => label.
+	 * @param array  $choices Value => label.
 	 * @param string $help    Help text.
 	 */
-	$select = function ( $key, $label, $choices, $help = '' ) {
+	$select = function ( $key, $label, $choices, $help = '' ) use ( $row_attrs, $cell, $state ) {
 		$value = (string) Options::get( $key );
 		?>
-		<tr>
+		<tr<?php $row_attrs( $key ); ?>>
 			<th scope="row"><label for="moksa-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></label></th>
-			<td>
-				<select id="moksa-<?php echo esc_attr( $key ); ?>" name="mofoline[<?php echo esc_attr( $key ); ?>]">
+			<?php $cell( $key, $label ); ?>
+				<select id="moksa-<?php echo esc_attr( $key ); ?>" name="<?php echo esc_attr( SettingsFields::id( $key ) ); ?>">
 					<?php foreach ( $choices as $choice_value => $choice_label ) : ?>
 						<option value="<?php echo esc_attr( $choice_value ); ?>" <?php selected( $value, (string) $choice_value ); ?>>
 							<?php echo esc_html( $choice_label ); ?>
 						</option>
 					<?php endforeach; ?>
 				</select>
+				<?php $state( $key ); ?>
 				<?php if ( '' !== $help ) : ?>
 					<p class="description"><?php echo wp_kses_post( $help ); ?></p>
 				<?php endif; ?>
@@ -126,44 +231,28 @@ defined( 'ABSPATH' ) || exit;
 		<?php
 	};
 	?>
-	<div class="wrap mofoline-wrap">
+	<div class="wrap mofoline-wrap moksa-screen moksa-screen--line">
 		<h1><?php esc_html_e( 'LINE settings', 'moksa-for-line' ); ?></h1>
 
 		<?php if ( Ajax::query_flag( 'updated' ) ) : ?>
 			<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Settings saved.', 'moksa-for-line' ); ?></p></div>
 		<?php endif; ?>
 
-		<?php
-		$warnings = get_transient( 'mofoline_settings_warning' );
-
-		if ( is_array( $warnings ) && $warnings ) :
-			$names = array(
-				'channel_id'           => __( 'LINE Login Channel ID', 'moksa-for-line' ),
-				'messaging_channel_id' => __( 'Messaging API Channel ID', 'moksa-for-line' ),
-				'pay_channel_id'       => __( 'LINE Pay Channel ID', 'moksa-for-line' ),
-			);
-
-			$labels = array();
-
-			foreach ( $warnings as $warning_key ) {
-				$labels[] = isset( $names[ $warning_key ] ) ? $names[ $warning_key ] : $warning_key;
-			}
-			?>
-			<div class="notice notice-warning">
-				<p>
-					<?php
-					printf(
-						/* translators: %s: comma-separated list of field names. */
-						esc_html__( 'This does not look like a channel ID: %s. A LINE channel ID is a number, usually ten digits. If your browser filled this in for you, clear it and paste the value from the LINE Developers Console.', 'moksa-for-line' ),
-						esc_html( implode( ', ', $labels ) )
-					);
-					?>
-				</p>
+		<?php if ( $refused ) : ?>
+			<div class="notice notice-error moksa-refused" role="alert">
+				<p><?php esc_html_e( 'Nothing was saved. These settings were not accepted:', 'moksa-for-line' ); ?></p>
+				<ul>
+					<?php foreach ( $refused as $refused_key => $refused_code ) : ?>
+						<li>
+							<?php if ( isset( $names[ $refused_key ] ) ) : ?>
+								<a href="#moksa-row-<?php echo esc_attr( $refused_key ); ?>"><?php echo esc_html( $names[ $refused_key ] ); ?></a>
+							<?php endif; ?>
+							<?php echo esc_html( $messages[ $refused_code ] ?? $messages['bad_format'] ); ?>
+						</li>
+					<?php endforeach; ?>
+				</ul>
 			</div>
-			<?php
-			delete_transient( 'mofoline_settings_warning' );
-		endif;
-		?>
+		<?php endif; ?>
 
 		<nav class="nav-tab-wrapper">
 			<?php foreach ( $tabs as $slug => $label ) : ?>
@@ -174,7 +263,7 @@ defined( 'ABSPATH' ) || exit;
 			<?php endforeach; ?>
 		</nav>
 
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" autocomplete="off">
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" autocomplete="off" data-moksa-screen="<?php echo esc_attr( SettingsFields::KIT_ID ); ?>">
 			<?php wp_nonce_field( 'mofoline_settings' ); ?>
 			<input type="hidden" name="action" value="mofoline_save_settings" />
 			<input type="hidden" name="tab" value="<?php echo esc_attr( $current ); ?>" />
@@ -267,9 +356,9 @@ defined( 'ABSPATH' ) || exit;
 					$is_listed = '' !== $destination && isset( $choices[ $destination ] );
 					$mode      = '' === $destination ? 'back' : ( $is_listed ? 'page' : 'custom' );
 					?>
-					<tr>
+					<tr<?php $row_attrs( 'login_redirect' ); ?>>
 						<th scope="row"><label for="moksa-login-destination"><?php esc_html_e( 'Default destination', 'moksa-for-line' ); ?></label></th>
-						<td>
+						<?php $cell( 'login_redirect', __( 'Default destination', 'moksa-for-line' ) ); ?>
 							<select id="moksa-login-destination" class="widefat" data-moksa-destination>
 								<option value="back" <?php selected( $mode, 'back' ); ?>><?php esc_html_e( 'Back to the page they came from', 'moksa-for-line' ); ?></option>
 								<?php foreach ( $choices as $choice_url => $choice_label ) : ?>
@@ -284,10 +373,11 @@ defined( 'ABSPATH' ) || exit;
 
 							<p data-moksa-destination-custom<?php echo 'custom' === $mode ? '' : ' hidden'; ?>>
 								<label for="moksa-login_redirect" class="screen-reader-text"><?php esc_html_e( 'Address to send people to', 'moksa-for-line' ); ?></label>
-								<input type="url" id="moksa-login_redirect" name="mofoline[login_redirect]"
+								<input type="url" id="moksa-login_redirect" name="<?php echo esc_attr( SettingsFields::id( 'login_redirect' ) ); ?>"
 									value="<?php echo esc_attr( $destination ); ?>" class="widefat"
 									placeholder="https://" autocomplete="off" data-moksa-destination-url />
 							</p>
+							<?php $state( 'login_redirect' ); ?>
 						</td>
 					</tr>
 
@@ -413,10 +503,11 @@ defined( 'ABSPATH' ) || exit;
 					);
 					$field( 'bot_basic_id', __( 'Official account ID', 'moksa-for-line' ), __( 'For example @moksa. Used by the add-friend shortcode.', 'moksa-for-line' ) );
 					?>
-					<tr>
+					<tr<?php $row_attrs( 'greeting_message' ); ?>>
 						<th scope="row"><label for="moksa-greeting_message"><?php esc_html_e( 'Greeting message', 'moksa-for-line' ); ?></label></th>
-						<td>
-							<textarea id="moksa-greeting_message" name="mofoline[greeting_message]" rows="4" class="large-text"><?php echo esc_textarea( (string) Options::get( 'greeting_message' ) ); ?></textarea>
+						<?php $cell( 'greeting_message', __( 'Greeting message', 'moksa-for-line' ) ); ?>
+							<textarea id="moksa-greeting_message" name="<?php echo esc_attr( SettingsFields::id( 'greeting_message' ) ); ?>" rows="4" class="large-text"><?php echo esc_textarea( (string) Options::get( 'greeting_message' ) ); ?></textarea>
+							<?php $state( 'greeting_message' ); ?>
 							<p class="description"><?php esc_html_e( 'Sent when someone adds the account. You can use {display_name}, {site_name} and {site_url}.', 'moksa-for-line' ); ?></p>
 						</td>
 					</tr>
@@ -529,20 +620,21 @@ defined( 'ABSPATH' ) || exit;
 					<?php
 					$checkbox( 'woo_notify', __( 'Order notifications', 'moksa-for-line' ), __( 'Message the customer in LINE when their order status changes', 'moksa-for-line' ) );
 					?>
-					<tr>
+					<tr<?php $row_attrs( 'woo_notify_statuses' ); ?>>
 						<th scope="row"><?php esc_html_e( 'Notify on', 'moksa-for-line' ); ?></th>
-						<td>
+						<?php $cell( 'woo_notify_statuses', __( 'Notify on', 'moksa-for-line' ) ); ?>
 							<?php
 							$selected_statuses = (array) Options::get( 'woo_notify_statuses' );
 
 							foreach ( \Mofoline\Woo\WooModule::statuses() as $slug => $label ) :
 								?>
 								<label class="moksa-inline-check">
-									<input type="checkbox" name="mofoline_woo_statuses[]" value="<?php echo esc_attr( $slug ); ?>"
+									<input type="checkbox" name="<?php echo esc_attr( SettingsFields::id( 'woo_notify_statuses' ) ); ?>[]" value="<?php echo esc_attr( $slug ); ?>"
 										<?php checked( in_array( $slug, $selected_statuses, true ) ); ?> />
 									<?php echo esc_html( $label ); ?>
 								</label>
 							<?php endforeach; ?>
+							<?php $state( 'woo_notify_statuses' ); ?>
 							<p class="description">
 								<?php esc_html_e( 'Each notification is a push message and is billed. The customer only hears about a given order and status once, however many times the status is set.', 'moksa-for-line' ); ?>
 							</p>
@@ -567,12 +659,13 @@ defined( 'ABSPATH' ) || exit;
 					$field( 'woo_notify_delay', __( 'Delay before sending', 'moksa-for-line' ), __( 'Seconds. Useful when another plugin adjusts the order right after the status changes. 0 sends immediately.', 'moksa-for-line' ), 'number' );
 					$checkbox( 'woo_wait_for_tracking', __( 'Wait for tracking', 'moksa-for-line' ), __( 'Hold the shipping notification until the tracking number appears', 'moksa-for-line' ) );
 					?>
-					<tr>
+					<tr id="moksa-row-woo_tracking_status">
 						<th scope="row"><?php esc_html_e( 'Tracking wait', 'moksa-for-line' ); ?></th>
 						<td>
-							<label>
+							<span id="moksa-row-woo_tracking_delay"></span><span id="moksa-row-woo_tracking_retries"></span>
+							<?php $cell( 'woo_tracking_status', __( 'On status', 'moksa-for-line' ), 'label' ); ?>
 								<?php esc_html_e( 'On status', 'moksa-for-line' ); ?>
-								<select name="mofoline[woo_tracking_status]">
+								<select name="<?php echo esc_attr( SettingsFields::id( 'woo_tracking_status' ) ); ?>">
 									<?php foreach ( \Mofoline\Woo\NotifyTemplates::order_statuses() as $slug => $label ) : ?>
 										<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( (string) Options::get( 'woo_tracking_status' ), $slug ); ?>>
 											<?php echo esc_html( $label ); ?>
@@ -580,18 +673,23 @@ defined( 'ABSPATH' ) || exit;
 									<?php endforeach; ?>
 								</select>
 							</label>
-							<label>
+							<?php $cell( 'woo_tracking_delay', __( 'check every', 'moksa-for-line' ), 'label' ); ?>
 								<?php esc_html_e( 'check every', 'moksa-for-line' ); ?>
-								<input type="number" name="mofoline[woo_tracking_delay]" class="small-text"
+								<input type="number" name="<?php echo esc_attr( SettingsFields::id( 'woo_tracking_delay' ) ); ?>" class="small-text"
 									value="<?php echo esc_attr( (string) Options::get( 'woo_tracking_delay' ) ); ?>" />
 								<?php esc_html_e( 'seconds,', 'moksa-for-line' ); ?>
 							</label>
-							<label>
+							<?php $cell( 'woo_tracking_retries', __( 'up to', 'moksa-for-line' ), 'label' ); ?>
 								<?php esc_html_e( 'up to', 'moksa-for-line' ); ?>
-								<input type="number" name="mofoline[woo_tracking_retries]" class="small-text"
+								<input type="number" name="<?php echo esc_attr( SettingsFields::id( 'woo_tracking_retries' ) ); ?>" class="small-text"
 									value="<?php echo esc_attr( (string) Options::get( 'woo_tracking_retries' ) ); ?>" />
 								<?php esc_html_e( 'times', 'moksa-for-line' ); ?>
 							</label>
+							<?php
+							$state( 'woo_tracking_status' );
+							$state( 'woo_tracking_delay' );
+							$state( 'woo_tracking_retries' );
+							?>
 							<p class="description">
 								<?php esc_html_e( 'Tracking numbers are read from ECPay, RY Tools, Advanced Shipment Tracking and WooCommerce Shipment Tracking. After the last attempt the notification is sent anyway, without the number.', 'moksa-for-line' ); ?>
 							</p>

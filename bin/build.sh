@@ -31,6 +31,7 @@ INCLUDE_DIRS=(
 	"views"
 	"assets"
 	"languages"
+	"lib"
 )
 
 version_from_header() {

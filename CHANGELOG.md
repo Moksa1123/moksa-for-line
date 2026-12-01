@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0
+
+* Settings screen on moksa-kit 1.2.1 (`lib/moksa-kit`, bundled; newest copy on the site runs). REST `GET/POST /mofoline/v1/settings/{tab}` (manage_options, X-WP-Nonce); the classic admin-post form stays and goes through the same `Screen::save()`.
+* `Admin\SettingsFields` describes the seven tabs to the kit from `Options::schema()` and reads/writes through `Options` (store_get / store_set), so option names, stored format ('1'/'0', JSON lists, encrypted credentials) and autoload=false are unchanged. Not on the screen and not writable through it: db_version, ai_fallback_only, pay_capture.
+* Only changed settings are checked and written (REST and form); any refused value stops the whole save (422, or `refused=` on the form) and is marked; versions per setting give 409 instead of overwriting. Stored values the rules refuse are kept and flagged.
+* Form field names are the option names (`mofoline_channel_id`), toggles post `yes`; `mofoline_booleans[]` and `mofoline_woo_statuses[]` are gone.
+* Channel IDs: 7-15 digits when changed (replaces the after-save warning transient). ai_max_chars 1-5000, other numbers >= 0, colours hex.
+* Credentials: empty box keeps, `<id>__clear` clears (also version-checked); version tokens `mofoline_<key>_rev` (autoload=false, removed on uninstall).
+* `.moksa-screen--line` sets the kit accent to LINE green (#037a35 where text sits on it).
+* Flex editor: blank JSON shows a hint, not "Unexpected end of JSON input" (tests/flex-empty-preview.mjs).
+
 ## 1.3.0
 
 * Minimum requirements: WordPress 7.0 and PHP 8.2 (readme, main file header, phpcs minimum_supported_wp_version 7.0; testVersion was already 8.2-). Sites below either are not offered this update.

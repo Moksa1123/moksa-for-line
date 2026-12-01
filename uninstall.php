@@ -39,6 +39,14 @@ $mofoline_options = array_merge(
 	array( 'mofoline_account_endpoint', 'mofoline_liff_page_id', 'mofoline_member_index', 'mofoline_member_rewrite', 'mofoline_upgrading', 'mofoline_pay_raw_slim', 'woocommerce_mofoline_pay_settings' )
 );
 
+// Each credential's version token, which the settings screen keeps beside it
+// so two people replacing the same key do not overwrite each other unseen.
+foreach ( array_keys( Mofoline\Support\Options::schema() ) as $mofoline_key ) {
+	if ( ! empty( Mofoline\Support\Options::schema()[ $mofoline_key ]['secret'] ) ) {
+		$mofoline_options[] = Mofoline\Support\Options::PREFIX . $mofoline_key . '_rev';
+	}
+}
+
 foreach ( array_unique( $mofoline_options ) as $mofoline_option ) {
 	delete_option( $mofoline_option );
 }

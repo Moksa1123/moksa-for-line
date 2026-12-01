@@ -4,7 +4,7 @@ Tags: line, line login, line pay, chatbot, woocommerce
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -137,6 +137,15 @@ Fixes LINE Pay payments that could be marked paid without being captured, or cha
 First release. If you previously ran the Moksa LINE Login plugin, this imports its settings and data automatically on activation; deactivate that plugin afterwards so the two are not both answering the same webhook.
 
 == Changelog ==
+
+= 1.4.0 =
+
+* The settings screen saves without reloading and sends only the settings you changed. A setting someone else changed after you opened the page is not overwritten: you are shown both values and choose.
+* If a changed value is not accepted, nothing is saved and the setting is marked with the reason. A stored value that no longer fits the rules is left as it is and does not stop other settings from saving.
+* A LINE channel ID must be a number of 7 to 15 digits when it is changed. Browsers that fill an email address into the field no longer get it saved.
+* Stored keys and tokens show as "Stored" with their last four characters, and each has a "Clear" box that says what stops working without it.
+* The settings screen still works without JavaScript, with the same checks.
+* Flex messages: a blank editor shows a hint instead of a JSON error.
 
 = 1.3.0 =
 

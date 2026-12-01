@@ -5017,3 +5017,146 @@ msgstr "否"
 #: views/users.php:92
 msgid "Not linked"
 msgstr "未連結"
+
+#: src/Admin/SettingsFields.php
+msgid "Paste the JSON or pick a starting point, and the preview appears here."
+msgstr "貼上 JSON 或選一個起始範本，這裡就會出現預覽。"
+
+#: src/Admin/SettingsFields.php
+msgid "Signing in with LINE stops working until a new secret is saved."
+msgstr "清除後無法用 LINE 登入，直到存入新的 Channel secret。"
+
+#: src/Admin/SettingsFields.php
+msgid "Incoming messages can no longer be verified, so the bot stops answering and the inbox stops receiving."
+msgstr "清除後無法驗證收到的訊息，機器人會停止回覆，收件匣也收不到新訊息。"
+
+#: src/Admin/SettingsFields.php
+msgid "Messages sent with the long-lived token stop: replies, broadcasts and order notifications, unless short-lived tokens are selected above."
+msgstr "清除後，用長效權杖送出的訊息都會停止（回覆、群發、訂單通知），除非上方改選短效權杖。"
+
+#: src/Admin/SettingsFields.php
+msgid "LINE Pay stops taking payments until a new secret is saved."
+msgstr "清除後 LINE Pay 無法收款，直到存入新的 Channel secret。"
+
+#: src/Admin/SettingsFields.php
+msgid "Settings saved. Reload the page to see every change."
+msgstr "設定已儲存，重新整理頁面才會看到全部變更。"
+
+#: src/Admin/SettingsFields.php
+msgid "Reload"
+msgstr "重新整理"
+
+#: src/Admin/SettingsFields.php
+msgid "1 unsaved change"
+msgstr "1 項未儲存"
+
+#: src/Admin/SettingsFields.php
+#, php-format
+msgid "%d unsaved changes"
+msgstr "%d 項未儲存"
+
+#: src/Admin/SettingsFields.php
+msgid "Some values were not accepted. Check the highlighted settings; nothing was saved."
+msgstr "有些值不符合規則，請看標示的欄位；這次什麼都沒有儲存。"
+
+#: src/Admin/SettingsFields.php
+msgid "These settings were changed by someone else"
+msgstr "這些設定剛被別人改過"
+
+#: src/Admin/SettingsFields.php
+msgid "They were saved after you opened this page. Nothing has been saved yet."
+msgstr "在你開啟這頁之後，有人存了新的值。你的變更還沒儲存。"
+
+#: src/Admin/SettingsFields.php
+msgid "now saved as:"
+msgstr "目前存的是："
+
+#: src/Admin/SettingsFields.php
+msgid "On"
+msgstr "開"
+
+#: src/Admin/SettingsFields.php
+msgid "(empty)"
+msgstr "（空白）"
+
+#: src/Admin/SettingsFields.php
+msgid "replaced by someone else"
+msgstr "已被別人換過"
+
+#: src/Admin/SettingsFields.php
+msgid "Keep my changes"
+msgstr "用我的覆蓋"
+
+#: src/Admin/SettingsFields.php
+msgid "Use the saved values"
+msgstr "改用目前存的值"
+
+#: src/Admin/SettingsFields.php
+msgid "Your login has expired. Log in again, then save; your changes are still on this page."
+msgstr "登入已過期，請重新登入後再儲存；你的變更還留在這頁。"
+
+#: src/Admin/SettingsFields.php
+msgid "Could not save. Check your connection and try again."
+msgstr "無法儲存，請檢查網路後再試一次。"
+
+#: src/Admin/SettingsFields.php
+msgid "Try again"
+msgstr "再試一次"
+
+#: src/Admin/SettingsFields.php
+#, php-format
+msgid "Saved · %s"
+msgstr "已儲存 · %s"
+
+#: src/Admin/SettingsFields.php
+msgid "Loading…"
+msgstr "載入中…"
+
+#: src/Admin/SettingsFields.php
+msgid "Could not load this section."
+msgstr "這個區塊載入失敗。"
+
+#: src/Admin/SettingsFields.php
+msgid "This setting cannot be empty."
+msgstr "這個設定不能空白。"
+
+#: src/Admin/SettingsFields.php
+msgid "Choose one of the listed options."
+msgstr "請從清單裡選一個。"
+
+#: src/Admin/SettingsFields.php
+msgid "The value is out of the allowed range."
+msgstr "數值超出允許範圍。"
+
+#: src/Admin/SettingsFields.php
+msgid "The value is too long."
+msgstr "內容太長。"
+
+#: src/Admin/SettingsFields.php
+msgid "The value is not in a valid format."
+msgstr "格式不正確。"
+
+#: src/Admin/SettingsFields.php
+msgid "Someone else changed this after you opened the page. Nothing was saved; check it and save again."
+msgstr "你開啟這頁之後，有人改了這一項。這次什麼都沒有儲存，請確認後再存一次。"
+
+#: src/Admin/SettingsFields.php
+msgid "The value stored here does not meet the current rules. It is kept as it is, and saving other settings still works; change it to fix it."
+msgstr "這裡目前存的值不符合現在的規則。它會保持原樣，不影響儲存其他設定；改掉它就好。"
+
+#: src/Admin/SettingsFields.php
+#, php-format
+msgid "Stored: %s"
+msgstr "已儲存：%s"
+
+#: src/Admin/SettingsFields.php
+msgid "Clear the stored value"
+msgstr "清除已儲存的值"
+
+#: src/Admin/SettingsFields.php
+msgid "Not set yet."
+msgstr "尚未設定。"
+
+#: src/Admin/SettingsFields.php
+msgid "Nothing was saved. These settings were not accepted:"
+msgstr "這次什麼都沒有儲存。下列設定不符合規則："

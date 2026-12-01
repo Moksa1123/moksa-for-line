@@ -454,9 +454,18 @@
 			}
 
 			var parsed = null;
+			var source = String($json.val() || '');
+
+			// A blank editor is a template not written yet, not a broken one.
+			if (!source.trim()) {
+				$preview.empty().append($('<p class="moksa-flex-preview__empty"></p>').text(strings.flexEmpty || ''));
+				renderCarouselNote(null);
+				$warnings.empty();
+				return;
+			}
 
 			try {
-				parsed = JSON.parse($json.val());
+				parsed = JSON.parse(source);
 				window.MoksaFlexRenderer.render(parsed, $preview);
 			} catch (e) {
 				$preview.html('<p class="moksa-flex-preview__error">' + $('<div>').text(e.message).html() + '</p>');
@@ -1472,7 +1481,7 @@
 		function apply() {
 			$rows.each(function () {
 				var parts = String($(this).data('moksa-visible-when')).split('=');
-				var $control = $('#moksa-' + parts[0] + ', [name="mofoline[' + parts[0] + ']"]').first();
+				var $control = $('#moksa-' + parts[0] + ', [name="mofoline_' + parts[0] + '"]').first();
 
 				// An unknown control must not hide the row: better an extra
 				// field than a setting with no way to reach it.

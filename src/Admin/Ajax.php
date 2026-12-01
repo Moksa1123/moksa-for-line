@@ -158,6 +158,45 @@ final class Ajax {
 	}
 
 	/**
+	 * Whether the request carries a single value under this name.
+	 *
+	 * @param string $key Field name.
+	 */
+	public static function has( string $key ): bool {
+		return null !== self::scalar( INPUT_POST, $key );
+	}
+
+	/**
+	 * A key or token from the request, as typed.
+	 *
+	 * Credentials can hold characters a text cleaner would change, so only
+	 * control characters are dropped; the settings validation checks the
+	 * rest before anything is stored.
+	 *
+	 * @param string $key Field name.
+	 */
+	public static function credential( string $key ): string {
+		$value = self::scalar( INPUT_POST, $key );
+
+		return null === $value ? '' : (string) filter_var( $value, FILTER_UNSAFE_RAW, FILTER_FLAG_STRIP_LOW );
+	}
+
+	/**
+	 * An address from the request, left for the settings validation to judge.
+	 *
+	 * Cleaning it here would turn an address that is not allowed into an
+	 * empty one, saved without a word; the validation refuses it instead.
+	 * Control characters are dropped.
+	 *
+	 * @param string $key Field name.
+	 */
+	public static function raw_url( string $key ): string {
+		$value = self::scalar( INPUT_POST, $key );
+
+		return null === $value ? '' : trim( (string) filter_var( $value, FILTER_UNSAFE_RAW, FILTER_FLAG_STRIP_LOW ) );
+	}
+
+	/**
 	 * An email address from the request.
 	 *
 	 * @param string $key Field name.
@@ -211,49 +250,6 @@ final class Ajax {
 		$form = filter_input( INPUT_POST, $key, FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
 
 		return is_array( $form ) ? map_deep( $form, 'sanitize_text_field' ) : array();
-	}
-
-	/**
-	 * A whole form, each field sanitised for what its own key says it is.
-	 *
-	 * For the settings screen, where the schema knows a field is a URL or a
-	 * paragraph and the generic text cleaner would damage both -- it drops
-	 * percent-encoded characters from a URL and the line breaks from a
-	 * message.
-	 *
-	 * @param string   $key  Field name.
-	 * @param callable $kind Given a field's key, returns 'text', 'textarea' or 'url'.
-	 * @return array<string,string> Field key => clean value; nested values are dropped.
-	 */
-	public static function fields_typed( string $key, callable $kind ): array {
-		$form = filter_input( INPUT_POST, $key, FILTER_DEFAULT, FILTER_REQUIRE_ARRAY );
-
-		if ( ! is_array( $form ) ) {
-			return array();
-		}
-
-		$clean = array();
-
-		foreach ( $form as $field => $value ) {
-			if ( ! is_string( $value ) ) {
-				continue;
-			}
-
-			$field = sanitize_key( (string) $field );
-
-			switch ( $kind( $field ) ) {
-				case 'url':
-					$clean[ $field ] = esc_url_raw( $value );
-					break;
-				case 'textarea':
-					$clean[ $field ] = sanitize_textarea_field( $value );
-					break;
-				default:
-					$clean[ $field ] = sanitize_text_field( $value );
-			}
-		}
-
-		return $clean;
 	}
 
 	/**
