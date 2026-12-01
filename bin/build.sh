@@ -84,10 +84,19 @@ main() {
 	find "${STAGE}" -name '.*' -not -name '.' -prune -exec rm -rf {} + 2>/dev/null || true
 	find "${STAGE}" \( -name '*.log' -o -name '*.yml' -o -name '*.map' -o -name '*.zip' \) -delete 2>/dev/null || true
 
-	# Translations live on translate.wordpress.org, not in the package: only
-	# the .pot template ships (owner's decision, 2026-11-16). A .po without a
-	# .mo was never loaded by WordPress anyway.
-	find "${STAGE}/languages" \( -name '*.po' -o -name '*.mo' -o -name '*.l10n.php' \) -delete 2>/dev/null || true
+	# languages/ ships the template and the bundled translations only:
+	# .pot, .po, .mo and the scripts' .json (bin/make-translations.py).
+	# A language pack from translate.wordpress.org still wins on the site.
+	find "${STAGE}/languages" -type f -not \( -name '*.pot' -o -name '*.po' -o -name '*.mo' -o -name '*.json' \) -delete 2>/dev/null || true
+	# WordPress reads the .mo, not the .po: a .po shipped alone does nothing.
+	for po in "${STAGE}"/languages/*.po; do
+		[ -e "$po" ] || continue
+		mo="${po%.po}.mo"
+		if [ ! -f "$mo" ]; then
+			echo "Missing ${mo##*/}: run python bin/make-translations.py" >&2
+			exit 1
+		fi
+	done
 
 	# Empty folders are not in git, so a stray one in the working tree would
 	# change the zip.

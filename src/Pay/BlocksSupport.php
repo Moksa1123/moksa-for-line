@@ -57,7 +57,9 @@ final class BlocksSupport extends AbstractPaymentMethodType {
 			true
 		);
 
-		wp_set_script_translations( 'mofoline-pay-blocks', 'moksa-for-line', MOFOLINE_DIR . 'languages' );
+		// No folder: the language pack is looked up first, then the bundled
+		// copy (Support\BundledTranslations).
+		wp_set_script_translations( 'mofoline-pay-blocks', 'moksa-for-line' );
 
 		return array( 'mofoline-pay-blocks' );
 	}

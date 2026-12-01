@@ -7,6 +7,7 @@
  * Author: Moksa
  * Author URI: https://moksaweb.com/
  * Text Domain: moksa-for-line
+ * Domain Path: /languages
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Requires at least: 7.0
@@ -71,6 +72,9 @@ add_action(
 		}
 	}
 );
+
+// Bundled zh_TW translations, used where the site has no language pack.
+Mofoline\Support\BundledTranslations::init();
 
 // Shared settings-screen layer. Every plugin bundles a copy; the newest copy
 // on the site is the one that runs.
