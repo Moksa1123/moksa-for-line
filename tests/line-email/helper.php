@@ -35,12 +35,58 @@ add_action(
 	2
 );
 
+// WooCommerce keeps customers out of wp-admin. With ?g3_admin=1 the test can
+// open the profile screen as one, the way a site without WooCommerce would.
+add_filter(
+	'woocommerce_prevent_admin_access',
+	function ( $prevent ) {
+		return null !== filter_input( INPUT_GET, 'g3_admin' ) ? false : $prevent;
+	}
+);
+
 add_action(
 	'rest_api_init',
 	function () {
 		$admin = function () {
 			return current_user_can( 'manage_options' );
 		};
+
+		// Change an account's address the way any profile save does.
+		register_rest_route(
+			'g3/v1',
+			'/line-user/(?P<id>\d+)/email',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $admin,
+				'callback'            => function ( $r ) {
+					$done = wp_update_user(
+						array(
+							'ID'         => (int) $r['id'],
+							'user_email' => (string) $r['email'],
+						)
+					);
+					return is_wp_error( $done ) ? $done : array( 'ok' => true );
+				},
+			)
+		);
+
+		// How the plugin reads an address, and what the classic checkout
+		// would fill in for it.
+		register_rest_route(
+			'g3/v1',
+			'/probe',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => $admin,
+				'callback'            => function ( $r ) {
+					$email = (string) $r['email'];
+					return array(
+						'placeholder' => \Mofoline\Login\PlaceholderEmail::is_placeholder( $email ),
+						'checkout'    => apply_filters( 'default_checkout_billing_email', $email ),
+					);
+				},
+			)
+		);
 
 		// An account exactly as the LINE callback makes it, plus a random
 		// password handed back so the test can sign in as that customer.

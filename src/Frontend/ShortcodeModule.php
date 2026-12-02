@@ -317,7 +317,10 @@ class ShortcodeModule {
 							<p class="description"><?php esc_html_e( 'LINE is the only way into this account. To unlink it, first add your email address above.', 'moksa-for-line' ); ?></p>
 						<?php else : ?>
 							<button type="button" class="button" data-mofoline-unlink="<?php echo esc_attr( (string) $user->ID ); ?>"
-								data-nonce="<?php echo esc_attr( wp_create_nonce( 'mofoline_link' ) ); ?>">
+								data-nonce="<?php echo esc_attr( wp_create_nonce( 'mofoline_link' ) ); ?>"
+								<?php if ( PlaceholderEmail::user_needs_email( (int) $user->ID ) ) : ?>
+									data-mofoline-unlink-warning="<?php esc_attr_e( 'This account has no email address and no password its owner knows: LINE is the only way into it. After unlinking, the customer cannot sign in to it, and signing in with LINE again creates a separate account. Unlink anyway?', 'moksa-for-line' ); ?>"
+								<?php endif; ?>>
 								<?php esc_html_e( 'Unlink LINE account', 'moksa-for-line' ); ?>
 							</button>
 						<?php endif; ?>

@@ -21,17 +21,30 @@
 
 namespace Mofoline\Login;
 
+use Mofoline\Data\Users;
+
 defined( 'ABSPATH' ) || exit;
 
 class PlaceholderEmail {
 
 	/**
-	 * Every placeholder is <username>@line-user.<site host>.
+	 * Every placeholder is <username>@line-user.<site host>, the username
+	 * being line_ and the first 24 characters of the LINE user id (U and 23
+	 * hex digits), with _N added when that name was taken.
 	 *
 	 * The site host is not part of the test: a site restored on another
-	 * domain still recognises the addresses it made before.
+	 * domain still recognises the addresses it made before. The rest of the
+	 * shape is, so a real mailbox on a line-user.* domain is not mistaken
+	 * for one.
 	 */
-	const MARKER = '@line-user.';
+	const MARKER  = '@line-user.';
+	const PATTERN = '/^line_U[0-9a-f]{23}(?:_\d+)?@line-user\.[^@\s]+$/i';
+
+	/**
+	 * User meta recording that the account's placeholder was replaced, so
+	 * the announcement is made once per account.
+	 */
+	const COMPLETED_META = '_mofoline_email_completed';
 
 	/**
 	 * Hook the behaviour that depends on the placeholder.
@@ -39,9 +52,10 @@ class PlaceholderEmail {
 	public static function register(): void {
 		add_filter( 'send_email_change_email', array( __CLASS__, 'skip_change_mail' ), 10, 2 );
 		add_action( 'profile_update', array( __CLASS__, 'on_profile_update' ), 10, 2 );
+		add_action( 'admin_notices', array( __CLASS__, 'profile_notice' ) );
 
 		add_filter( 'woocommerce_customer_get_billing_email', array( __CLASS__, 'hide_from_billing' ) );
-		add_filter( 'woocommerce_checkout_get_value', array( __CLASS__, 'hide_from_checkout' ), 10, 2 );
+		add_filter( 'default_checkout_billing_email', array( __CLASS__, 'hide_from_billing' ) );
 		add_action( 'woocommerce_account_content', array( __CLASS__, 'account_notice' ), 5 );
 		add_action( 'woocommerce_edit_account_form_start', array( __CLASS__, 'clear_edit_field' ) );
 	}
@@ -63,7 +77,7 @@ class PlaceholderEmail {
 	 * @param string $email Address to test.
 	 */
 	public static function is_placeholder( string $email ): bool {
-		return false !== stripos( $email, self::MARKER );
+		return 1 === preg_match( self::PATTERN, $email );
 	}
 
 	/**
@@ -113,45 +127,58 @@ class PlaceholderEmail {
 			return;
 		}
 
-		$user = get_userdata( (int) $user_id );
+		$user_id = (int) $user_id;
+		$user    = get_userdata( $user_id );
 
 		if ( ! $user || self::is_placeholder( (string) $user->user_email ) ) {
 			return;
 		}
 
+		// Only for an account that is linked to LINE, and only the first
+		// time: switching an address back and forth is not a new event.
+		if ( ! Users::by_wp_id( $user_id ) || '' !== (string) get_user_meta( $user_id, self::COMPLETED_META, true ) ) {
+			return;
+		}
+
+		update_user_meta( $user_id, self::COMPLETED_META, (string) time() );
+
 		/**
-		 * Fires when an account made from LINE without an email address gets
-		 * a real one.
+		 * Fires once when an account made from LINE without an email address
+		 * gets a real one. The address is whatever the customer typed: it has
+		 * not been confirmed by mail.
 		 *
 		 * @param int    $user_id WordPress user id.
 		 * @param string $email   The new address.
 		 */
-		do_action( 'mofoline_email_completed', (int) $user_id, (string) $user->user_email );
+		do_action( 'mofoline_email_completed', $user_id, (string) $user->user_email );
 	}
 
 	/**
-	 * A placeholder is not an address for order mail.
+	 * Ask for a real address on the profile screen, for sites where the
+	 * customer manages the account there rather than in WooCommerce.
+	 */
+	public static function profile_notice(): void {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+		if ( ! $screen || 'profile' !== $screen->id || ! self::user_needs_email( get_current_user_id() ) ) {
+			return;
+		}
+
+		printf(
+			'<div class="notice notice-warning"><p>%s</p></div>',
+			esc_html__( 'Your account has no email address yet. Add one below so you can reset your password and receive mail from this site.', 'moksa-for-line' )
+		);
+	}
+
+	/**
+	 * A placeholder is not an address for order mail: neither the customer's
+	 * billing email nor the value the classic checkout fills in.
 	 *
 	 * @param mixed $email Billing email on the customer.
 	 * @return mixed
 	 */
 	public static function hide_from_billing( $email ) {
 		return is_string( $email ) && self::is_placeholder( $email ) ? '' : $email;
-	}
-
-	/**
-	 * Leave the checkout email empty rather than fill in a placeholder.
-	 *
-	 * @param mixed  $value Value the checkout would show.
-	 * @param string $input Field name.
-	 * @return mixed
-	 */
-	public static function hide_from_checkout( $value, $input ) {
-		if ( 'billing_email' === $input && is_string( $value ) && self::is_placeholder( $value ) ) {
-			return '';
-		}
-
-		return $value;
 	}
 
 	/**

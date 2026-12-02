@@ -56,7 +56,7 @@ foreach ( array( 'mofoline_liff_page', 'mofoline_pay_suspicious', 'mofoline_prof
 }
 
 // User meta, for every user, through the metadata API.
-foreach ( array( 'mofoline_user_id', 'mofoline_avatar', '_mofoline_member_code' ) as $mofoline_meta_key ) {
+foreach ( array( 'mofoline_user_id', 'mofoline_avatar', '_mofoline_member_code', '_mofoline_email_completed' ) as $mofoline_meta_key ) {
 	delete_metadata( 'user', 0, $mofoline_meta_key, '', true );
 }
 

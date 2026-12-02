@@ -33,6 +33,7 @@ check('placeholder email on the new account', /^line_U[0-9a-f]{23}@line-user\.12
 check('new account has the Customer role', s.roles.join() === 'customer', s.roles.join());
 check('LINE id stored in mofoline_user_id', s.meta === made.line_id);
 check('placeholder recognised', s.needs_email === true);
+const placeholder = s.email;
 check('billing email hides the placeholder', s.billing_view === '', JSON.stringify(s.billing_view));
 
 // Account whose LINE email is taken also gets a placeholder.
@@ -112,6 +113,13 @@ const newEmail = 'g3-added-' + Date.now() + '@example.test';
 	check('mofoline_email_completed fired once with the new address', completed.length === 1 && completed[0][1] === newEmail, JSON.stringify(completed));
 	check('no mail sent to a placeholder', !log.mail.some((m) => m.to.includes('@line-user.')), JSON.stringify(log.mail));
 
+	// Back to the placeholder and out again: still one announcement.
+	await admin.rest('POST', `/g3/v1/line-user/${made.id}/email`, { email: placeholder });
+	check('placeholder recognised again after switching back', (await get(made.id)).needs_email === true);
+	await admin.rest('POST', `/g3/v1/line-user/${made.id}/email`, { email: newEmail });
+	const again = (await admin.rest('GET', '/g3/v1/log')).json.completed.filter((c) => c[0] === made.id);
+	check('switching back and forth does not announce again', again.length === 1, JSON.stringify(again));
+
 	await page.goto(BASE + '/my-account/');
 	check('notice gone after adding an email', (await page.getByText('no email address yet').count()) === 0);
 
@@ -132,6 +140,44 @@ await browser.close();
 const realClient = await new Client().login(real.login, real.password);
 r = await unlink(realClient, real.id);
 check('account with a real email can unlink', r.status === 200, String(r.status));
+
+// What counts as a placeholder, and the classic checkout's billing email.
+{
+	const probe = async (email) => (await admin.rest('GET', '/g3/v1/probe?email=' + encodeURIComponent(email))).json;
+	const ph = await probe(placeholder);
+	check('classic checkout does not prefill the placeholder', ph.placeholder === true && ph.checkout === '', JSON.stringify(ph));
+	const other = await probe('line_U' + 'a'.repeat(23) + '_2@line-user.shop.example');
+	check('placeholder from another host and with a suffix recognised', other.placeholder === true, JSON.stringify(other));
+	for (const email of ['someone@line-user.example.com', 'line_shop@line-user.example.com', 'line_U' + 'a'.repeat(23) + '@example.com']) {
+		const real = await probe(email);
+		check(`real address not taken for a placeholder: ${email}`, real.placeholder === false && real.checkout === email, JSON.stringify(real));
+	}
+}
+
+// Without WooCommerce's account pages the profile screen asks for an email.
+{
+	const takenClient = await new Client().login(taken.login, taken.password);
+	const profile = await takenClient.req('/wp-admin/profile.php?g3_admin=1');
+	check('profile screen asks for an email', profile.status === 200 && profile.text.includes('Your account has no email address yet. Add one below so you can reset your password'), String(profile.status));
+	check('profile screen offers no unlink to the owner', !/data-mofoline-unlink="/.test(profile.text) && profile.text.includes('To unlink it, first add your email address above'));
+}
+
+// The administrator is warned before unlinking such an account.
+{
+	const edit = await admin.req('/wp-admin/user-edit.php?user_id=' + taken.id);
+	check('administrator unlink button carries the warning', /data-mofoline-unlink-warning="[^"]*no password its owner knows/.test(edit.text));
+	const browser2 = await pw.chromium.launch();
+	const ctx = await browser2.newContext({ viewport: { width: 1920, height: 1080 } });
+	await ctx.addCookies([...admin.jar].map(([name, value]) => ({ name, value, url: BASE })));
+	const page = await ctx.newPage();
+	await page.goto(BASE + '/wp-admin/user-edit.php?user_id=' + taken.id);
+	await page.click('[data-mofoline-unlink]');
+	await page.waitForTimeout(500);
+	check('administrator sees the warning in the dialog', (await page.getByText('no password its owner knows').count()) >= 1);
+	if (SHOTS) await page.screenshot({ path: `${SHOTS}/admin-warning-1920.png` });
+	await browser2.close();
+	check('nothing unlinked by opening the dialog', (await get(taken.id)).meta === taken.line_id);
+}
 
 // An administrator may unlink someone who only has a placeholder.
 {

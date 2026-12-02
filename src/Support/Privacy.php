@@ -308,6 +308,7 @@ final class Privacy {
 			delete_user_meta( $wp_user_id, Users::META_KEY );
 			delete_user_meta( $wp_user_id, 'mofoline_avatar' );
 			delete_user_meta( $wp_user_id, '_mofoline_member_code' );
+			delete_user_meta( $wp_user_id, '_mofoline_email_completed' );
 
 			if ( '' !== $bound ) {
 				Users::fire_unlinked( $wp_user_id, $bound );

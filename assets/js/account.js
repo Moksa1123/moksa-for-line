@@ -46,7 +46,8 @@
 			// admin string bag for anything it is not given, and that object
 			// does not exist on the front end -- so Cancel stayed in English
 			// next to two translated buttons.
-			ask(t('confirmUnlink', 'Unlink your LINE account?'), {
+			// An account with no other way in carries its own, stronger warning.
+			ask($button.attr('data-mofoline-unlink-warning') || t('confirmUnlink', 'Unlink your LINE account?'), {
 				danger: true,
 				confirmLabel: t('unlinkAction', 'Unlink'),
 				cancelLabel: t('confirmNo', 'Cancel')

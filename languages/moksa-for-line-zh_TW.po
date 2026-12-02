@@ -5054,3 +5054,11 @@ msgstr "這個帳號目前只能用 LINE 登入。要解除連結，請先在上
 #: views/settings.php
 msgid "Only roles that can do nothing beyond reading the site are offered. On a shop, choose Customer: it is the role WooCommerce gives its own sign-ups."
 msgstr "這裡只列出僅能瀏覽網站的角色。商店請選「客戶」，這是 WooCommerce 註冊會員使用的角色。"
+
+#: src/Login/PlaceholderEmail.php
+msgid "Your account has no email address yet. Add one below so you can reset your password and receive mail from this site."
+msgstr "你的帳號還沒有 Email 地址。請在下方填寫，才能重設密碼，也才收得到本站寄出的信。"
+
+#: src/Frontend/ShortcodeModule.php
+msgid "This account has no email address and no password its owner knows: LINE is the only way into it. After unlinking, the customer cannot sign in to it, and signing in with LINE again creates a separate account. Unlink anyway?"
+msgstr "這個帳號沒有 Email，帳號主人也不知道密碼，只能用 LINE 登入。解除連結後，顧客就登不進這個帳號，之後再用 LINE 登入會另外建立一個新帳號。確定要解除嗎？"

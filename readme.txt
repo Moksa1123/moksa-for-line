@@ -149,10 +149,11 @@ First release. If you previously ran the Moksa LINE Login plugin, this imports i
 
 = 1.5.0 =
 
-* Accounts created through LINE without an email address see a reminder on every My Account page to add one, with a link to the account details form. The form starts with an empty email field instead of the stand-in address.
-* Such accounts cannot unlink LINE until a real email address is on the account: LINE is their only way to sign in. An administrator can still unlink them.
+* Accounts created through LINE without an email address see a reminder on every My Account page to add one, with a link to the account details form. The form starts with an empty email field instead of the stand-in address. Sites without WooCommerce show the reminder on the profile screen.
+* Such accounts cannot unlink LINE until a real email address is on the account: LINE is their only way to sign in. An administrator can still unlink them, after a warning that says so.
+* When unlinking is refused, the reason is shown instead of a general error.
 * The stand-in address is no longer offered as the billing email at checkout, and WordPress no longer mails it when the address is replaced.
-* New action `mofoline_email_completed( $user_id, $email )`: fires when an account created through LINE gets a real email address.
+* New action `mofoline_email_completed( $user_id, $email )`: fires once, when an account linked to LINE replaces its stand-in address with a real one. The address is what the customer typed and has not been confirmed by mail.
 * On a WooCommerce shop, the "Role for new accounts" setting recommends Customer.
 * Settings screen: a tab with a single section no longer shows the section list, and the save bar lines up with the sections.
 * Script translations: a language pack whose file is empty or unreadable falls back to the bundled translation, and files that key their strings by the text domain are filled in as well.
