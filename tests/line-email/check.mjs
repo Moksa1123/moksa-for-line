@@ -128,8 +128,7 @@ const newEmail = 'g3-added-' + Date.now() + '@example.test';
 }
 await browser.close();
 
-// A later edit of an account that already had a real email fires nothing.
-await admin.rest('DELETE', '/g3/v1/log');
+// An account that had a real email from the start unlinks as before.
 const realClient = await new Client().login(real.login, real.password);
 r = await unlink(realClient, real.id);
 check('account with a real email can unlink', r.status === 200, String(r.status));
@@ -146,11 +145,9 @@ check('account with a real email can unlink', r.status === 200, String(r.status)
 // Another customer cannot unlink someone else.
 {
 	const other = (await admin.rest('POST', '/g3/v1/line-user', { email: 'g3-other-' + Date.now() + '@example.test' })).json;
-	const page = await realClient.req('/my-account/line-account/');
-	const nonce = (page.text.match(/_wpnonce=([0-9a-f]+)/) || page.text.match(/data-nonce="([0-9a-f]+)"/) || [])[1];
-	const body = new URLSearchParams({ action: 'mofoline_unlink', nonce, user_id: String(other.id) });
-	r = await realClient.req('/wp-admin/admin-ajax.php', { method: 'POST', body, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
-	check('customer cannot unlink another account', r.status === 403 && (await get(other.id)).meta === other.line_id, String(r.status));
+	// A valid nonce of its own, so the 403 comes from the ownership check.
+	r = await unlink(realClient, other.id);
+	check('customer cannot unlink another account', r.status === 403 && r.json && /another user/i.test(r.json.data.message) && (await get(other.id)).meta === other.line_id, String(r.status));
 }
 
 process.exit(summary() ? 1 : 0);
