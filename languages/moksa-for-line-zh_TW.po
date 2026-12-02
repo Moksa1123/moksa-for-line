@@ -5053,4 +5053,4 @@ msgstr "這個帳號目前只能用 LINE 登入。要解除連結，請先在上
 
 #: views/settings.php
 msgid "Only roles that can do nothing beyond reading the site are offered. On a shop, choose Customer: it is the role WooCommerce gives its own sign-ups."
-msgstr "這裡只列出僅能瀏覽網站的角色。商店請選「顧客」，這是 WooCommerce 註冊會員使用的角色。"
+msgstr "這裡只列出僅能瀏覽網站的角色。商店請選「客戶」，這是 WooCommerce 註冊會員使用的角色。"
