@@ -15,6 +15,7 @@ namespace Mofoline\Woo;
 use Mofoline\Data\Users;
 use Mofoline\Api\MessagingClient;
 use Mofoline\Login\LoginModule;
+use Mofoline\Login\PlaceholderEmail;
 use Mofoline\Support\Logger;
 use Mofoline\Frontend\ShortcodeModule;
 use Mofoline\Support\Options;
@@ -796,11 +797,18 @@ class WooModule {
 				</ul>
 
 				<div class="moksa-account__actions">
-					<button type="button" class="moksa-account__unlink"
-						data-mofoline-unlink="<?php echo esc_attr( (string) get_current_user_id() ); ?>"
-						data-nonce="<?php echo esc_attr( wp_create_nonce( 'mofoline_link' ) ); ?>">
-						<?php esc_html_e( 'Unlink', 'moksa-for-line' ); ?>
-					</button>
+					<?php if ( PlaceholderEmail::user_needs_email( get_current_user_id() ) ) : ?>
+						<p class="moksa-account__hint">
+							<?php esc_html_e( 'LINE is the only way into this account. To unlink it, first add your email address.', 'moksa-for-line' ); ?>
+							<a href="<?php echo esc_url( PlaceholderEmail::edit_url() ); ?>"><?php esc_html_e( 'Add your email', 'moksa-for-line' ); ?></a>
+						</p>
+					<?php else : ?>
+						<button type="button" class="moksa-account__unlink"
+							data-mofoline-unlink="<?php echo esc_attr( (string) get_current_user_id() ); ?>"
+							data-nonce="<?php echo esc_attr( wp_create_nonce( 'mofoline_link' ) ); ?>">
+							<?php esc_html_e( 'Unlink', 'moksa-for-line' ); ?>
+						</button>
+					<?php endif; ?>
 				</div>
 			<?php else : ?>
 				<p class="moksa-account__lead"><?php esc_html_e( 'Link your account to:', 'moksa-for-line' ); ?></p>

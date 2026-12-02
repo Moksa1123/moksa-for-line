@@ -1281,6 +1281,12 @@
 					user_id: $button.data('mofoline-unlink')
 				}).then(function () {
 					window.location.reload();
+				}, function (xhr) {
+					var body = xhr && xhr.responseJSON;
+
+					if (body && body.data && body.data.message) {
+						window.moksaNotify(body.data.message);
+					}
 				});
 			});
 		});

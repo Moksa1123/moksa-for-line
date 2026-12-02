@@ -14,6 +14,7 @@ namespace Mofoline\Frontend;
 
 use Mofoline\Data\Users;
 use Mofoline\Login\LoginModule;
+use Mofoline\Login\PlaceholderEmail;
 use Mofoline\Support\Options;
 
 defined( 'ABSPATH' ) || exit;
@@ -312,10 +313,14 @@ class ShortcodeModule {
 							);
 							?>
 						</p>
-						<button type="button" class="button" data-mofoline-unlink="<?php echo esc_attr( (string) $user->ID ); ?>"
-							data-nonce="<?php echo esc_attr( wp_create_nonce( 'mofoline_link' ) ); ?>">
-							<?php esc_html_e( 'Unlink LINE account', 'moksa-for-line' ); ?>
-						</button>
+						<?php if ( $is_self && PlaceholderEmail::user_needs_email( (int) $user->ID ) ) : ?>
+							<p class="description"><?php esc_html_e( 'LINE is the only way into this account. To unlink it, first add your email address above.', 'moksa-for-line' ); ?></p>
+						<?php else : ?>
+							<button type="button" class="button" data-mofoline-unlink="<?php echo esc_attr( (string) $user->ID ); ?>"
+								data-nonce="<?php echo esc_attr( wp_create_nonce( 'mofoline_link' ) ); ?>">
+								<?php esc_html_e( 'Unlink LINE account', 'moksa-for-line' ); ?>
+							</button>
+						<?php endif; ?>
 					<?php elseif ( $is_self ) : ?>
 						<a class="button button-primary" href="
 						<?php

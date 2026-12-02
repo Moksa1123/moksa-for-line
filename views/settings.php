@@ -429,7 +429,14 @@ defined( 'ABSPATH' ) || exit;
 					// administrator. LoginModule enforces the same list on save
 					// and at sign-up, so the choice here is never more than a
 					// choice among the harmless ones.
-					$select( 'new_user_role', __( 'Role for new accounts', 'moksa-for-line' ), LoginModule::registration_roles(), __( 'Only roles that can do nothing beyond reading the site are offered.', 'moksa-for-line' ) );
+					$select(
+						'new_user_role',
+						__( 'Role for new accounts', 'moksa-for-line' ),
+						LoginModule::registration_roles(),
+						class_exists( 'WooCommerce' )
+							? __( 'Only roles that can do nothing beyond reading the site are offered. On a shop, choose Customer: it is the role WooCommerce gives its own sign-ups.', 'moksa-for-line' )
+							: __( 'Only roles that can do nothing beyond reading the site are offered.', 'moksa-for-line' )
+					);
 					$checkbox( 'sync_profile', __( 'Profile sync', 'moksa-for-line' ), __( 'Keep the WordPress display name in step with the LINE display name', 'moksa-for-line' ) );
 					$checkbox( 'request_email', __( 'Email address', 'moksa-for-line' ), __( 'Request the email scope (needs approval from LINE first)', 'moksa-for-line' ) );
 					$checkbox( 'link_by_email', __( 'Match by email', 'moksa-for-line' ), __( 'Link to an existing account when the email matches', 'moksa-for-line' ) );

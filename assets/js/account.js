@@ -69,9 +69,11 @@
 
 					$button.prop('disabled', false);
 					say((response && response.data && response.data.message) || t('failed', 'That did not work.'));
-				}, function () {
+				}, function (xhr) {
+					var body = xhr && xhr.responseJSON;
+
 					$button.prop('disabled', false);
-					say(t('failed', 'That did not work.'));
+					say((body && body.data && body.data.message) || t('failed', 'That did not work.'));
 				});
 			});
 		});

@@ -63,7 +63,7 @@ function source_files( string $root ): array {
 	}
 
 	$files    = array();
-	$skip     = array( '/dist/', '/.git/', '/node_modules/', '/vendor/', '/tests/', '/bin/' );
+	$skip     = array( '/dist/', '/.git/', '/.wporg-svn/', '/node_modules/', '/vendor/', '/tests/', '/bin/' );
 	$iterator = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $root, FilesystemIterator::SKIP_DOTS ) );
 
 	foreach ( $iterator as $item ) {

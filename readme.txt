@@ -4,7 +4,7 @@ Tags: line, line login, line pay, chatbot, woocommerce
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.4.1
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,6 +121,9 @@ with LINE's published APIs; you supply your own channel credentials.
 
 == Upgrade Notice ==
 
+= 1.5.0 =
+Accounts created through LINE without an email address are asked to add one, and cannot unlink LINE until they do. No settings change when you update.
+
 = 1.4.1 =
 The settings screen is now one page: search finds a setting on any tab, and each section shows whether it is set up. No settings change when you update.
 
@@ -143,6 +146,16 @@ Fixes LINE Pay payments that could be marked paid without being captured, or cha
 First release. If you previously ran the Moksa LINE Login plugin, this imports its settings and data automatically on activation; deactivate that plugin afterwards so the two are not both answering the same webhook.
 
 == Changelog ==
+
+= 1.5.0 =
+
+* Accounts created through LINE without an email address see a reminder on every My Account page to add one, with a link to the account details form. The form starts with an empty email field instead of the stand-in address.
+* Such accounts cannot unlink LINE until a real email address is on the account: LINE is their only way to sign in. An administrator can still unlink them.
+* The stand-in address is no longer offered as the billing email at checkout, and WordPress no longer mails it when the address is replaced.
+* New action `mofoline_email_completed( $user_id, $email )`: fires when an account created through LINE gets a real email address.
+* On a WooCommerce shop, the "Role for new accounts" setting recommends Customer.
+* Settings screen: a tab with a single section no longer shows the section list, and the save bar lines up with the sections.
+* Script translations: a language pack whose file is empty or unreadable falls back to the bundled translation, and files that key their strings by the text domain are filled in as well.
 
 = 1.4.1 =
 

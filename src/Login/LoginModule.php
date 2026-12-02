@@ -59,6 +59,8 @@ class LoginModule {
 		add_action( 'wp_ajax_mofoline_unlink', array( $this, 'handle_unlink' ) );
 
 		add_filter( 'get_avatar_url', array( $this, 'filter_avatar_url' ), 10, 2 );
+
+		PlaceholderEmail::register();
 		add_action( 'delete_user', array( $this, 'on_user_deleted' ) );
 	}
 
@@ -567,10 +569,7 @@ class LoginModule {
 		$email = $profile['email'];
 
 		if ( '' === $email || email_exists( $email ) ) {
-			// A unique placeholder on the site's own domain: @line.local looks
-			// deliverable and is not, which breaks password resets silently.
-			$host  = wp_parse_url( home_url(), PHP_URL_HOST );
-			$email = $username . '@line-user.' . ( $host ? $host : 'invalid' );
+			$email = PlaceholderEmail::make( $username );
 		}
 
 		$user_id = wp_insert_user(
@@ -750,6 +749,13 @@ class LoginModule {
 
 		if ( $target !== $user_id && ! current_user_can( 'edit_users' ) ) {
 			wp_send_json_error( array( 'message' => __( 'You cannot unlink another user.', 'moksa-for-line' ) ), 403 );
+		}
+
+		// An account with only a placeholder address signs in through LINE
+		// alone; unlinking it would leave its owner no way back in. An
+		// administrator acting on someone else's account is not stopped.
+		if ( $target === $user_id && PlaceholderEmail::user_needs_email( $user_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Add an email address to your account before unlinking LINE. Without one you could not sign in again.', 'moksa-for-line' ) ), 409 );
 		}
 
 		Users::unlink( $target );

@@ -67,17 +67,22 @@ final class BundledTranslations {
 			return false;
 		}
 
+		global $wp_textdomain_registry;
+
 		self::$loading = true;
 		$official      = load_textdomain( $domain, $mofile, $locale );
+
+		// Each load records its folder as the domain's language folder, and
+		// scripts look for their JSON there first. The folder WordPress
+		// recorded for the language pack is kept and put back once the
+		// bundled copy has loaded, so the pack's script strings come first
+		// as well.
+		$official_dir  = $official ? $wp_textdomain_registry->get( $domain, $locale ) : false;
 		$own           = load_textdomain( $domain, $bundled, $locale );
 		self::$loading = false;
 
-		// Each load records its folder as the domain's language folder, and
-		// scripts look for their JSON there first. Point it back at the
-		// language pack so its script strings come first as well.
-		if ( $official ) {
-			global $wp_textdomain_registry;
-			$wp_textdomain_registry->set( $domain, $locale, trailingslashit( dirname( $mofile ) ) );
+		if ( is_string( $official_dir ) && '' !== $official_dir ) {
+			$wp_textdomain_registry->set( $domain, $locale, $official_dir );
 		}
 
 		return $official || $own;
@@ -149,20 +154,30 @@ final class BundledTranslations {
 		$official = json_decode( $translations, true );
 		$bundled  = wp_json_file_decode( $bundled_file, array( 'associative' => true ) );
 
-		if ( ! is_array( $official ) || ! is_array( $bundled ) ) {
-			return $translations;
+		// A pack file that is there but empty or unreadable -- a download cut
+		// short, say -- would leave every string in English; the bundled copy
+		// is used instead.
+		if ( ! is_array( $official ) ) {
+			$raw = is_array( $bundled ) ? wp_json_encode( $bundled, JSON_UNESCAPED_UNICODE ) : false;
+
+			return is_string( $raw ) ? $raw : $translations;
 		}
 
-		$theirs = $official['locale_data']['messages'] ?? null;
-		$ours   = $bundled['locale_data']['messages'] ?? null;
+		// Strings sit under "messages" or under the domain name, depending on
+		// the tool that wrote the file.
+		$key    = isset( $official['locale_data'][ $domain ] ) ? $domain : 'messages';
+		$theirs = $official['locale_data'][ $key ] ?? null;
+		$ours   = is_array( $bundled ) ? ( $bundled['locale_data'][ $domain ] ?? $bundled['locale_data']['messages'] ?? null ) : null;
 
 		if ( ! is_array( $theirs ) || ! is_array( $ours ) ) {
 			return $translations;
 		}
 
-		$official['locale_data']['messages'] = $theirs + $ours;
+		$official['locale_data'][ $key ] = $theirs + $ours;
 
-		return (string) wp_json_encode( $official );
+		$merged = wp_json_encode( $official, JSON_UNESCAPED_UNICODE );
+
+		return is_string( $merged ) ? $merged : $translations;
 	}
 
 	/**

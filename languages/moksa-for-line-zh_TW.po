@@ -5026,3 +5026,31 @@ msgstr "否"
 #: views/users.php:92
 msgid "Not linked"
 msgstr "未連結"
+
+#: src/Login/PlaceholderEmail.php
+msgid "Your account has no email address yet. Add one below so you can receive order emails and reset your password."
+msgstr "你的帳號還沒有 Email 地址。請在下方填寫，才收得到訂單通知信，也才能重設密碼。"
+
+#: src/Login/PlaceholderEmail.php
+msgid "Your account has no email address yet, so order emails and password resets cannot reach you."
+msgstr "你的帳號還沒有 Email 地址，收不到訂單通知信，也無法重設密碼。"
+
+#: src/Login/PlaceholderEmail.php
+msgid "Add your email"
+msgstr "填寫 Email"
+
+#: src/Login/LoginModule.php
+msgid "Add an email address to your account before unlinking LINE. Without one you could not sign in again."
+msgstr "請先在帳號填寫 Email 地址，再解除 LINE 連結。沒有 Email 的話，解除後就無法再登入。"
+
+#: src/Woo/WooModule.php
+msgid "LINE is the only way into this account. To unlink it, first add your email address."
+msgstr "這個帳號目前只能用 LINE 登入。要解除連結，請先填寫 Email 地址。"
+
+#: src/Frontend/ShortcodeModule.php
+msgid "LINE is the only way into this account. To unlink it, first add your email address above."
+msgstr "這個帳號目前只能用 LINE 登入。要解除連結，請先在上方填寫 Email 地址。"
+
+#: views/settings.php
+msgid "Only roles that can do nothing beyond reading the site are offered. On a shop, choose Customer: it is the role WooCommerce gives its own sign-ups."
+msgstr "這裡只列出僅能瀏覽網站的角色。商店請選「顧客」，這是 WooCommerce 註冊會員使用的角色。"
