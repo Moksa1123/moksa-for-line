@@ -89,6 +89,11 @@ class Options {
 				'type'    => 'string',
 				'default' => '#FFFFFF',
 			),
+			'button_size'           => array(
+				'type'    => 'enum',
+				'default' => 'medium',
+				'enum'    => array( 'small', 'medium', 'large' ),
+			),
 
 			// Where the button sits, not what it looks like. Corner radius,
 			// width and height belong to the theme, so the button matches
@@ -111,12 +116,16 @@ class Options {
 				'type'    => 'bool',
 				'default' => false,
 			),
-			// Merging by email lets anyone who controls a LINE account with a
-			// matching address take over the WordPress account, so it is off
-			// unless an administrator deliberately turns it on.
+			// A LINE login whose email address already has an account signs
+			// into that account instead of opening a second one.
 			'link_by_email'         => array(
 				'type'    => 'bool',
-				'default' => false,
+				'default' => true,
+			),
+			// Roles that may not sign in through LINE at all.
+			'login_disabled_roles'  => array(
+				'type'    => 'json',
+				'default' => array(),
 			),
 
 			// --- Messaging API channel -------------------------------------------

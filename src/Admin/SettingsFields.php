@@ -63,12 +63,14 @@ final class SettingsFields {
 			'sync_profile',
 			'request_email',
 			'link_by_email',
+			'login_disabled_roles',
 			'bot_prompt',
 			'login_redirect',
 			'login_duration',
 			'button_text',
 			'button_bg_color',
 			'button_text_color',
+			'button_size',
 			'button_position',
 			'button_align',
 			'button_divider',
@@ -137,6 +139,7 @@ final class SettingsFields {
 		'button_text',
 		'button_bg_color',
 		'button_text_color',
+		'button_size',
 		'button_position',
 		'button_align',
 		'button_divider',
@@ -427,6 +430,11 @@ final class SettingsFields {
 					'type'       => 'multiselect',
 					'options_cb' => array( \Mofoline\Woo\WooModule::class, 'statuses' ),
 				);
+			case 'login_disabled_roles':
+				return $field + array(
+					'type'       => 'multiselect',
+					'options_cb' => array( LoginModule::class, 'all_roles' ),
+				);
 			case 'woo_tracking_status':
 				return $field + array(
 					'type'       => 'select',
@@ -523,15 +531,18 @@ final class SettingsFields {
 			case 'bool':
 				return in_array( $value, array( true, 1, '1', 'yes', 'true', 'on' ), true ) ? 'yes' : 'no';
 			case 'json':
-				if ( 'woo_notify_statuses' !== $key ) {
+				if ( 'woo_notify_statuses' === $key ) {
+					$listed = array_keys( \Mofoline\Woo\WooModule::statuses() );
+				} elseif ( 'login_disabled_roles' === $key ) {
+					$listed = array_keys( LoginModule::all_roles() );
+				} else {
 					return is_array( $value ) ? $value : array();
 				}
 				// In the order the form lists them, so reading the form back
-				// gives the same list. A stored status the form cannot show
+				// gives the same list. A stored entry the form cannot show
 				// (no longer registered) is left out, which also means it is
 				// never rewritten unless the list is changed.
 				$stored = array_map( 'strval', is_array( $value ) ? $value : array() );
-				$listed = array_keys( \Mofoline\Woo\WooModule::statuses() );
 				return array_values( array_filter( array_map( 'strval', $listed ), static fn( string $slug ): bool => in_array( $slug, $stored, true ) ) );
 		}
 
@@ -1057,12 +1068,14 @@ final class SettingsFields {
 			'sync_profile'          => __( 'Profile sync', 'moksa-for-line' ),
 			'request_email'         => __( 'Email address', 'moksa-for-line' ),
 			'link_by_email'         => __( 'Match by email', 'moksa-for-line' ),
+			'login_disabled_roles'  => __( 'No LINE sign-in for', 'moksa-for-line' ),
 			'bot_prompt'            => __( 'Invite to add the bot', 'moksa-for-line' ),
 			'login_redirect'        => __( 'Default destination', 'moksa-for-line' ),
 			'login_duration'        => __( 'Stay signed in for', 'moksa-for-line' ),
 			'button_text'           => __( 'Button text', 'moksa-for-line' ),
 			'button_bg_color'       => __( 'Background', 'moksa-for-line' ),
 			'button_text_color'     => __( 'Text colour', 'moksa-for-line' ),
+			'button_size'           => __( 'Size', 'moksa-for-line' ),
 			'button_position'       => __( 'Position', 'moksa-for-line' ),
 			'button_align'          => __( 'Alignment', 'moksa-for-line' ),
 			'button_divider'        => __( 'Divider', 'moksa-for-line' ),

@@ -4,7 +4,7 @@ Tags: line, line login, line pay, chatbot, woocommerce
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.5.0
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,6 +121,9 @@ with LINE's published APIs; you supply your own channel credentials.
 
 == Upgrade Notice ==
 
+= 1.6.0 =
+When someone signs in with LINE and their LINE email address already has an account, LINE is now linked to that account and they are signed in. Sites that switched Match by email off keep it off. To keep some roles on passwords only, tick them under "No LINE sign-in for".
+
 = 1.5.0 =
 Accounts created through LINE without an email address are asked to add one, and cannot unlink LINE until they do. No settings change when you update.
 
@@ -146,6 +149,14 @@ Fixes LINE Pay payments that could be marked paid without being captured, or cha
 First release. If you previously ran the Moksa LINE Login plugin, this imports its settings and data automatically on activation; deactivate that plugin afterwards so the two are not both answering the same webhook.
 
 == Changelog ==
+
+= 1.6.0 =
+
+* Signing in with LINE when the LINE email address already has an account on the site links LINE to that account and signs in, for every role. "Match by email" is now on by default; a site that switched it off keeps it off.
+* If that account is already linked to a different LINE account, the message says so and asks the customer to use that LINE account or their password.
+* New setting "No LINE sign-in for": accounts with a ticked role cannot sign in through LINE and must use their password. Nothing is ticked by default.
+* Login button: new "Size" setting (small, medium, large) next to the background and text colours. The checkout prompt stays small.
+* Settings screen: the list of sections beside the settings is gone. It moved the page sideways when it appeared.
 
 = 1.5.0 =
 

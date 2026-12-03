@@ -501,6 +501,10 @@ class LoginModule {
 			$existing = get_userdata( (int) $record->wp_user_id );
 
 			if ( $existing instanceof WP_User ) {
+				if ( self::login_blocked( $existing ) ) {
+					return self::blocked_error();
+				}
+
 				if ( Options::get( 'sync_profile' ) ) {
 					$this->sync_profile( $existing->ID, $profile );
 				}
@@ -513,30 +517,32 @@ class LoginModule {
 			Users::upsert( $line_user_id, array( 'wp_user_id' => 0 ) );
 		}
 
-		// Optional, off by default: match an existing account by email. Anyone
-		// who controls a LINE account with that address would otherwise inherit
-		// the WordPress account.
-		if ( Options::get( 'link_by_email' ) && '' !== $profile['email'] ) {
-			$by_email = get_user_by( 'email', $profile['email'] );
+		// An account that already uses the LINE email address is the same
+		// person: link it and sign them in instead of opening a second account.
+		// LINE confirms an email address with a code before the account may
+		// use it. Roles listed under "login_disabled_roles" never sign in
+		// through LINE.
+		$by_email = Options::get( 'link_by_email' ) && '' !== $profile['email'] ? get_user_by( 'email', $profile['email'] ) : false;
 
-			if ( $by_email instanceof WP_User ) {
-				// Only a plain customer account, not yet tied to another LINE
-				// account, is linked by email. Anything with more than read
-				// access -- an administrator, a shop manager, an editor -- has
-				// to sign in with its password and link from its profile.
-				if ( self::has_more_than_read( $by_email ) || Users::by_wp_id( $by_email->ID ) ) {
-					Logger::warning( 'Refused to link a LINE account by email to a privileged or already linked account', array( 'user' => $by_email->ID ), 'login' );
-
-					return new WP_Error(
-						'mofoline_link_by_email_refused',
-						__( 'An account with this email already exists. Sign in with your password first, then link LINE from your profile.', 'moksa-for-line' )
-					);
-				}
-
-				Users::link( $line_user_id, $by_email->ID );
-
-				return $by_email->ID;
+		if ( $by_email instanceof WP_User ) {
+			if ( Users::by_wp_id( $by_email->ID ) ) {
+				return new WP_Error(
+					'mofoline_email_account_linked',
+					__( 'The account with your LINE email address is already linked to a different LINE account. Sign in with that LINE account or with your password.', 'moksa-for-line' )
+				);
 			}
+
+			if ( self::login_blocked( $by_email ) ) {
+				return self::blocked_error();
+			}
+
+			Users::link( $line_user_id, $by_email->ID );
+
+			if ( Options::get( 'sync_profile' ) ) {
+				$this->sync_profile( $by_email->ID, $profile );
+			}
+
+			return $by_email->ID;
 		}
 
 		if ( ! Options::get( 'auto_register' ) ) {
@@ -648,17 +654,39 @@ class LoginModule {
 	}
 
 	/**
-	 * Whether a user can do anything beyond reading.
+	 * Whether the site has turned off LINE sign-in for one of the user's roles.
 	 *
 	 * @param WP_User $user The user.
 	 */
-	private static function has_more_than_read( WP_User $user ): bool {
-		$caps = array_keys( array_filter( (array) $user->allcaps ) );
+	private static function login_blocked( WP_User $user ): bool {
+		$disabled = array_map( 'strval', (array) Options::get( 'login_disabled_roles' ) );
 
-		// Role names appear in allcaps too; they grant nothing by themselves.
-		$caps = array_diff( $caps, array( 'read', 'level_0' ), (array) $user->roles );
+		return array() !== array_intersect( $disabled, (array) $user->roles );
+	}
 
-		return ! empty( $caps );
+	/**
+	 * The message for an account whose role may not sign in through LINE.
+	 */
+	private static function blocked_error(): WP_Error {
+		return new WP_Error(
+			'mofoline_role_login_disabled',
+			__( 'This account cannot sign in with LINE. Sign in with your password instead.', 'moksa-for-line' )
+		);
+	}
+
+	/**
+	 * Every role on the site, for the "no LINE sign-in" setting.
+	 *
+	 * @return array<string,string> Role slug => display name.
+	 */
+	public static function all_roles(): array {
+		$roles = array();
+
+		foreach ( wp_roles()->roles as $slug => $role ) {
+			$roles[ (string) $slug ] = translate_user_role( (string) $role['name'] );
+		}
+
+		return $roles;
 	}
 
 	/**

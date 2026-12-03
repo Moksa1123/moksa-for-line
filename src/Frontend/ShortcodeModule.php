@@ -124,7 +124,7 @@ class ShortcodeModule {
 				'logged_in' => '',
 				'redirect'  => '',
 				'class'     => '',
-				'size'      => 'medium',
+				'size'      => '',
 			),
 			(array) $atts,
 			'mofoline_login'
@@ -160,8 +160,8 @@ class ShortcodeModule {
 		$label      = '' !== $configured ? $configured : $atts['label'];
 
 		return sprintf(
-			'<a class="mofoline-button mofoline-button--%1$s %2$s" href="%3$s" rel="nofollow" style="%4$s">%5$s%6$s</a>',
-			esc_attr( $atts['size'] ),
+			'<a class="mofoline-button%1$s %2$s" href="%3$s" rel="nofollow" style="%4$s">%5$s%6$s</a>',
+			in_array( $atts['size'], array( 'small', 'large' ), true ) ? esc_attr( ' mofoline-button--' . $atts['size'] ) : '',
 			esc_attr( $atts['class'] ),
 			esc_url( $url ),
 			esc_attr( self::style_declarations() ),
@@ -171,10 +171,10 @@ class ShortcodeModule {
 	}
 
 	/**
-	 * The configured colours, as custom properties.
+	 * The configured colours and size, as custom properties.
 	 *
-	 * Colour is the only thing this plugin sets on the button. Shape, width and
-	 * type belong to the theme, so the button matches the controls around it.
+	 * Corners and typeface belong to the theme, so the button matches the
+	 * controls around it.
 	 *
 	 * An option left at its default contributes nothing and the stylesheet
 	 * decides, which is also how a theme keeps the upper hand.
@@ -193,6 +193,19 @@ class ShortcodeModule {
 
 		if ( '' !== $foreground && preg_match( '/^#[0-9a-f]{3,8}$/i', $foreground ) ) {
 			$declarations[] = '--mofoline-button-fg:' . $foreground;
+		}
+
+		// A size class on the button itself (the shortcode's size attribute,
+		// the checkout prompt) still wins over this.
+		$sizes = array(
+			'small' => array( '6px 12px', '0.875em' ),
+			'large' => array( '14px 26px', '1.125em' ),
+		);
+		$size  = (string) Options::get( 'button_size' );
+
+		if ( isset( $sizes[ $size ] ) ) {
+			$declarations[] = '--mofoline-button-pad:' . $sizes[ $size ][0];
+			$declarations[] = '--mofoline-button-fs:' . $sizes[ $size ][1];
 		}
 
 		return implode( ';', $declarations );

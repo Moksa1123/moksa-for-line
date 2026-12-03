@@ -6,7 +6,7 @@ const NS = '/mofoline/v1/settings/';
 const MAIN = NS + 'main';
 // Tabs and how many settings each shows (all of them on the one REST page).
 const PAGES = {
-	general: 16, messaging: 8, ai: 6, liff: 3, woo: 11, pay: 5, advanced: 3,
+	general: 18, messaging: 8, ai: 6, liff: 3, woo: 11, pay: 5, advanced: 3,
 };
 const TOTAL = Object.values(PAGES).reduce((a, b) => a + b, 0);
 

@@ -39,21 +39,21 @@
  * choice of ours to correct.
  */
 .mofoline-button {
-	/* Colour is the only thing the settings screen can change, and it arrives
-	   as a custom property inline. Unset means the default here wins. */
+	/* Colour and size come from the settings screen as custom properties
+	   inline. Unset means the default here wins. */
 	background: var(--mofoline-button-bg, var(--moksa-green));
 	color: var(--mofoline-button-fg, #fff);
 
-	/* Shape and type are the theme's. These were settings once; a shop that
-	   used them got one control that matched nothing else on the page. */
+	/* Corners and typeface are the theme's. */
 	border-radius: 6px;
 	font: inherit;
+	font-size: var(--mofoline-button-fs, inherit);
 
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	gap: 8px;
-	padding: 10px 18px;
+	padding: var(--mofoline-button-pad, 10px 18px);
 	line-height: 1.2;
 	text-decoration: none;
 	box-sizing: border-box;

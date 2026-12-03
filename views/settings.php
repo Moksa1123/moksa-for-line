@@ -394,8 +394,7 @@ defined( 'ABSPATH' ) || exit;
 
 			<div class="mowp-shell" data-ns="mofoline"
 				data-moksa-search="<?php esc_attr_e( 'Search settings', 'moksa-for-line' ); ?>"
-				data-moksa-search-empty="<?php esc_attr_e( 'No settings match your search.', 'moksa-for-line' ); ?>"
-				data-moksa-toc="<?php esc_attr_e( 'On this page', 'moksa-for-line' ); ?>">
+				data-moksa-search-empty="<?php esc_attr_e( 'No settings match your search.', 'moksa-for-line' ); ?>">
 
 				<div class="mowp-tabs nav-tab-wrapper">
 					<?php foreach ( $tabs as $slug => $label ) : ?>
@@ -422,7 +421,7 @@ defined( 'ABSPATH' ) || exit;
 					<?php
 					$field( 'channel_id', __( 'Channel ID', 'moksa-for-line' ), __( 'From the LINE Login channel, not the Messaging API one.', 'moksa-for-line' ) );
 					$field( 'channel_secret', __( 'Channel secret', 'moksa-for-line' ), __( 'Stored encrypted. Only the last four characters are ever shown again.', 'moksa-for-line' ), 'password' );
-					$card( __( 'Accounts', 'moksa-for-line' ), array( 'auto_register', 'sync_profile', 'request_email', 'link_by_email' ) );
+					$card( __( 'Accounts', 'moksa-for-line' ), array( 'auto_register', 'sync_profile', 'request_email', 'link_by_email', 'login_disabled_roles' ) );
 					$checkbox( 'auto_register', __( 'New visitors', 'moksa-for-line' ), __( 'Create a WordPress account the first time someone logs in with LINE', 'moksa-for-line' ) );
 					// Only roles that can do nothing but read: a self-service
 					// sign-up must not be able to mint an editor, let alone an
@@ -439,13 +438,25 @@ defined( 'ABSPATH' ) || exit;
 					);
 					$checkbox( 'sync_profile', __( 'Profile sync', 'moksa-for-line' ), __( 'Keep the WordPress display name in step with the LINE display name', 'moksa-for-line' ) );
 					$checkbox( 'request_email', __( 'Email address', 'moksa-for-line' ), __( 'Request the email scope (needs approval from LINE first)', 'moksa-for-line' ) );
-					$checkbox( 'link_by_email', __( 'Match by email', 'moksa-for-line' ), __( 'Link to an existing account when the email matches', 'moksa-for-line' ) );
+					$checkbox( 'link_by_email', __( 'Match by email', 'moksa-for-line' ), __( 'When the LINE email address already has an account, link LINE to it and sign in', 'moksa-for-line' ) );
 					?>
-					<div class="mowp-row">
-						<div class="mowp-row__label"></div>
-						<div class="mowp-row__control">
-							<p class="description moksa-warning">
-								<?php esc_html_e( 'Matching by email means anyone who controls a LINE account with that address can sign in as the matching WordPress user. Leave it off unless you know every LINE email on your site is verified and trusted.', 'moksa-for-line' ); ?>
+					<div class="mowp-row"<?php $row_attrs( 'login_disabled_roles' ); ?>>
+						<div class="mowp-row__label"><?php esc_html_e( 'No LINE sign-in for', 'moksa-for-line' ); ?></div>
+						<?php $cell( 'login_disabled_roles', __( 'No LINE sign-in for', 'moksa-for-line' ) ); ?>
+							<?php
+							$disabled_roles = (array) Options::get( 'login_disabled_roles' );
+
+							foreach ( LoginModule::all_roles() as $role_slug => $role_name ) :
+								?>
+								<label class="moksa-inline-check">
+									<input type="checkbox" name="<?php echo esc_attr( SettingsFields::id( 'login_disabled_roles' ) ); ?>[]" value="<?php echo esc_attr( $role_slug ); ?>"
+										<?php checked( in_array( $role_slug, $disabled_roles, true ) ); ?> />
+									<?php echo esc_html( $role_name ); ?>
+								</label>
+							<?php endforeach; ?>
+							<?php $state( 'login_disabled_roles' ); ?>
+							<p class="description">
+								<?php esc_html_e( 'Accounts with a ticked role must sign in with their password. Leave all unticked to let everyone use LINE.', 'moksa-for-line' ); ?>
 							</p>
 						</div>
 					</div>
@@ -542,7 +553,7 @@ defined( 'ABSPATH' ) || exit;
 					?>
 
 					<?php
-					$card( __( 'Login button', 'moksa-for-line' ), array( 'button_text', 'button_bg_color', 'button_text_color', 'button_position', 'button_align' ) );
+					$card( __( 'Login button', 'moksa-for-line' ), array( 'button_text', 'button_bg_color', 'button_text_color', 'button_size', 'button_position', 'button_align' ) );
 					$field( 'button_text', __( 'Button text', 'moksa-for-line' ), __( 'Leave blank to use the shortcode label, or the default wording.', 'moksa-for-line' ) );
 					$field(
 						'button_bg_color',
@@ -556,9 +567,17 @@ defined( 'ABSPATH' ) || exit;
 					);
 					$field( 'button_text_color', __( 'Text colour', 'moksa-for-line' ), __( 'LINE requires #FFFFFF.', 'moksa-for-line' ), 'color' );
 
-					// Placement, not appearance. Corner radius, width, height, size
-					// and type come from the theme, so the button matches the rest
-					// of the page; these decide where the button goes.
+					$select(
+						'button_size',
+						__( 'Size', 'moksa-for-line' ),
+						array(
+							'small'  => __( 'Small', 'moksa-for-line' ),
+							'medium' => __( 'Medium', 'moksa-for-line' ),
+							'large'  => __( 'Large', 'moksa-for-line' ),
+						),
+						__( 'Height and text size of the button. The checkout prompt stays small.', 'moksa-for-line' )
+					);
+
 					$select(
 						'button_position',
 						__( 'Position', 'moksa-for-line' ),
@@ -577,7 +596,7 @@ defined( 'ABSPATH' ) || exit;
 							'center' => __( 'Centred', 'moksa-for-line' ),
 							'full'   => __( 'Full width', 'moksa-for-line' ),
 						),
-						__( 'Everything else about the shape -- corners, height, type -- comes from your theme, so the button matches the page it is on.', 'moksa-for-line' )
+						__( 'Corners and typeface come from your theme, so the button matches the page it is on.', 'moksa-for-line' )
 					);
 
 					$checkbox( 'button_divider', __( 'Divider', 'moksa-for-line' ), __( 'Draw a line with "or" between the button and the form', 'moksa-for-line' ) );

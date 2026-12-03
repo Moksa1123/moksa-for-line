@@ -88,6 +88,41 @@ add_action(
 			)
 		);
 
+		// What the LINE callback would do for a sign-in with this LINE id and
+		// email: the account it lands in, or the error it shows.
+		register_rest_route(
+			'g3/v1',
+			'/line-login',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $admin,
+				'callback'            => function ( $r ) {
+					$line_id = '' !== (string) $r['line_id'] ? (string) $r['line_id'] : 'U' . bin2hex( random_bytes( 16 ) );
+					$profile = array(
+						'displayName'   => 'G3 login',
+						'pictureUrl'    => '',
+						'statusMessage' => '',
+						'email'         => (string) $r['email'],
+					);
+					$module  = new \Mofoline\Login\LoginModule();
+					$resolve = new \ReflectionMethod( $module, 'resolve_user' );
+					$result  = $resolve->invoke( $module, $line_id, $profile );
+					if ( is_wp_error( $result ) ) {
+						return array(
+							'error'   => $result->get_error_code(),
+							'message' => $result->get_error_message(),
+							'line_id' => $line_id,
+						);
+					}
+					return array(
+						'id'      => (int) $result,
+						'line_id' => $line_id,
+						'linked'  => (int) ( \Mofoline\Data\Users::by_line_id( $line_id )->wp_user_id ?? 0 ),
+					);
+				},
+			)
+		);
+
 		// An account exactly as the LINE callback makes it, plus a random
 		// password handed back so the test can sign in as that customer.
 		register_rest_route(
