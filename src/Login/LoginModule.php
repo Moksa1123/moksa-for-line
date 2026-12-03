@@ -519,10 +519,8 @@ class LoginModule {
 
 		// An account that already uses the LINE email address is the same
 		// person: link it and sign them in instead of opening a second account.
-		// LINE confirms an email address with a code before the account may
-		// use it. Roles listed under "login_disabled_roles" never sign in
-		// through LINE.
-		$by_email = Options::get( 'link_by_email' ) && '' !== $profile['email'] ? get_user_by( 'email', $profile['email'] ) : false;
+		// Roles listed under "login_disabled_roles" never sign in through LINE.
+		$by_email = self::account_for_email( $profile['email'] );
 
 		if ( $by_email instanceof WP_User ) {
 			if ( Users::by_wp_id( $by_email->ID ) ) {
@@ -537,6 +535,11 @@ class LoginModule {
 			}
 
 			Users::link( $line_user_id, $by_email->ID );
+
+			// Whoever was signed in to this account before it was linked is
+			// signed out; from now on the account belongs to this LINE login
+			// and to whoever knows its password.
+			\WP_Session_Tokens::get_instance( $by_email->ID )->destroy_all();
 
 			if ( Options::get( 'sync_profile' ) ) {
 				$this->sync_profile( $by_email->ID, $profile );
@@ -651,6 +654,35 @@ class LoginModule {
 		}
 
 		return $wp_user_id;
+	}
+
+	/**
+	 * The account on this site that the LINE email address belongs to, when
+	 * matching by email is on.
+	 *
+	 * Stand-in addresses are never matched. On a network only members of this
+	 * site are matched, and a super admin is never matched: roles on one site
+	 * say nothing about them.
+	 *
+	 * @param string $email Email address from the verified LINE ID token.
+	 * @return WP_User|false
+	 */
+	private static function account_for_email( string $email ) {
+		if ( ! Options::get( 'link_by_email' ) || '' === $email || PlaceholderEmail::is_placeholder( $email ) ) {
+			return false;
+		}
+
+		$user = get_user_by( 'email', $email );
+
+		if ( ! $user instanceof WP_User ) {
+			return false;
+		}
+
+		if ( is_multisite() && ( is_super_admin( $user->ID ) || ! is_user_member_of_blog( $user->ID ) ) ) {
+			return false;
+		}
+
+		return $user;
 	}
 
 	/**

@@ -4,6 +4,7 @@
 // Local only, same setup as check.mjs:
 //   MOFOLINE_G3_USER=... MOFOLINE_G3_PASS=... node tests/line-email/autolink.mjs
 import { createRequire } from 'node:module';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Client, BASE, adminLogin, check, summary, formFields } from '../settings-kit/lib.mjs';
@@ -33,9 +34,20 @@ await set('mofoline_button_size', null);
 const linked = {};
 for (const role of ['administrator', 'shop_manager', 'customer', 'subscriber']) {
 	const u = await user(role);
+	const before = (await admin.rest('POST', '/g3/v1/session', { id: u.id })).json.sessions;
 	const r = await signIn(u.email);
+	check(`${role}: sessions from before the link are signed out`, before >= 1 && r.sessions === 0, JSON.stringify({ before, after: r.sessions }));
 	check(`${role}: signs into the account with that email`, r.id === u.id && r.linked === u.id, JSON.stringify(r));
 	linked[role] = { ...u, line: r.line_id };
+}
+
+// A stand-in address is never matched, even when an account carries it.
+{
+	const u = await user('customer');
+	const stand = `line_U${crypto.randomBytes(12).toString("hex").slice(0, 23)}@line-user.example.test`;
+	await admin.rest('POST', `/g3/v1/line-user/${u.id}/email`, { email: stand });
+	const r = await signIn(stand);
+	check('stand-in address: not matched to the account that has it', !r.error && r.id !== u.id, JSON.stringify(r));
 }
 
 // Signing in again with the same LINE account lands in the same place.

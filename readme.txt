@@ -152,7 +152,7 @@ First release. If you previously ran the Moksa LINE Login plugin, this imports i
 
 = 1.6.0 =
 
-* Signing in with LINE when the LINE email address already has an account on the site links LINE to that account and signs in, for every role. "Match by email" is now on by default; a site that switched it off keeps it off.
+* Signing in with LINE when the LINE email address already has an account on the site links LINE to that account and signs in, for every role. "Match by email" is now on by default; a site that switched it off keeps it off. When LINE is linked this way, every other sign-in to that account is signed out. On a multisite network only members of the current site are matched, and super admins never are.
 * If that account is already linked to a different LINE account, the message says so and asks the customer to use that LINE account or their password.
 * New setting "No LINE sign-in for": accounts with a ticked role cannot sign in through LINE and must use their password. Nothing is ticked by default.
 * Login button: new "Size" setting (small, medium, large) next to the background and text colours. The checkout prompt stays small.

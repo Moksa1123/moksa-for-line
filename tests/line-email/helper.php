@@ -115,10 +115,26 @@ add_action(
 						);
 					}
 					return array(
-						'id'      => (int) $result,
-						'line_id' => $line_id,
-						'linked'  => (int) ( \Mofoline\Data\Users::by_line_id( $line_id )->wp_user_id ?? 0 ),
+						'id'       => (int) $result,
+						'line_id'  => $line_id,
+						'linked'   => (int) ( \Mofoline\Data\Users::by_line_id( $line_id )->wp_user_id ?? 0 ),
+						'sessions' => count( \WP_Session_Tokens::get_instance( (int) $result )->get_all() ),
 					);
+				},
+			)
+		);
+
+		// Signs a user in somewhere else: adds a session token for them.
+		register_rest_route(
+			'g3/v1',
+			'/session',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $admin,
+				'callback'            => function ( $r ) {
+					$id = (int) $r['id'];
+					\WP_Session_Tokens::get_instance( $id )->create( time() + HOUR_IN_SECONDS );
+					return array( 'sessions' => count( \WP_Session_Tokens::get_instance( $id )->get_all() ) );
 				},
 			)
 		);
