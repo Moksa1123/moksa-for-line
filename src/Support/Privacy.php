@@ -309,9 +309,10 @@ final class Privacy {
 			delete_user_meta( $wp_user_id, 'mofoline_avatar' );
 			delete_user_meta( $wp_user_id, '_mofoline_member_code' );
 			delete_user_meta( $wp_user_id, '_mofoline_email_completed' );
+			delete_user_meta( $wp_user_id, Users::LINKED_AT_KEY );
 
 			if ( '' !== $bound ) {
-				Users::fire_unlinked( $wp_user_id, $bound );
+				Users::fire_unlinked( $wp_user_id, $bound, Users::REASON_PRIVACY_ERASURE );
 			}
 		}
 

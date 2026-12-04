@@ -2052,3 +2052,16 @@ input[type="color"] {
 		margin-top: 4px;
 	}
 }
+
+/* Connectors screen */
+.mofoline-connector-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.mofoline-connector-actions form{margin:0}
+.mofoline-connectors .widefat{margin-bottom:16px}
+.mofoline-connectors .widefat td small{color:#646970}
+.mofoline-secret-once code{font-size:13px;word-break:break-all}
+.mofoline-connectors .widefat td{overflow-wrap:anywhere}
+@media (max-width:782px){.mofoline-connectors-list th:nth-child(4),.mofoline-connectors-list td:nth-child(4),.mofoline-connectors-list th:nth-child(6),.mofoline-connectors-list td:nth-child(6){display:none}}
+.mofoline-connector-form .form-table td .description{display:block;margin:6px 0 0;max-width:640px}
+.mofoline-connector-form .form-table td label + .description{margin-top:6px}
+.mofoline-connector-form .large-text{max-width:640px}
+.mofoline-connectors .button.button-link-delete{color:#b32d2e;border-color:#b32d2e}

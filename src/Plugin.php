@@ -61,19 +61,20 @@ final class Plugin {
 	 */
 	public function load_modules(): void {
 		$modules = array(
-			'login'     => Login\LoginModule::class,
-			'webhook'   => Webhook\WebhookModule::class,
-			'bot'       => Bot\BotModule::class,
-			'inbox'     => Inbox\InboxModule::class,
-			'richmenu'  => RichMenu\RichMenuModule::class,
-			'flex'      => Flex\FlexModule::class,
-			'imagemap'  => Imagemap\ImagemapModule::class,
-			'template'  => Template\TemplateModule::class,
-			'liff'      => Liff\LiffModule::class,
-			'shortcode' => Frontend\ShortcodeModule::class,
-			'member'    => Member\MemberModule::class,
-			'admin'     => Admin\AdminModule::class,
-			'privacy'   => Support\Privacy::class,
+			'login'       => Login\LoginModule::class,
+			'webhook'     => Webhook\WebhookModule::class,
+			'bot'         => Bot\BotModule::class,
+			'inbox'       => Inbox\InboxModule::class,
+			'richmenu'    => RichMenu\RichMenuModule::class,
+			'flex'        => Flex\FlexModule::class,
+			'imagemap'    => Imagemap\ImagemapModule::class,
+			'template'    => Template\TemplateModule::class,
+			'liff'        => Liff\LiffModule::class,
+			'shortcode'   => Frontend\ShortcodeModule::class,
+			'member'      => Member\MemberModule::class,
+			'admin'       => Admin\AdminModule::class,
+			'privacy'     => Support\Privacy::class,
+			'integration' => Integration\IntegrationModule::class,
 		);
 
 		// The WooCommerce module checks for WooCommerce itself and does nothing

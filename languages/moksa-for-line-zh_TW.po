@@ -11,7 +11,7 @@ msgstr ""
 "X-Domain: moksa-for-line\n"
 
 #. Plugin Name of the plugin
-#: moksa-for-line.php src/Support/Privacy.php:37 src/Support/Privacy.php:50 src/Support/Privacy.php:343
+#: moksa-for-line.php src/Support/Privacy.php:37 src/Support/Privacy.php:50 src/Support/Privacy.php:344
 msgid "Moksa for LINE"
 msgstr "Moksa for LINE"
 
@@ -1047,11 +1047,11 @@ msgstr "在你開啟這頁之後，有人存了新的值。你的變更還沒儲
 msgid "now saved as:"
 msgstr "目前存的是："
 
-#: src/Admin/SettingsFields.php:1138
+#: src/Admin/SettingsFields.php:1138 views/connectors.php:116 views/connectors.php:172
 msgid "On"
 msgstr "開"
 
-#: src/Admin/SettingsFields.php:1139 views/settings.php:995
+#: src/Admin/SettingsFields.php:1139 views/connectors.php:116 views/settings.php:995
 msgid "Off"
 msgstr "關閉"
 
@@ -1722,7 +1722,7 @@ msgstr "請先在 LINE 設定填入官方帳號基本 ID"
 msgid "LINE account"
 msgstr "LINE 帳號"
 
-#: src/Frontend/ShortcodeModule.php:317 src/Support/Privacy.php:178 views/logs.php:74 views/notifications.php:108 views/payments.php:79
+#: src/Frontend/ShortcodeModule.php:317 src/Support/Privacy.php:178 views/connectors.php:96 views/connectors.php:170 views/connectors.php:347 views/logs.php:74 views/notifications.php:108 views/payments.php:79
 msgid "Status"
 msgstr "狀態"
 
@@ -1918,6 +1918,82 @@ msgstr "範本"
 msgid "[Template]"
 msgstr "[範本]"
 
+#: src/Integration/Connectors.php:108 src/Integration/Connectors.php:226 views/connectors.php:42
+msgid "This server cannot encrypt the signing secret (the OpenSSL extension is missing), so a connector cannot be added. Ask your host to enable OpenSSL."
+msgstr "這台主機沒辦法加密簽章密鑰（缺少 OpenSSL 擴充），所以不能新增串接對象。請主機商開啟 OpenSSL。"
+
+#: src/Integration/Connectors.php:171 src/Integration/Connectors.php:222 views/connectors.php:37
+msgid "That connector no longer exists."
+msgstr "這個串接對象已經不存在。"
+
+#: src/Integration/Connectors.php:342 views/connectors.php:33
+msgid "Give the connector a name."
+msgstr "請幫串接對象取個名稱。"
+
+#: src/Integration/Connectors.php:359 views/connectors.php:35
+msgid "That account is already used by another connector. Each connector needs its own account."
+msgstr "這個帳號已經給別的串接對象用了。每個串接對象都要用自己的帳號。"
+
+#: src/Integration/Connectors.php:381 views/connectors.php:36
+msgid "The webhook address must start with https://."
+msgstr "Webhook 網址必須以 https:// 開頭。"
+
+#: src/Integration/Connectors.php:398
+msgid "Choose the account this connector signs in with."
+msgstr "請選這個串接對象登入用的帳號。"
+
+#: src/Integration/Connectors.php:402
+msgid "Choose an account with no role that cannot manage the site. Create a separate account for each connector."
+msgstr "請選沒有角色、不能管理網站的帳號，每個串接對象各用一個帳號。"
+
+#: src/Integration/ConnectorsAdmin.php:40 src/Integration/ConnectorsAdmin.php:41 views/connectors.php:63
+msgid "Connectors"
+msgstr "串接對象"
+
+#: src/Integration/ConnectorsAdmin.php:187
+msgid "You do not have permission to manage connectors."
+msgstr "你沒有管理串接對象的權限。"
+
+#: src/Integration/Gate.php:68
+msgid "Sign in with the connector account's application password."
+msgstr "請用串接帳號的應用程式密碼登入。"
+
+#: src/Integration/Gate.php:104
+msgid "Too many requests. Try again after the time in the Retry-After header."
+msgstr "呼叫次數太多。請等 Retry-After 標頭寫的秒數後再試。"
+
+#: src/Integration/Gate.php:161
+msgid "This account is not bound to a connector that is switched on."
+msgstr "這個帳號沒有綁定啟用中的串接對象。"
+
+#: src/Integration/Gate.php:162
+msgid "This connector is not allowed to use this endpoint."
+msgstr "這個串接對象沒有使用這個端點的權限。"
+
+#: src/Integration/LinksController.php:68
+msgid "A LINE user id is U followed by 32 lowercase hexadecimal characters."
+msgstr "LINE userId 是 U 加上 32 個小寫十六進位字元。"
+
+#: src/Integration/LinksController.php:145
+msgid "No LINE binding was found."
+msgstr "找不到 LINE 綁定。"
+
+#: src/Integration/Webhooks.php:116 views/connectors.php:38
+msgid "Enter a webhook address for this connector first."
+msgstr "請先幫這個串接對象填 Webhook 網址。"
+
+#: src/Integration/Webhooks.php:120 views/connectors.php:39
+msgid "Switch the connector on first."
+msgstr "請先啟用這個串接對象。"
+
+#: src/Integration/Webhooks.php:130 views/connectors.php:40
+msgid "This connector already has too many events waiting."
+msgstr "這個串接對象等待送出的事件太多了。"
+
+#: src/Integration/Webhooks.php:131 views/connectors.php:41
+msgid "The test event could not be scheduled. Another plugin may be blocking scheduled tasks."
+msgstr "測試事件排不進排程，可能是其他外掛擋住了排程工作。"
+
 #: src/Liff/LiffModule.php:136
 msgid "You cannot create pages."
 msgstr "你沒有建立頁面的權限。"
@@ -2068,51 +2144,51 @@ msgstr "無法連上 LINE 完成登入，請再試一次。"
 msgid "LINE could not complete this login. Please try again."
 msgstr "LINE 無法完成這次登入，請再試一次。"
 
-#: src/Login/LoginModule.php:531
+#: src/Login/LoginModule.php:529
 msgid "The account with your LINE email address is already linked to a different LINE account. Sign in with that LINE account or with your password."
 msgstr "你的 LINE Email 對應的帳號已綁定另一個 LINE 帳號，請用那個 LINE 帳號或密碼登入。"
 
-#: src/Login/LoginModule.php:551
+#: src/Login/LoginModule.php:554
 msgid "This site is not accepting new registrations through LINE. Please sign in with your existing account first, then link LINE from your profile."
 msgstr "這個站台沒有開放用 LINE 註冊新帳號。請先用既有帳號登入，再從個人資料頁連結 LINE。"
 
-#: src/Login/LoginModule.php:625
+#: src/Login/LoginModule.php:628
 msgid "The account to link to no longer exists."
 msgstr "要連結的帳號已經不存在了。"
 
-#: src/Login/LoginModule.php:634
+#: src/Login/LoginModule.php:637
 msgid "This LINE account is already linked to another user on this site."
 msgstr "這個 LINE 帳號已經連結到本站的另一位使用者。"
 
-#: src/Login/LoginModule.php:643
+#: src/Login/LoginModule.php:646
 msgid "This account is already linked to a different LINE account. Unlink it first, then link the new one."
 msgstr "這個帳號已經連結到另一個 LINE 帳號。請先解除連結，再連結新的帳號。"
 
-#: src/Login/LoginModule.php:673
+#: src/Login/LoginModule.php:711
 msgid "This account cannot sign in with LINE. Sign in with your password instead."
 msgstr "這個帳號不能用 LINE 登入，請改用密碼登入。"
 
-#: src/Login/LoginModule.php:773
+#: src/Login/LoginModule.php:811
 msgid "You are not signed in."
 msgstr "你尚未登入。"
 
-#: src/Login/LoginModule.php:779
+#: src/Login/LoginModule.php:817
 msgid "You cannot unlink another user."
 msgstr "你不能解除其他使用者的連結。"
 
-#: src/Login/LoginModule.php:786
+#: src/Login/LoginModule.php:824
 msgid "Add an email address to your account before unlinking LINE. Without one you could not sign in again."
 msgstr "請先在帳號填寫 Email 地址，再解除 LINE 連結。沒有 Email 的話，解除後就無法再登入。"
 
-#: src/Login/LoginModule.php:791
+#: src/Login/LoginModule.php:829
 msgid "LINE account unlinked."
 msgstr "已解除 LINE 帳號連結。"
 
-#: src/Login/LoginModule.php:887
+#: src/Login/LoginModule.php:925
 msgid "The sign-in could not be completed. Please try again."
 msgstr "無法完成登入，請再試一次。"
 
-#: src/Login/LoginModule.php:963 views/settings.php:21
+#: src/Login/LoginModule.php:1001 views/settings.php:21
 msgid "LINE Login"
 msgstr "LINE Login"
 
@@ -2871,19 +2947,19 @@ msgstr "傳給你"
 msgid "LINE Pay payment records were kept for the shop's accounts, with the LINE user id removed."
 msgstr "LINE Pay 付款紀錄已為商店帳務保留，但已移除 LINE 使用者 ID。"
 
-#: src/Support/Privacy.php:338
+#: src/Support/Privacy.php:339
 msgid "When you sign in with LINE, message our LINE Official Account, or pay with LINE Pay, this site stores your LINE user id, display name, profile picture address and status message, and your email address if you allowed LINE to share it."
 msgstr "當你用 LINE 登入、傳訊息給我們的 LINE 官方帳號，或用 LINE Pay 付款時，本站會儲存你的 LINE 使用者 ID、顯示名稱、大頭貼網址和狀態消息；如果你同意 LINE 分享電子郵件地址，也會儲存你的電子郵件地址。"
 
-#: src/Support/Privacy.php:339
+#: src/Support/Privacy.php:340
 msgid "Messages you send to our LINE Official Account, and our replies, are stored so our staff can answer you. Answers you give in LINE forms are stored as submissions. LINE Pay payments are recorded with their amount and status."
 msgstr "你傳給我們 LINE 官方帳號的訊息，以及我們的回覆都會儲存下來，方便客服人員回覆你。你在 LINE 表單填寫的答案會存成回覆記錄。LINE Pay 付款會記錄金額和狀態。"
 
-#: src/Support/Privacy.php:340
+#: src/Support/Privacy.php:341
 msgid "Messages are sent to and received from LINE (LY Corporation). If AI replies are switched on, your message text is passed to the AI service the site has configured. If webhook forwarding is set up, every message is also passed to the address the site owner chose."
 msgstr "訊息會經由 LINE（LY Corporation）傳送和接收。如果開啟了 AI 回覆，你的訊息文字會傳給本站設定的 AI 服務。如果設定了 Webhook 轉送，每則訊息也會轉送到網站管理員指定的網址。"
 
-#: src/Support/Privacy.php:341
+#: src/Support/Privacy.php:342
 msgid "Messages and logs are deleted automatically after the retention period set by the site owner. You can ask for an export or erasure of this data through the site's privacy tools, which work for LINE accounts linked to a site account."
 msgstr "訊息和紀錄超過網站管理員設定的保存期限後會自動刪除。你可以透過本站的隱私工具要求匯出或清除這些資料；已連結本站帳號的 LINE 帳號都適用。"
 
@@ -3181,7 +3257,7 @@ msgstr "重新整理預覽"
 msgid "Click a name to copy it. The last column is what it resolves to for your most recent order, so a blank one is a value your shop does not fill in."
 msgstr "點名稱就會複製。最後一欄是它在你最近一筆訂單上的值，空白就表示你的店沒有填這個資料。"
 
-#: src/Woo/NotifyTemplates.php:305 views/flows.php:62 views/imagemaps.php:49 views/replies.php:67 views/replies.php:112 views/richmenus.php:37 views/richmenus.php:115 views/users.php:41
+#: src/Woo/NotifyTemplates.php:305 views/connectors.php:95 views/connectors.php:166 views/flows.php:62 views/imagemaps.php:49 views/replies.php:67 views/replies.php:112 views/richmenus.php:37 views/richmenus.php:115 views/users.php:41
 msgid "Name"
 msgstr "名稱"
 
@@ -3594,6 +3670,273 @@ msgstr "輸入 SEND 以確認"
 msgid "What every recipient gets. A broadcast is billed per person and cannot be recalled, so this is the last look you have."
 msgstr "每位收件者會看到的樣子。群發按人數計費且無法收回，這是你最後一次確認的機會。"
 
+#: views/connectors.php:26
+msgid "Look up LINE bindings"
+msgstr "查詢 LINE 綁定"
+
+#: views/connectors.php:29
+msgid "A LINE account was linked"
+msgstr "綁定了 LINE 帳號"
+
+#: views/connectors.php:30
+msgid "A LINE account was unlinked"
+msgstr "解除了 LINE 綁定"
+
+#: views/connectors.php:34
+msgid "Choose an account with no role that cannot manage the site."
+msgstr "請選一個沒有角色、不能管理網站的帳號。"
+
+#: views/connectors.php:45
+msgid "Connector added."
+msgstr "已新增串接對象。"
+
+#: views/connectors.php:46
+msgid "Connector saved."
+msgstr "已儲存串接對象。"
+
+#: views/connectors.php:47
+msgid "Connector deleted."
+msgstr "已刪除串接對象。"
+
+#: views/connectors.php:48
+msgid "New signing secret issued."
+msgstr "已產生新的簽章密鑰。"
+
+#: views/connectors.php:49
+msgid "Test event queued. It is sent within a minute; failures show below."
+msgstr "測試事件已排入佇列，一分鐘內送出；送失敗會列在下方。"
+
+#: views/connectors.php:65 views/connectors.php:244
+msgid "Add connector"
+msgstr "新增串接對象"
+
+#: views/connectors.php:70
+msgid "A connector is an outside system, such as an ERP or POS, that may look up LINE bindings on this site and be told when they change. Nothing is reachable and nothing is sent until you add one."
+msgstr "串接對象是外部系統，例如 ERP 或 POS，可以查這個網站的 LINE 綁定，綁定有變動時也會收到通知。還沒新增串接對象之前，不會開放任何端點，也不會送出任何資料。"
+
+#: views/connectors.php:74
+msgid "That did not work. Try again."
+msgstr "沒有成功，請再試一次。"
+
+#: views/connectors.php:81
+msgid "A connector had 200 events waiting, so newer events were not queued. Check that its webhook address answers, then open the connector to clear this message."
+msgstr "有串接對象累積了 200 個待送事件，之後的新事件沒有排進去。請確認它的 Webhook 網址有回應，再打開那個串接對象，這則訊息就會消失。"
+
+#: views/connectors.php:86
+msgid "Signing secret — copy it now. It is not shown again."
+msgstr "簽章密鑰：請現在複製，之後不會再顯示。"
+
+#: views/connectors.php:97 views/connectors.php:177
+msgid "Account"
+msgstr "帳號"
+
+#: views/connectors.php:98 views/connectors.php:189
+msgid "Allowed"
+msgstr "允許"
+
+#: views/connectors.php:99
+msgid "Webhook"
+msgstr "Webhook"
+
+#: views/connectors.php:100
+msgid "Last call"
+msgstr "最近一次呼叫"
+
+#: views/connectors.php:105
+msgid "No connectors yet."
+msgstr "還沒有串接對象。"
+
+#: views/connectors.php:120
+msgid "None — choose one"
+msgstr "沒有，請選一個"
+
+#: views/connectors.php:122
+msgid "Too many rights: calls refused"
+msgstr "權限太多：呼叫一律拒絕"
+
+#: views/connectors.php:157
+msgid "All connectors"
+msgstr "所有串接對象"
+
+#: views/connectors.php:173
+msgid "Off: calls are refused and waiting events are dropped."
+msgstr "停用後，呼叫一律拒絕，等待送出的事件也不再送。"
+
+#: views/connectors.php:180
+msgid "Choose an account"
+msgstr "選擇帳號"
+
+#. translators: %s: user login.
+#: views/connectors.php:182
+#, php-format
+msgid "%s (has more rights than a connector may have)"
+msgstr "%s（權限超過串接對象能有的範圍）"
+
+#: views/connectors.php:185
+msgid "Create a separate account for each connector with the role \"No role for this site\", then make an application password on its profile and give it to the outside system. Only accounts with no other access are listed."
+msgstr "請幫每個串接對象另外建一個帳號，角色選「這個網站沒有角色」，再到那個帳號的個人資料產生應用程式密碼，交給外部系統。這裡只列出沒有其他權限的帳號。"
+
+#. translators: 1: REST address for a LINE user id, 2: REST address for a WordPress user id.
+#: views/connectors.php:198
+#, php-format
+msgid "Lookups: %1$s and %2$s. The answer holds the two ids and when they were linked, nothing else."
+msgstr "查詢網址：%1$s 和 %2$s。回應只有兩個 ID 和綁定時間，沒有其他資料。"
+
+#: views/connectors.php:207
+msgid "Webhook address"
+msgstr "Webhook 網址"
+
+#: views/connectors.php:210
+msgid "Optional. Leave empty to send nothing. Events carry only the WordPress user id, the LINE user id and, when unlinked, the reason."
+msgstr "選填，空白就不送。事件只帶 WordPress 使用者 ID、LINE userId，解除綁定時再加上原因。"
+
+#: views/connectors.php:214
+msgid "Events"
+msgstr "事件"
+
+#: views/connectors.php:222
+msgid "Old secret valid for"
+msgstr "舊密鑰有效時間"
+
+#. translators: %d: number of hours.
+#: views/connectors.php:231
+#, php-format
+msgid "%d hour"
+msgid_plural "%d hours"
+msgstr[0] "%d 小時"
+
+#: views/connectors.php:239
+msgid "After you issue a new secret, events are signed with both until this time is up, so the outside system can switch over without missing any."
+msgstr "產生新密鑰後，這段時間內事件會用新舊兩把一起簽，外部系統換密鑰時不會漏掉事件。"
+
+#: views/connectors.php:244
+msgid "Save connector"
+msgstr "儲存串接對象"
+
+#: views/connectors.php:258
+msgid "Signing secret"
+msgstr "簽章密鑰"
+
+#. translators: %s: last four characters of the secret.
+#: views/connectors.php:262
+#, php-format
+msgid "Current secret ends in %s."
+msgstr "目前的密鑰末 4 碼是 %s。"
+
+#. translators: %s: date and time.
+#: views/connectors.php:267
+#, php-format
+msgid "The previous secret also signs until %s."
+msgstr "舊密鑰也會繼續簽到 %s。"
+
+#: views/connectors.php:276
+msgid "Issue a new secret"
+msgstr "產生新密鑰"
+
+#: views/connectors.php:279
+msgid "Issue a new secret and stop the old one now? Until the outside system has the new secret, every event fails its signature check and is retried."
+msgstr "要產生新密鑰並立刻停用舊的嗎？外部系統換好新密鑰之前，每個事件都會驗章失敗並重送。"
+
+#: views/connectors.php:280
+msgid "Replace now"
+msgstr "立刻更換"
+
+#: views/connectors.php:285
+msgid "Replace now (secret leaked)"
+msgstr "立刻更換（密鑰外洩時）"
+
+#: views/connectors.php:291
+msgid "Send test event"
+msgstr "送測試事件"
+
+#. translators: %d: number of entries kept.
+#: views/connectors.php:298
+#, php-format
+msgid "Failed deliveries (last %d)"
+msgstr "送失敗的事件（最近 %d 筆）"
+
+#: views/connectors.php:304 views/connectors.php:345 views/logs.php:171
+msgid "Time"
+msgstr "時間"
+
+#: views/connectors.php:305
+msgid "Event"
+msgstr "事件"
+
+#: views/connectors.php:306 views/notifications.php:111
+msgid "Result"
+msgstr "結果"
+
+#: views/connectors.php:307
+msgid "Attempt"
+msgstr "第幾次"
+
+#: views/connectors.php:308
+msgid "Next try"
+msgstr "下次重送"
+
+#: views/connectors.php:313
+msgid "None."
+msgstr "沒有。"
+
+#: views/connectors.php:317
+msgid "Could not connect"
+msgstr "連不上"
+
+#: views/connectors.php:318
+msgid "Connector off"
+msgstr "串接對象已停用"
+
+#: views/connectors.php:319
+msgid "Too many waiting"
+msgstr "等待的事件太多"
+
+#: views/connectors.php:320
+msgid "Secret unreadable — issue a new one"
+msgstr "密鑰讀不到，請產生新的"
+
+#: views/connectors.php:321
+msgid "Could not be scheduled"
+msgstr "排不進排程"
+
+#: views/connectors.php:330
+msgid "Not retried"
+msgstr "不再重送"
+
+#. translators: %d: number of entries kept.
+#: views/connectors.php:339
+#, php-format
+msgid "Recent calls (last %d)"
+msgstr "最近的呼叫（最近 %d 筆）"
+
+#: views/connectors.php:346
+msgid "Request"
+msgstr "請求"
+
+#: views/connectors.php:348 views/logs.php:33
+msgid "Error"
+msgstr "錯誤"
+
+#: views/connectors.php:349
+msgid "Time taken"
+msgstr "耗時"
+
+#: views/connectors.php:354 views/flex.php:172 views/flows.php:161 views/imagemaps.php:136 views/templates.php:136
+msgid "None yet."
+msgstr "還沒有。"
+
+#: views/connectors.php:368 views/connectors.php:371 views/flex.php:177 views/flows.php:167 views/imagemaps.php:152 views/replies.php:95 views/richmenus.php:78 views/templates.php:142
+msgid "Delete"
+msgstr "刪除"
+
+#: views/connectors.php:370
+msgid "Delete this connector? Its account loses the access this connector gave it, waiting events are dropped, and its logs are deleted."
+msgstr "要刪除這個串接對象嗎？它的帳號會失去這個串接對象給的權限，等待送出的事件不再送，紀錄也會一起刪掉。"
+
+#: views/connectors.php:375
+msgid "Delete connector"
+msgstr "刪除串接對象"
+
 #: views/dashboard.php:44
 msgid "LINE users known"
 msgstr "已知的 LINE 使用者"
@@ -3749,14 +4092,6 @@ msgstr "客人點開聊天室之前只會看到這些。這是備援文字，不
 #: views/flex.php:169 views/templates.php:133
 msgid "Saved templates"
 msgstr "已儲存的範本"
-
-#: views/flex.php:172 views/flows.php:161 views/imagemaps.php:136 views/templates.php:136
-msgid "None yet."
-msgstr "還沒有。"
-
-#: views/flex.php:177 views/flows.php:167 views/imagemaps.php:152 views/replies.php:95 views/richmenus.php:78 views/templates.php:142
-msgid "Delete"
-msgstr "刪除"
 
 #: views/flows.php:26
 msgid "What name should we put this under?"
@@ -4096,10 +4431,6 @@ msgstr "只看除錯"
 msgid "Everything"
 msgstr "全部"
 
-#: views/logs.php:33
-msgid "Error"
-msgstr "錯誤"
-
 #: views/logs.php:34
 msgid "Warning"
 msgstr "警告"
@@ -4175,10 +4506,6 @@ msgstr "清除紀錄"
 #, php-format
 msgid "Entries are deleted automatically after %s days, which you can change under Settings > Advanced."
 msgstr "項目會在 %s 天後自動刪除，可以在「設定 > 進階」裡調整。"
-
-#: views/logs.php:171
-msgid "Time"
-msgstr "時間"
 
 #: views/logs.php:172
 msgid "Level"
@@ -4259,10 +4586,6 @@ msgstr "訂單"
 #: views/notifications.php:109
 msgid "Recipient"
 msgstr "收件者"
-
-#: views/notifications.php:111
-msgid "Result"
-msgstr "結果"
 
 #: views/notifications.php:116
 msgid "Nothing sent yet."

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-03T05:08:30+00:00\n"
+"POT-Creation-Date: 2026-12-04T16:43:15+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: moksa-for-line\n"
@@ -18,7 +18,7 @@ msgstr ""
 #: moksa-for-line.php
 #: src/Support/Privacy.php:37
 #: src/Support/Privacy.php:50
-#: src/Support/Privacy.php:343
+#: src/Support/Privacy.php:344
 msgid "Moksa for LINE"
 msgstr ""
 
@@ -1188,10 +1188,13 @@ msgid "now saved as:"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:1138
+#: views/connectors.php:116
+#: views/connectors.php:172
 msgid "On"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:1139
+#: views/connectors.php:116
 #: views/settings.php:995
 msgid "Off"
 msgstr ""
@@ -1895,6 +1898,9 @@ msgstr ""
 
 #: src/Frontend/ShortcodeModule.php:317
 #: src/Support/Privacy.php:178
+#: views/connectors.php:96
+#: views/connectors.php:170
+#: views/connectors.php:347
 #: views/logs.php:74
 #: views/notifications.php:108
 #: views/payments.php:79
@@ -2107,6 +2113,95 @@ msgstr ""
 msgid "[Template]"
 msgstr ""
 
+#: src/Integration/Connectors.php:108
+#: src/Integration/Connectors.php:226
+#: views/connectors.php:42
+msgid "This server cannot encrypt the signing secret (the OpenSSL extension is missing), so a connector cannot be added. Ask your host to enable OpenSSL."
+msgstr ""
+
+#: src/Integration/Connectors.php:171
+#: src/Integration/Connectors.php:222
+#: views/connectors.php:37
+msgid "That connector no longer exists."
+msgstr ""
+
+#: src/Integration/Connectors.php:342
+#: views/connectors.php:33
+msgid "Give the connector a name."
+msgstr ""
+
+#: src/Integration/Connectors.php:359
+#: views/connectors.php:35
+msgid "That account is already used by another connector. Each connector needs its own account."
+msgstr ""
+
+#: src/Integration/Connectors.php:381
+#: views/connectors.php:36
+msgid "The webhook address must start with https://."
+msgstr ""
+
+#: src/Integration/Connectors.php:398
+msgid "Choose the account this connector signs in with."
+msgstr ""
+
+#: src/Integration/Connectors.php:402
+msgid "Choose an account with no role that cannot manage the site. Create a separate account for each connector."
+msgstr ""
+
+#: src/Integration/ConnectorsAdmin.php:40
+#: src/Integration/ConnectorsAdmin.php:41
+#: views/connectors.php:63
+msgid "Connectors"
+msgstr ""
+
+#: src/Integration/ConnectorsAdmin.php:187
+msgid "You do not have permission to manage connectors."
+msgstr ""
+
+#: src/Integration/Gate.php:68
+msgid "Sign in with the connector account's application password."
+msgstr ""
+
+#: src/Integration/Gate.php:104
+msgid "Too many requests. Try again after the time in the Retry-After header."
+msgstr ""
+
+#: src/Integration/Gate.php:161
+msgid "This account is not bound to a connector that is switched on."
+msgstr ""
+
+#: src/Integration/Gate.php:162
+msgid "This connector is not allowed to use this endpoint."
+msgstr ""
+
+#: src/Integration/LinksController.php:68
+msgid "A LINE user id is U followed by 32 lowercase hexadecimal characters."
+msgstr ""
+
+#: src/Integration/LinksController.php:145
+msgid "No LINE binding was found."
+msgstr ""
+
+#: src/Integration/Webhooks.php:116
+#: views/connectors.php:38
+msgid "Enter a webhook address for this connector first."
+msgstr ""
+
+#: src/Integration/Webhooks.php:120
+#: views/connectors.php:39
+msgid "Switch the connector on first."
+msgstr ""
+
+#: src/Integration/Webhooks.php:130
+#: views/connectors.php:40
+msgid "This connector already has too many events waiting."
+msgstr ""
+
+#: src/Integration/Webhooks.php:131
+#: views/connectors.php:41
+msgid "The test event could not be scheduled. Another plugin may be blocking scheduled tasks."
+msgstr ""
+
 #: src/Liff/LiffModule.php:136
 msgid "You cannot create pages."
 msgstr ""
@@ -2261,51 +2356,51 @@ msgstr ""
 msgid "LINE could not complete this login. Please try again."
 msgstr ""
 
-#: src/Login/LoginModule.php:531
+#: src/Login/LoginModule.php:529
 msgid "The account with your LINE email address is already linked to a different LINE account. Sign in with that LINE account or with your password."
 msgstr ""
 
-#: src/Login/LoginModule.php:551
+#: src/Login/LoginModule.php:554
 msgid "This site is not accepting new registrations through LINE. Please sign in with your existing account first, then link LINE from your profile."
 msgstr ""
 
-#: src/Login/LoginModule.php:625
+#: src/Login/LoginModule.php:628
 msgid "The account to link to no longer exists."
 msgstr ""
 
-#: src/Login/LoginModule.php:634
+#: src/Login/LoginModule.php:637
 msgid "This LINE account is already linked to another user on this site."
 msgstr ""
 
-#: src/Login/LoginModule.php:643
+#: src/Login/LoginModule.php:646
 msgid "This account is already linked to a different LINE account. Unlink it first, then link the new one."
 msgstr ""
 
-#: src/Login/LoginModule.php:673
+#: src/Login/LoginModule.php:711
 msgid "This account cannot sign in with LINE. Sign in with your password instead."
 msgstr ""
 
-#: src/Login/LoginModule.php:773
+#: src/Login/LoginModule.php:811
 msgid "You are not signed in."
 msgstr ""
 
-#: src/Login/LoginModule.php:779
+#: src/Login/LoginModule.php:817
 msgid "You cannot unlink another user."
 msgstr ""
 
-#: src/Login/LoginModule.php:786
+#: src/Login/LoginModule.php:824
 msgid "Add an email address to your account before unlinking LINE. Without one you could not sign in again."
 msgstr ""
 
-#: src/Login/LoginModule.php:791
+#: src/Login/LoginModule.php:829
 msgid "LINE account unlinked."
 msgstr ""
 
-#: src/Login/LoginModule.php:887
+#: src/Login/LoginModule.php:925
 msgid "The sign-in could not be completed. Please try again."
 msgstr ""
 
-#: src/Login/LoginModule.php:963
+#: src/Login/LoginModule.php:1001
 #: views/settings.php:21
 msgid "LINE Login"
 msgstr ""
@@ -3094,19 +3189,19 @@ msgstr ""
 msgid "LINE Pay payment records were kept for the shop's accounts, with the LINE user id removed."
 msgstr ""
 
-#: src/Support/Privacy.php:338
+#: src/Support/Privacy.php:339
 msgid "When you sign in with LINE, message our LINE Official Account, or pay with LINE Pay, this site stores your LINE user id, display name, profile picture address and status message, and your email address if you allowed LINE to share it."
 msgstr ""
 
-#: src/Support/Privacy.php:339
+#: src/Support/Privacy.php:340
 msgid "Messages you send to our LINE Official Account, and our replies, are stored so our staff can answer you. Answers you give in LINE forms are stored as submissions. LINE Pay payments are recorded with their amount and status."
 msgstr ""
 
-#: src/Support/Privacy.php:340
+#: src/Support/Privacy.php:341
 msgid "Messages are sent to and received from LINE (LY Corporation). If AI replies are switched on, your message text is passed to the AI service the site has configured. If webhook forwarding is set up, every message is also passed to the address the site owner chose."
 msgstr ""
 
-#: src/Support/Privacy.php:341
+#: src/Support/Privacy.php:342
 msgid "Messages and logs are deleted automatically after the retention period set by the site owner. You can ask for an export or erasure of this data through the site's privacy tools, which work for LINE accounts linked to a site account."
 msgstr ""
 
@@ -3422,6 +3517,8 @@ msgid "Click a name to copy it. The last column is what it resolves to for your 
 msgstr ""
 
 #: src/Woo/NotifyTemplates.php:305
+#: views/connectors.php:95
+#: views/connectors.php:166
 #: views/flows.php:62
 #: views/imagemaps.php:49
 #: views/replies.php:67
@@ -3850,6 +3947,292 @@ msgstr ""
 msgid "What every recipient gets. A broadcast is billed per person and cannot be recalled, so this is the last look you have."
 msgstr ""
 
+#: views/connectors.php:26
+msgid "Look up LINE bindings"
+msgstr ""
+
+#: views/connectors.php:29
+msgid "A LINE account was linked"
+msgstr ""
+
+#: views/connectors.php:30
+msgid "A LINE account was unlinked"
+msgstr ""
+
+#: views/connectors.php:34
+msgid "Choose an account with no role that cannot manage the site."
+msgstr ""
+
+#: views/connectors.php:45
+msgid "Connector added."
+msgstr ""
+
+#: views/connectors.php:46
+msgid "Connector saved."
+msgstr ""
+
+#: views/connectors.php:47
+msgid "Connector deleted."
+msgstr ""
+
+#: views/connectors.php:48
+msgid "New signing secret issued."
+msgstr ""
+
+#: views/connectors.php:49
+msgid "Test event queued. It is sent within a minute; failures show below."
+msgstr ""
+
+#: views/connectors.php:65
+#: views/connectors.php:244
+msgid "Add connector"
+msgstr ""
+
+#: views/connectors.php:70
+msgid "A connector is an outside system, such as an ERP or POS, that may look up LINE bindings on this site and be told when they change. Nothing is reachable and nothing is sent until you add one."
+msgstr ""
+
+#: views/connectors.php:74
+msgid "That did not work. Try again."
+msgstr ""
+
+#: views/connectors.php:81
+msgid "A connector had 200 events waiting, so newer events were not queued. Check that its webhook address answers, then open the connector to clear this message."
+msgstr ""
+
+#: views/connectors.php:86
+msgid "Signing secret — copy it now. It is not shown again."
+msgstr ""
+
+#: views/connectors.php:97
+#: views/connectors.php:177
+msgid "Account"
+msgstr ""
+
+#: views/connectors.php:98
+#: views/connectors.php:189
+msgid "Allowed"
+msgstr ""
+
+#: views/connectors.php:99
+msgid "Webhook"
+msgstr ""
+
+#: views/connectors.php:100
+msgid "Last call"
+msgstr ""
+
+#: views/connectors.php:105
+msgid "No connectors yet."
+msgstr ""
+
+#: views/connectors.php:120
+msgid "None — choose one"
+msgstr ""
+
+#: views/connectors.php:122
+msgid "Too many rights: calls refused"
+msgstr ""
+
+#: views/connectors.php:157
+msgid "All connectors"
+msgstr ""
+
+#: views/connectors.php:173
+msgid "Off: calls are refused and waiting events are dropped."
+msgstr ""
+
+#: views/connectors.php:180
+msgid "Choose an account"
+msgstr ""
+
+#. translators: %s: user login.
+#: views/connectors.php:182
+#, php-format
+msgid "%s (has more rights than a connector may have)"
+msgstr ""
+
+#: views/connectors.php:185
+msgid "Create a separate account for each connector with the role \"No role for this site\", then make an application password on its profile and give it to the outside system. Only accounts with no other access are listed."
+msgstr ""
+
+#. translators: 1: REST address for a LINE user id, 2: REST address for a WordPress user id.
+#: views/connectors.php:198
+#, php-format
+msgid "Lookups: %1$s and %2$s. The answer holds the two ids and when they were linked, nothing else."
+msgstr ""
+
+#: views/connectors.php:207
+msgid "Webhook address"
+msgstr ""
+
+#: views/connectors.php:210
+msgid "Optional. Leave empty to send nothing. Events carry only the WordPress user id, the LINE user id and, when unlinked, the reason."
+msgstr ""
+
+#: views/connectors.php:214
+msgid "Events"
+msgstr ""
+
+#: views/connectors.php:222
+msgid "Old secret valid for"
+msgstr ""
+
+#. translators: %d: number of hours.
+#: views/connectors.php:231
+#, php-format
+msgid "%d hour"
+msgid_plural "%d hours"
+msgstr[0] ""
+msgstr[1] ""
+
+#: views/connectors.php:239
+msgid "After you issue a new secret, events are signed with both until this time is up, so the outside system can switch over without missing any."
+msgstr ""
+
+#: views/connectors.php:244
+msgid "Save connector"
+msgstr ""
+
+#: views/connectors.php:258
+msgid "Signing secret"
+msgstr ""
+
+#. translators: %s: last four characters of the secret.
+#: views/connectors.php:262
+#, php-format
+msgid "Current secret ends in %s."
+msgstr ""
+
+#. translators: %s: date and time.
+#: views/connectors.php:267
+#, php-format
+msgid "The previous secret also signs until %s."
+msgstr ""
+
+#: views/connectors.php:276
+msgid "Issue a new secret"
+msgstr ""
+
+#: views/connectors.php:279
+msgid "Issue a new secret and stop the old one now? Until the outside system has the new secret, every event fails its signature check and is retried."
+msgstr ""
+
+#: views/connectors.php:280
+msgid "Replace now"
+msgstr ""
+
+#: views/connectors.php:285
+msgid "Replace now (secret leaked)"
+msgstr ""
+
+#: views/connectors.php:291
+msgid "Send test event"
+msgstr ""
+
+#. translators: %d: number of entries kept.
+#: views/connectors.php:298
+#, php-format
+msgid "Failed deliveries (last %d)"
+msgstr ""
+
+#: views/connectors.php:304
+#: views/connectors.php:345
+#: views/logs.php:171
+msgid "Time"
+msgstr ""
+
+#: views/connectors.php:305
+msgid "Event"
+msgstr ""
+
+#: views/connectors.php:306
+#: views/notifications.php:111
+msgid "Result"
+msgstr ""
+
+#: views/connectors.php:307
+msgid "Attempt"
+msgstr ""
+
+#: views/connectors.php:308
+msgid "Next try"
+msgstr ""
+
+#: views/connectors.php:313
+msgid "None."
+msgstr ""
+
+#: views/connectors.php:317
+msgid "Could not connect"
+msgstr ""
+
+#: views/connectors.php:318
+msgid "Connector off"
+msgstr ""
+
+#: views/connectors.php:319
+msgid "Too many waiting"
+msgstr ""
+
+#: views/connectors.php:320
+msgid "Secret unreadable — issue a new one"
+msgstr ""
+
+#: views/connectors.php:321
+msgid "Could not be scheduled"
+msgstr ""
+
+#: views/connectors.php:330
+msgid "Not retried"
+msgstr ""
+
+#. translators: %d: number of entries kept.
+#: views/connectors.php:339
+#, php-format
+msgid "Recent calls (last %d)"
+msgstr ""
+
+#: views/connectors.php:346
+msgid "Request"
+msgstr ""
+
+#: views/connectors.php:348
+#: views/logs.php:33
+msgid "Error"
+msgstr ""
+
+#: views/connectors.php:349
+msgid "Time taken"
+msgstr ""
+
+#: views/connectors.php:354
+#: views/flex.php:172
+#: views/flows.php:161
+#: views/imagemaps.php:136
+#: views/templates.php:136
+msgid "None yet."
+msgstr ""
+
+#: views/connectors.php:368
+#: views/connectors.php:371
+#: views/flex.php:177
+#: views/flows.php:167
+#: views/imagemaps.php:152
+#: views/replies.php:95
+#: views/richmenus.php:78
+#: views/templates.php:142
+msgid "Delete"
+msgstr ""
+
+#: views/connectors.php:370
+msgid "Delete this connector? Its account loses the access this connector gave it, waiting events are dropped, and its logs are deleted."
+msgstr ""
+
+#: views/connectors.php:375
+msgid "Delete connector"
+msgstr ""
+
 #: views/dashboard.php:44
 msgid "LINE users known"
 msgstr ""
@@ -4016,22 +4399,6 @@ msgstr ""
 #: views/flex.php:169
 #: views/templates.php:133
 msgid "Saved templates"
-msgstr ""
-
-#: views/flex.php:172
-#: views/flows.php:161
-#: views/imagemaps.php:136
-#: views/templates.php:136
-msgid "None yet."
-msgstr ""
-
-#: views/flex.php:177
-#: views/flows.php:167
-#: views/imagemaps.php:152
-#: views/replies.php:95
-#: views/richmenus.php:78
-#: views/templates.php:142
-msgid "Delete"
 msgstr ""
 
 #: views/flows.php:26
@@ -4389,10 +4756,6 @@ msgstr ""
 msgid "Everything"
 msgstr ""
 
-#: views/logs.php:33
-msgid "Error"
-msgstr ""
-
 #: views/logs.php:34
 msgid "Warning"
 msgstr ""
@@ -4467,10 +4830,6 @@ msgstr ""
 #: views/logs.php:162
 #, php-format
 msgid "Entries are deleted automatically after %s days, which you can change under Settings > Advanced."
-msgstr ""
-
-#: views/logs.php:171
-msgid "Time"
 msgstr ""
 
 #: views/logs.php:172
@@ -4551,10 +4910,6 @@ msgstr ""
 
 #: views/notifications.php:109
 msgid "Recipient"
-msgstr ""
-
-#: views/notifications.php:111
-msgid "Result"
 msgstr ""
 
 #: views/notifications.php:116

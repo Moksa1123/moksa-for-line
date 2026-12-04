@@ -25,6 +25,18 @@ class Users {
 	 */
 	const META_KEY = 'mofoline_user_id';
 
+	/**
+	 * User meta holding when the current binding was made, as a Unix
+	 * timestamp. Bindings made before this was kept have none.
+	 */
+	const LINKED_AT_KEY = '_mofoline_linked_at';
+
+	/** Why a binding ended, as passed to `mofoline_user_unlinked`. */
+	const REASON_USER            = 'user';
+	const REASON_ADMIN           = 'admin';
+	const REASON_ACCOUNT_DELETED = 'account_deleted';
+	const REASON_PRIVACY_ERASURE = 'privacy_erasure';
+
 	public static function table(): string {
 		return Migrator::table( 'users' );
 	}
@@ -131,8 +143,10 @@ class Users {
 		}
 
 		if ( '' !== $previous ) {
-			self::fire_unlinked( $wp_user_id, $previous );
+			self::fire_unlinked( $wp_user_id, $previous, self::REASON_USER );
 		}
+
+		update_user_meta( $wp_user_id, self::LINKED_AT_KEY, time() );
 
 		/**
 		 * Fires when a WordPress account becomes bound to a LINE account.
@@ -148,9 +162,10 @@ class Users {
 	 * Remove the binding without deleting the LINE record, so bot history and
 	 * friend state survive an unlink.
 	 *
-	 * @param int $wp_user_id WordPress user id.
+	 * @param int    $wp_user_id WordPress user id.
+	 * @param string $reason     One of the REASON_* constants.
 	 */
-	public static function unlink( int $wp_user_id ): void {
+	public static function unlink( int $wp_user_id, string $reason = self::REASON_ADMIN ): void {
 		if ( $wp_user_id <= 0 ) {
 			return;
 		}
@@ -175,9 +190,10 @@ class Users {
 
 		delete_user_meta( $wp_user_id, self::META_KEY );
 		delete_user_meta( $wp_user_id, 'mofoline_avatar' );
+		delete_user_meta( $wp_user_id, self::LINKED_AT_KEY );
 
 		if ( '' !== $previous ) {
-			self::fire_unlinked( $wp_user_id, $previous );
+			self::fire_unlinked( $wp_user_id, $previous, $reason );
 		}
 	}
 
@@ -186,8 +202,9 @@ class Users {
 	 *
 	 * @param int    $wp_user_id   WordPress user id.
 	 * @param string $line_user_id LINE user id that was bound.
+	 * @param string $reason       One of the REASON_* constants.
 	 */
-	public static function fire_unlinked( int $wp_user_id, string $line_user_id ): void {
+	public static function fire_unlinked( int $wp_user_id, string $line_user_id, string $reason = self::REASON_ADMIN ): void {
 		/**
 		 * Fires when a WordPress account stops being bound to a LINE account:
 		 * the user or an administrator unlinked it, the account was deleted,
@@ -195,8 +212,10 @@ class Users {
 		 *
 		 * @param int    $wp_user_id   WordPress user id.
 		 * @param string $line_user_id LINE user id that was bound.
+		 * @param string $reason       Why: user, admin, account_deleted or
+		 *                             privacy_erasure.
 		 */
-		do_action( 'mofoline_user_unlinked', $wp_user_id, $line_user_id );
+		do_action( 'mofoline_user_unlinked', $wp_user_id, $line_user_id, $reason );
 	}
 
 	/**

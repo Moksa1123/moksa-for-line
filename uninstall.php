@@ -11,8 +11,33 @@
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
+// Capabilities added to connector accounts mean nothing once the plugin is
+// gone, so they always go, and so does any delivery still waiting.
+$mofoline_connectors = get_option( 'mofoline_connectors', array() );
+
+foreach ( is_array( $mofoline_connectors ) ? $mofoline_connectors : array() as $mofoline_connector ) {
+	$mofoline_account = get_userdata( (int) ( $mofoline_connector['user_id'] ?? 0 ) );
+
+	if ( $mofoline_account instanceof WP_User ) {
+		foreach ( (array) ( $mofoline_connector['granted'] ?? array() ) as $mofoline_cap ) {
+			$mofoline_account->remove_cap( (string) $mofoline_cap );
+		}
+	}
+}
+
+wp_unschedule_hook( 'mofoline_webhook_deliver' );
+
 if ( ! defined( 'MOFOLINE_REMOVE_DATA' ) || ! MOFOLINE_REMOVE_DATA ) {
 	return;
+}
+
+foreach ( is_array( $mofoline_connectors ) ? array_keys( $mofoline_connectors ) : array() as $mofoline_connector_id ) {
+	delete_option( 'mofoline_connector_calls_' . $mofoline_connector_id );
+	delete_option( 'mofoline_connector_failures_' . $mofoline_connector_id );
+}
+
+foreach ( array( 'mofoline_connectors', 'mofoline_connectors_seq', 'mofoline_webhook_queue_full' ) as $mofoline_option ) {
+	delete_option( $mofoline_option );
 }
 
 require_once __DIR__ . '/src/Support/Statement.php';
@@ -56,7 +81,7 @@ foreach ( array( 'mofoline_liff_page', 'mofoline_pay_suspicious', 'mofoline_prof
 }
 
 // User meta, for every user, through the metadata API.
-foreach ( array( 'mofoline_user_id', 'mofoline_avatar', '_mofoline_member_code', '_mofoline_email_completed' ) as $mofoline_meta_key ) {
+foreach ( array( 'mofoline_user_id', 'mofoline_avatar', '_mofoline_member_code', '_mofoline_email_completed', '_mofoline_linked_at' ) as $mofoline_meta_key ) {
 	delete_metadata( 'user', 0, $mofoline_meta_key, '', true );
 }
 

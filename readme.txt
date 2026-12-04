@@ -104,6 +104,8 @@ Terms of use: https://terms.line.me/LINE_Developers_Agreement — Privacy policy
 
 *Webhook forwarding* — if you set a forwarding URL in the settings, every webhook delivery from LINE is relayed to that URL unchanged, including the message content and the sender's LINE user id. The destination is entirely your choice; nothing is sent anywhere until you enter one. The relay uses WordPress's safe HTTP request, which refuses private and loopback addresses; a receiver on your own network (an n8n on the same machine, say) needs its host allowed through the core `http_request_host_is_external` filter.
 
+*Connector webhooks* — if you add a connector under **LINE > Connectors** and give it a webhook address, the site sends that address a short notice whenever a LINE account is linked to or unlinked from a WordPress account, and a test notice when you ask for one. Sent: the WordPress user id, the LINE user id, why a link ended (the user, an administrator, the account was deleted, or the person's data was erased), an event id, the time and your site's address, signed with the connector's secret. No email address, name or message content is sent. Only https addresses are accepted, and private and loopback addresses are refused. The destination is entirely your choice; nothing is sent until you enter one.
+
 *AI replies* — if you enable AI replies, the visitor's message text and a pseudonymous conversation id are passed to the AI Engine plugin, which sends them onward to whichever AI provider you have configured in that plugin. This plugin does not contact any AI provider directly. Review AI Engine's own disclosures for where that data goes.
 
 This plugin is not affiliated with, endorsed by, or sponsored by LY Corporation.

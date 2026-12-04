@@ -691,6 +691,12 @@ class LoginModule {
 	 * @param WP_User $user The user.
 	 */
 	private static function login_blocked( WP_User $user ): bool {
+		// A connector's account is for an outside system's application
+		// password only; nobody signs in to it through LINE.
+		if ( null !== \Mofoline\Integration\Connectors::for_user( $user->ID ) ) {
+			return true;
+		}
+
 		$disabled = array_map( 'strval', (array) Options::get( 'login_disabled_roles' ) );
 
 		return array() !== array_intersect( $disabled, (array) $user->roles );
@@ -818,7 +824,7 @@ class LoginModule {
 			wp_send_json_error( array( 'message' => __( 'Add an email address to your account before unlinking LINE. Without one you could not sign in again.', 'moksa-for-line' ) ), 409 );
 		}
 
-		Users::unlink( $target );
+		Users::unlink( $target, $target === $user_id ? Users::REASON_USER : Users::REASON_ADMIN );
 
 		wp_send_json_success( array( 'message' => __( 'LINE account unlinked.', 'moksa-for-line' ) ) );
 	}
@@ -830,7 +836,7 @@ class LoginModule {
 	 * @param int $user_id Deleted user.
 	 */
 	public function on_user_deleted( $user_id ): void {
-		Users::unlink( (int) $user_id );
+		Users::unlink( (int) $user_id, Users::REASON_ACCOUNT_DELETED );
 	}
 
 	/**

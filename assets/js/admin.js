@@ -2123,7 +2123,33 @@
 		});
 	}
 
+	/**
+	 * Forms that ask before they submit: the question is the form's
+	 * data-mofoline-confirm, the button label its data-mofoline-confirm-label.
+	 */
+	function bindConfirmForms() {
+		$(document).on('submit', 'form[data-mofoline-confirm]', function (event) {
+			var form = this;
+
+			if (form.getAttribute('data-mofoline-confirmed') === '1') {
+				return;
+			}
+
+			event.preventDefault();
+			moksaConfirm(form.getAttribute('data-mofoline-confirm'), {
+				danger: true,
+				confirmLabel: form.getAttribute('data-mofoline-confirm-label') || undefined
+			}).then(function (confirmed) {
+				if (confirmed) {
+					form.setAttribute('data-mofoline-confirmed', '1');
+					form.submit();
+				}
+			});
+		});
+	}
+
 	$(function () {
+		bindConfirmForms();
 		bindRules();
 		bindFlows();
 		bindFlex();
