@@ -1,0 +1,5 @@
+# Not shipped. bin/build.sh packs from a whitelist; this list tells checks
+# (G0) which folders hold no shipped code.
+.wporg-svn
+dist
+wporg-import

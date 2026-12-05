@@ -4,7 +4,7 @@ Tags: line, line login, line pay, chatbot, woocommerce
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.6.0
+Stable tag: 1.7.0-rc1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -155,6 +155,13 @@ Fixes LINE Pay payments that could be marked paid without being captured, or cha
 First release. If you previously ran the Moksa LINE Login plugin, this imports its settings and data automatically on activation; deactivate that plugin afterwards so the two are not both answering the same webhook.
 
 == Changelog ==
+
+= 1.7.0-rc1 =
+
+* Test build, not released on WordPress.org.
+* Connectors: an outside system such as an ERP can read LINE bindings over REST with an API key made by the plugin. Keys are shown once, stored only as a hash, and can be replaced with a one-day overlap or at once.
+* New endpoints for connectors: every binding a page at a time, binding changes since a given point, and a health check. They exist only once a connector has been added.
+* Binding changes are kept in a table of their own (the last 1000, up to 30 days), made when the first connector is added.
 
 = 1.6.0 =
 
