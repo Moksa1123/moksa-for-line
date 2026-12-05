@@ -14,6 +14,7 @@ namespace Mofoline\Inbox;
 
 use Mofoline\Data\Users;
 use Mofoline\Api\MessagingClient;
+use Mofoline\Support\Features;
 use Mofoline\Support\Logger;
 use Mofoline\Support\Options;
 use Mofoline\Webhook\Dispatcher;
@@ -29,7 +30,7 @@ class InboxModule {
 	const CAPABILITY = 'mofoline_manage_inbox';
 
 	public function register(): void {
-		if ( ! Options::get( 'inbox_enabled' ) ) {
+		if ( ! Features::on( 'inbox' ) ) {
 			return;
 		}
 
@@ -230,7 +231,7 @@ class InboxModule {
 	 * @param string $line_user_id Recipient.
 	 */
 	public function record_push( array $messages, string $line_user_id ): void {
-		if ( '' === $line_user_id || ! Options::get( 'inbox_enabled' ) ) {
+		if ( '' === $line_user_id || ! \Mofoline\Support\Features::on( 'inbox' ) ) {
 			return;
 		}
 

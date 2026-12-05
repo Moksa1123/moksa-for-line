@@ -1,7 +1,13 @@
 <?php
 /**
- * What each connector did recently: its last calls, and separately its last
- * webhook failures, so a busy connector never pushes its failures out.
+ * What each connector did recently: the last successful call of each kind of
+ * request, its failed calls one by one, and separately its webhook failures,
+ * so a busy connector never pushes its failures out.
+ *
+ * Successful calls are not logged one by one: for each request (method and
+ * route) only the last success is kept, written at most once a minute, so
+ * the time shown can be up to a minute earlier than the real last success.
+ * Failed calls (after the key was accepted) are kept one by one.
  *
  * Neither log holds a request or response body, a person's details or an IP
  * address. Paths are the registered route template, so no ids appear either.
@@ -18,11 +24,19 @@ defined( 'ABSPATH' ) || exit;
 
 class CallLog {
 
-	const CALLS_PREFIX    = 'mofoline_connector_calls_';
+	/** Failed calls, one entry each. */
+	const CALLS_PREFIX = 'mofoline_connector_calls_';
+
+	/** Last successful call of each request: "METHOD template" => entry. */
+	const OK_PREFIX = 'mofoline_connector_ok_';
+
 	const FAILURES_PREFIX = 'mofoline_connector_failures_';
 
 	const CALLS_KEEP    = 200;
 	const FAILURES_KEEP = 50;
+
+	/** A success is written again only after this many seconds, or when its status changes. */
+	const OK_EVERY = 60;
 
 	/**
 	 * Record a call: [time, method, route template, HTTP status, error code,
@@ -37,7 +51,93 @@ class CallLog {
 	 * @param string $hint     Last four characters of the key.
 	 */
 	public static function call( string $id, string $method, string $template, int $status, string $code, int $ms, string $hint = '' ): void {
-		self::append( self::CALLS_PREFIX . $id, array( time(), $method, $template, $status, $code, $ms, $hint ), self::CALLS_KEEP );
+		$row = array( time(), $method, $template, $status, $code, $ms, $hint );
+
+		if ( $status >= 400 ) {
+			self::append( self::CALLS_PREFIX . $id, $row, self::CALLS_KEEP );
+			return;
+		}
+
+		$ok   = self::read( self::OK_PREFIX . $id );
+		$key  = $method . ' ' . $template;
+		$last = $ok[ $key ] ?? null;
+
+		if ( is_array( $last ) && (int) $last[3] === $status && (int) $last[0] > time() - self::OK_EVERY ) {
+			return;
+		}
+
+		$ok[ $key ] = $row;
+		update_option( self::OK_PREFIX . $id, $ok, false );
+	}
+
+	/**
+	 * Last successful call of each request, newest first.
+	 *
+	 * @param string $id Connector id.
+	 * @return array[]
+	 */
+	public static function successes( string $id ): array {
+		$rows = array_values( self::read( self::OK_PREFIX . $id ) );
+
+		usort(
+			$rows,
+			static function ( $a, $b ) {
+				return (int) $b[0] <=> (int) $a[0];
+			}
+		);
+
+		return $rows;
+	}
+
+	/**
+	 * The newest call, successful or not, or null.
+	 *
+	 * @param string $id Connector id.
+	 * @return array|null
+	 */
+	public static function last( string $id ) {
+		$ok   = self::successes( $id )[0] ?? null;
+		$fail = self::calls( $id )[0] ?? null;
+
+		if ( null === $ok || ( null !== $fail && (int) $fail[0] >= (int) $ok[0] ) ) {
+			return $fail;
+		}
+
+		return $ok;
+	}
+
+	/**
+	 * Logs written when every call was kept one by one: keep the last success
+	 * of each request, and only the failures in the list. Safe to repeat.
+	 */
+	public static function split_old(): void {
+		foreach ( array_keys( (array) get_option( Connectors::OPTION, array() ) ) as $id ) {
+			$rows = self::read( self::CALLS_PREFIX . $id );
+			$ok   = self::read( self::OK_PREFIX . $id );
+			$fail = array();
+
+			foreach ( $rows as $row ) {
+				if ( ! is_array( $row ) || count( $row ) < 7 ) {
+					continue;
+				}
+
+				if ( (int) $row[3] >= 400 ) {
+					$fail[] = $row;
+					continue;
+				}
+
+				$key = $row[1] . ' ' . $row[2];
+
+				if ( ! isset( $ok[ $key ] ) || (int) $ok[ $key ][0] <= (int) $row[0] ) {
+					$ok[ $key ] = $row;
+				}
+			}
+
+			if ( count( $fail ) !== count( $rows ) ) {
+				update_option( self::CALLS_PREFIX . $id, $fail, false );
+				update_option( self::OK_PREFIX . $id, $ok, false );
+			}
+		}
 	}
 
 	/**
@@ -56,7 +156,7 @@ class CallLog {
 	}
 
 	/**
-	 * Newest first.
+	 * Failed calls, newest first.
 	 *
 	 * @param string $id Connector id.
 	 * @return array[]
@@ -80,6 +180,7 @@ class CallLog {
 	 */
 	public static function forget( string $id ): void {
 		delete_option( self::CALLS_PREFIX . $id );
+		delete_option( self::OK_PREFIX . $id );
 		delete_option( self::FAILURES_PREFIX . $id );
 	}
 

@@ -26,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
 	// design, so the bot does not talk over a person. Nothing said so anywhere,
 	// which makes a working rule look broken: you send the keyword, and nothing
 	// happens.
-	$held = \Mofoline\Support\Options::get( 'inbox_enabled' )
+	$held = \Mofoline\Support\Features::on( 'inbox' )
 		? \Mofoline\Inbox\Conversations::human_handled_total()
 		: 0;
 	?>

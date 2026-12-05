@@ -54,12 +54,15 @@ defined( 'ABSPATH' ) || exit;
 				'label'  => __( 'Linked WordPress accounts', 'moksa-for-line' ),
 				'url'    => $users_url,
 			),
-			array(
+		);
+
+		if ( \Mofoline\Support\Features::on( 'inbox' ) ) {
+			$cards[] = array(
 				'number' => Conversations::unread_total(),
 				'label'  => __( 'Conversations waiting', 'moksa-for-line' ),
 				'url'    => admin_url( 'admin.php?page=' . AdminModule::SLUG . '-inbox' ),
-			),
-		);
+			);
+		}
 		?>
 		<div class="moksa-cards">
 			<?php foreach ( $cards as $card ) : ?>

@@ -162,6 +162,19 @@ add_action(
 						\Mofoline\Integration\Connectors::flush_cache();
 						return array( 'ok' => true );
 					}
+					// The failure tally itself, without HTTP: for a test site too slow
+					// to send twenty requests inside one minute.
+					if ( 'tally-direct' === $op ) {
+						delete_transient( \Mofoline\Integration\Gate::failures_key() );
+						$m = new ReflectionMethod( \Mofoline\Integration\Gate::class, 'count_failure' );
+						$m->setAccessible( true );
+						$out = array();
+						for ( $i = 0; $i < 22; $i++ ) {
+							$out[] = $m->invoke( null, 'g3-direct-' . $r['run'] );
+						}
+						delete_transient( \Mofoline\Integration\Gate::failures_key() );
+						return array( 'limited' => $out );
+					}
 					if ( 'clear-auth-failures' === $op ) {
 						$ip    = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : '';
 						$key   = \Mofoline\Integration\Gate::failures_key();
@@ -195,6 +208,34 @@ add_action(
 							'ready'  => (bool) get_option( 'mofoline_link_events_ready' ),
 						);
 					}
+					// Put an old-style log (every call one by one) back, then split it as the upgrade does.
+					if ( 'old-log' === $op ) {
+						$id  = (string) $r['id'];
+						$now = time();
+						$old = array(
+							array( $now - 300, 'GET', '/health', 200, '', 5, 'abcd' ),
+							array( $now - 200, 'GET', '/links', 200, '', 9, 'abcd' ),
+							array( $now - 150, 'GET', '/links', 403, 'mofoline_scope_denied', 3, 'abcd' ),
+							array( $now - 100, 'GET', '/health', 200, '', 4, 'abcd' ),
+							array( $now - 50, 'GET', '/links', 200, '', 8, 'abcd' ),
+						);
+						update_option( 'mofoline_connector_calls_' . $id, $old, false );
+						delete_option( 'mofoline_connector_ok_' . $id );
+						\Mofoline\Integration\CallLog::split_old();
+						$first = array(
+							'calls' => \Mofoline\Integration\CallLog::calls( $id ),
+							'ok'    => \Mofoline\Integration\CallLog::successes( $id ),
+						);
+						\Mofoline\Integration\CallLog::split_old();
+						return array(
+							'now'    => $now,
+							'first'  => $first,
+							'second' => array(
+								'calls' => \Mofoline\Integration\CallLog::calls( $id ),
+								'ok'    => \Mofoline\Integration\CallLog::successes( $id ),
+							),
+						);
+					}
 					if ( 'ping' === $op ) {
 						return array( 'event_id' => \Mofoline\Integration\Webhooks::ping( (string) $r['id'] ) );
 					}
@@ -207,11 +248,18 @@ add_action(
 							'used'      => get_option( 'mofoline_api_key_used_' . $id, array() ),
 							'salt_set'  => '' !== (string) get_option( 'mofoline_api_key_salt', '' ),
 							'calls'     => \Mofoline\Integration\CallLog::calls( $id ),
+							'ok'        => \Mofoline\Integration\CallLog::successes( $id ),
 							'failures'  => \Mofoline\Integration\CallLog::failures( $id ),
 							'pending'   => \Mofoline\Integration\Webhooks::pending( $id ),
+							'stored'    => array(
+								'calls'    => null !== get_option( 'mofoline_connector_calls_' . $id, null ),
+								'ok'       => null !== get_option( 'mofoline_connector_ok_' . $id, null ),
+								'failures' => null !== get_option( 'mofoline_connector_failures_' . $id, null ),
+							),
 							'autoload'  => array(
 								'connectors' => wp_load_alloptions()['mofoline_connectors'] ?? null,
 								'calls'      => wp_load_alloptions()[ 'mofoline_connector_calls_' . $id ] ?? null,
+								'ok'         => wp_load_alloptions()[ 'mofoline_connector_ok_' . $id ] ?? null,
 							),
 						);
 					}

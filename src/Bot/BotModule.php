@@ -20,6 +20,7 @@ use Mofoline\Bot\Ai\AiResponder;
 use Mofoline\Data\QuickReplies;
 use Mofoline\Inbox\Conversations;
 use Mofoline\Api\MessagingClient;
+use Mofoline\Support\Features;
 use Mofoline\Support\Options;
 use Mofoline\Admin\Ajax;
 
@@ -37,19 +38,26 @@ class BotModule {
 	}
 
 	public function register(): void {
-		add_filter( 'mofoline_compose_reply', array( $this, 'continue_flow' ), 10, 4 );
-		add_filter( 'mofoline_compose_reply', array( $this, 'start_flow' ), 20, 4 );
-		add_filter( 'mofoline_compose_reply', array( $this, 'keyword_reply' ), 30, 4 );
-		add_filter( 'mofoline_compose_reply', array( $this, 'ai_reply' ), 40, 4 );
-
+		// Postbacks come from buttons in messages already sent and from rich
+		// menus kept on LINE's side, so they are answered whatever is switched on.
 		add_filter( 'mofoline_compose_postback_reply', array( $this, 'postback_reply' ), 10, 4 );
 
-		add_action( 'wp_ajax_mofoline_rule_save', array( $this, 'ajax_save_rule' ) );
-		add_action( 'wp_ajax_mofoline_rule_delete', array( $this, 'ajax_delete_rule' ) );
-		add_action( 'wp_ajax_mofoline_flow_save', array( $this, 'ajax_save_flow' ) );
-		add_action( 'wp_ajax_mofoline_flow_delete', array( $this, 'ajax_delete_flow' ) );
-		add_action( 'wp_ajax_mofoline_quick_reply_save', array( $this, 'ajax_save_quick_reply' ) );
-		add_action( 'wp_ajax_mofoline_quick_reply_delete', array( $this, 'ajax_delete_quick_reply' ) );
+		if ( Features::on( 'autoreply' ) ) {
+			add_filter( 'mofoline_compose_reply', array( $this, 'continue_flow' ), 10, 4 );
+			add_filter( 'mofoline_compose_reply', array( $this, 'start_flow' ), 20, 4 );
+			add_filter( 'mofoline_compose_reply', array( $this, 'keyword_reply' ), 30, 4 );
+
+			add_action( 'wp_ajax_mofoline_rule_save', array( $this, 'ajax_save_rule' ) );
+			add_action( 'wp_ajax_mofoline_rule_delete', array( $this, 'ajax_delete_rule' ) );
+			add_action( 'wp_ajax_mofoline_flow_save', array( $this, 'ajax_save_flow' ) );
+			add_action( 'wp_ajax_mofoline_flow_delete', array( $this, 'ajax_delete_flow' ) );
+			add_action( 'wp_ajax_mofoline_quick_reply_save', array( $this, 'ajax_save_quick_reply' ) );
+			add_action( 'wp_ajax_mofoline_quick_reply_delete', array( $this, 'ajax_delete_quick_reply' ) );
+		}
+
+		if ( Features::on( 'ai' ) ) {
+			add_filter( 'mofoline_compose_reply', array( $this, 'ai_reply' ), 40, 4 );
+		}
 	}
 
 	// --- Admin AJAX -------------------------------------------------------------
@@ -422,6 +430,6 @@ class BotModule {
 	 * @param string $line_user_id LINE user id.
 	 */
 	private function human_handled( string $line_user_id ): bool {
-		return Options::get( 'inbox_enabled' ) && Conversations::is_human_handled( $line_user_id );
+		return \Mofoline\Support\Features::on( 'inbox' ) && Conversations::is_human_handled( $line_user_id );
 	}
 }

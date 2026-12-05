@@ -24,6 +24,7 @@ namespace Mofoline\Admin;
 
 use Mofoline\Bot\Ai\Providers;
 use Mofoline\Login\LoginModule;
+use Mofoline\Support\Features;
 use Mofoline\Support\Migrator;
 use Mofoline\Support\Options;
 use Moksa\Kit\Admin\Field;
@@ -75,6 +76,18 @@ final class SettingsFields {
 			'button_align',
 			'button_divider',
 		),
+		'features'  => array(
+			'inbox_enabled',
+			'feature_autoreply',
+			'ai_enabled',
+			'feature_broadcast',
+			'feature_richmenu',
+			'feature_ordernotify',
+			'feature_pay',
+			'member_card',
+			'feature_liff',
+			'feature_connectors',
+		),
 		'messaging' => array(
 			'messaging_channel_id',
 			'messaging_secret',
@@ -83,11 +96,9 @@ final class SettingsFields {
 			'bot_basic_id',
 			'greeting_message',
 			'webhook_forward_url',
-			'inbox_enabled',
 		),
 		'ai'        => array(
 			'ai_provider',
-			'ai_enabled',
 			'ai_bot_id',
 			'ai_daily_cap',
 			'ai_max_chars',
@@ -109,7 +120,6 @@ final class SettingsFields {
 			'woo_history_days',
 			'woo_account_tab',
 			'woo_login_buttons',
-			'member_card',
 		),
 		'pay'       => array(
 			'pay_enabled',
@@ -147,6 +157,28 @@ final class SettingsFields {
 		'ai_provider',
 		'woo_login_buttons',
 		'member_card',
+		'feature_autoreply',
+		'ai_enabled',
+		'feature_broadcast',
+		'feature_richmenu',
+		'feature_ordernotify',
+		'feature_pay',
+		'feature_liff',
+		'feature_connectors',
+	);
+
+	/**
+	 * Order notification settings, shown only while the feature is on.
+	 */
+	const NOTIFY_KEYS = array(
+		'woo_notify',
+		'woo_notify_statuses',
+		'woo_notify_delay',
+		'woo_wait_for_tracking',
+		'woo_tracking_status',
+		'woo_tracking_delay',
+		'woo_tracking_retries',
+		'woo_history_days',
 	);
 
 	/**
@@ -200,18 +232,48 @@ final class SettingsFields {
 	}
 
 	/**
-	 * Tabs that exist on this site. The WooCommerce tab needs WooCommerce.
+	 * Tabs that exist on this site. The WooCommerce tab needs WooCommerce;
+	 * the AI, LIFF and LINE Pay tabs need their feature switched on.
 	 *
 	 * @return string[]
 	 */
 	public static function tabs(): array {
-		$tabs = array_keys( self::PAGES );
+		$needs = array(
+			'woo'  => class_exists( 'WooCommerce' ),
+			'ai'   => Features::on( 'ai' ),
+			'liff' => Features::on( 'liff' ),
+			'pay'  => Features::on( 'pay' ),
+		);
 
-		if ( ! class_exists( 'WooCommerce' ) ) {
-			$tabs = array_values( array_diff( $tabs, array( 'woo' ) ) );
+		return array_values(
+			array_filter(
+				array_keys( self::PAGES ),
+				static function ( $tab ) use ( $needs ) {
+					return $needs[ $tab ] ?? true;
+				}
+			)
+		);
+	}
+
+	/**
+	 * Settings on a shown tab that are not on the screen: switches for
+	 * WooCommerce features without WooCommerce, and the order notification
+	 * settings while that feature is off.
+	 *
+	 * @return string[]
+	 */
+	public static function hidden_keys(): array {
+		$hidden = array();
+
+		foreach ( array_diff( array_keys( Features::OPTIONS ), Features::available() ) as $feature ) {
+			$hidden[] = Features::OPTIONS[ $feature ];
 		}
 
-		return $tabs;
+		if ( ! Features::on( 'ordernotify' ) ) {
+			$hidden = array_merge( $hidden, self::NOTIFY_KEYS );
+		}
+
+		return $hidden;
 	}
 
 	/**
@@ -220,11 +282,14 @@ final class SettingsFields {
 	 * @return array<string,string>
 	 */
 	public static function tab_of(): array {
-		$out = array();
+		$out    = array();
+		$hidden = self::hidden_keys();
 
 		foreach ( self::tabs() as $tab ) {
 			foreach ( self::PAGES[ $tab ] as $key ) {
-				$out[ $key ] = $tab;
+				if ( ! in_array( $key, $hidden, true ) ) {
+					$out[ $key ] = $tab;
+				}
 			}
 		}
 
@@ -1107,6 +1172,13 @@ final class SettingsFields {
 			'woo_account_tab'       => __( 'My Account tab', 'moksa-for-line' ),
 			'woo_login_buttons'     => __( 'Login buttons', 'moksa-for-line' ),
 			'member_card'           => __( 'Membership card', 'moksa-for-line' ),
+			'feature_autoreply'     => __( 'Auto replies and flows', 'moksa-for-line' ),
+			'feature_broadcast'     => __( 'Broadcast', 'moksa-for-line' ),
+			'feature_richmenu'      => __( 'Rich menus', 'moksa-for-line' ),
+			'feature_ordernotify'   => __( 'Order notifications', 'moksa-for-line' ),
+			'feature_pay'           => __( 'LINE Pay', 'moksa-for-line' ),
+			'feature_liff'          => __( 'LIFF', 'moksa-for-line' ),
+			'feature_connectors'    => __( 'Connectors', 'moksa-for-line' ),
 			'pay_enabled'           => __( 'LINE Pay', 'moksa-for-line' ),
 			'pay_channel_id'        => __( 'LINE Pay Channel ID', 'moksa-for-line' ),
 			'pay_channel_secret'    => __( 'Pay Channel secret', 'moksa-for-line' ),

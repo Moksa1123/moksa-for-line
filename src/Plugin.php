@@ -12,6 +12,7 @@
 namespace Mofoline;
 
 use Mofoline\Support\Db;
+use Mofoline\Support\Features;
 use Mofoline\Support\Logger;
 use Mofoline\Support\Migrator;
 use Mofoline\Support\Options;
@@ -77,11 +78,21 @@ final class Plugin {
 			'integration' => Integration\IntegrationModule::class,
 		);
 
+		// Editors of features that are switched off. Their data stays; the
+		// imagemap module keeps serving images of messages already sent.
+		if ( ! Features::on( 'richmenu' ) ) {
+			unset( $modules['richmenu'] );
+		}
+
+		if ( ! Features::content() ) {
+			unset( $modules['flex'], $modules['template'] );
+		}
+
 		// The WooCommerce module checks for WooCommerce itself and does nothing
 		// when it is absent, so it is always registered.
 		$modules['woo'] = Woo\WooModule::class;
 
-		if ( Options::get( 'pay_enabled' ) ) {
+		if ( Features::on( 'pay' ) && Options::get( 'pay_enabled' ) ) {
 			$modules['pay'] = Pay\PayModule::class;
 		}
 

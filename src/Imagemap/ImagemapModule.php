@@ -27,7 +27,14 @@ class ImagemapModule {
 	const MAX_ACTIONS = 50;
 
 	public function register(): void {
+		// LINE fetches the images of messages already sent, so the image route
+		// stays while the editor is switched off.
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
+
+		if ( ! \Mofoline\Support\Features::content() ) {
+			return;
+		}
+
 		add_action( 'wp_ajax_mofoline_imagemap_save', array( $this, 'ajax_save' ) );
 		add_action( 'wp_ajax_mofoline_imagemap_delete', array( $this, 'ajax_delete' ) );
 		add_action( 'wp_ajax_mofoline_imagemap_send_test', array( $this, 'ajax_send_test' ) );

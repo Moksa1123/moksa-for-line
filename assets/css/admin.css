@@ -189,13 +189,13 @@
    collapsed these to one column on screens wide enough to show two. */
 .moksa-split {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
 	gap: 20px;
 	align-items: start;
 }
 
 .moksa-split--wide {
-	grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
 }
 
 /* Checklist -------------------------------------------------------------- */
@@ -2065,3 +2065,9 @@ input[type="color"] {
 .mofoline-connector-form .form-table td label + .description{margin-top:6px}
 .mofoline-connector-form .large-text{max-width:640px}
 .mofoline-connectors .button.button-link-delete{color:#b32d2e;border-color:#b32d2e}
+.mofoline-group-tabs-wrap{margin:10px 20px 0 2px}
+.mofoline-group-tabs-wrap:empty{display:none}
+.mofoline-group-tabs{margin:0;padding-top:4px}
+@media (max-width:782px){.mofoline-group-tabs-wrap{margin-right:12px;margin-left:0}.mofoline-group-tabs{display:flex;flex-wrap:wrap;gap:4px 0;max-width:100%;box-sizing:border-box}.mofoline-group-tabs .nav-tab{margin-bottom:-1px}}
+@media (max-width:600px){.moksa-tpl-action{grid-template-columns:1fr}}
+@media (max-width:782px){.mofoline-wrap table.widefat td,.mofoline-wrap table.widefat th{overflow-wrap:anywhere}}

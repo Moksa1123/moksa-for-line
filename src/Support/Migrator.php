@@ -27,7 +27,7 @@ class Migrator {
 	 * plugin can ship many releases without the tables changing, and this only
 	 * moves when they do.
 	 */
-	const DB_VERSION = '1.0.4';
+	const DB_VERSION = '1.0.5';
 
 	/**
 	 * Set once stored LINE Pay responses have been trimmed to Payments::slim().
@@ -35,6 +35,12 @@ class Migrator {
 	 * schema and import steps.
 	 */
 	const PAY_SLIM_OPTION = 'mofoline_pay_raw_slim';
+
+	/**
+	 * Features the upgrade to the feature switches turned off, so the admin
+	 * can put them back in one step (see Admin\Upgraded).
+	 */
+	const FEATURES_HIDDEN_OPTION = 'mofoline_features_hidden';
 
 	/** The option, table and user-meta prefix of the plugin this one replaces. */
 	const LEGACY_PREFIX = 'moksa_line_';
@@ -82,11 +88,130 @@ class Migrator {
 
 			self::install();
 			self::migrate_from_legacy( $installed );
+			self::detect_features( $installed );
+
+			if ( version_compare( $installed, '1.0.5', '<' ) ) {
+				\Mofoline\Integration\CallLog::split_old();
+			}
 
 			Options::set( 'db_version', self::DB_VERSION );
 		} finally {
 			delete_option( $lock );
 		}
+	}
+
+	/**
+	 * Set each feature switch once, on the upgrade that introduced them.
+	 *
+	 * A new install keeps the defaults: only the core is on. A site that is
+	 * upgrading keeps every feature it shows signs of using, and everything
+	 * customers see stays as it was; only admin menu entries for unused
+	 * features go away. Their data is untouched.
+	 *
+	 * @param string $from Previously installed db_version ('' or '0' when there is none).
+	 */
+	private static function detect_features( string $from ): void {
+		if ( version_compare( $from, '1.0.5', '>=' ) ) {
+			return;
+		}
+
+		// No schema version and no saved channel: a new install. A site whose
+		// settings were copied from the old plugin above counts as upgrading.
+		if ( ( '' === $from || '0' === $from ) && ! self::has_settings() ) {
+			return;
+		}
+
+		$rows = static function ( string ...$keys ): bool {
+			foreach ( $keys as $key ) {
+				if ( Db::get_var( Db::prepare( 'SELECT 1 FROM %i LIMIT 1', self::table( $key ) ) ) ) {
+					return true;
+				}
+			}
+			return false;
+		};
+
+		// The stored value, or the default the setting had before this upgrade.
+		$was_on = static function ( string $key, bool $old_default ): bool {
+			$raw = get_option( Options::PREFIX . $key, null );
+			return null === $raw || '' === $raw ? $old_default : in_array( $raw, array( true, 1, '1', 'yes', 'true', 'on' ), true );
+		};
+
+		$templates = get_posts(
+			array(
+				'post_type'   => 'moksa-order-notify',
+				'post_status' => 'any',
+				'numberposts' => 1,
+				'fields'      => 'ids',
+			)
+		);
+
+		$liff = false;
+		foreach ( array( 'liff_id', 'liff_chat_id', 'liff_pay_id' ) as $key ) {
+			$liff = $liff || '' !== (string) Options::get( $key );
+		}
+
+		$inbox_was = $was_on( 'inbox_enabled', true );
+
+		$detected = array(
+			'inbox_enabled'       => $inbox_was && $rows( 'messages', 'conversations' ),
+			'feature_autoreply'   => $rows( 'auto_replies', 'quick_replies', 'flows' ) || '' !== trim( (string) Options::get( 'greeting_message' ) ),
+			'feature_broadcast'   => \Mofoline\Api\TokenManager::is_configured(),
+			'feature_richmenu'    => $rows( 'richmenus' ),
+			'feature_ordernotify' => $was_on( 'woo_notify', false ) || $rows( 'notify_history' ) || array() !== $templates,
+			'feature_pay'         => $was_on( 'pay_enabled', false ) || $rows( 'payments' ),
+			// Customers see the card; it stays exactly as it was.
+			'member_card'         => $was_on( 'member_card', true ),
+			'feature_liff'        => $liff,
+			'feature_connectors'  => array() !== (array) get_option( 'mofoline_connectors', array() ),
+		);
+
+		// Features that had their own menu entry or settings tab before.
+		$shown_before = array(
+			'inbox'       => $inbox_was,
+			'autoreply'   => true,
+			'broadcast'   => true,
+			'richmenu'    => true,
+			'ordernotify' => class_exists( 'WooCommerce' ),
+			'pay'         => true,
+			'liff'        => true,
+		);
+		$hidden       = array();
+
+		foreach ( $detected as $option => $on ) {
+			Options::set( $option, $on );
+
+			$feature = array_search( $option, Features::OPTIONS, true );
+
+			if ( ! $on && false !== $feature && ! empty( $shown_before[ $feature ] ) ) {
+				$hidden[] = $feature;
+			}
+		}
+
+		Options::flush_cache();
+
+		if ( $hidden ) {
+			update_option(
+				self::FEATURES_HIDDEN_OPTION,
+				array(
+					'features' => $hidden,
+					'state'    => 'new',
+				),
+				false
+			);
+		}
+	}
+
+	/**
+	 * Whether a LINE channel was ever saved on this site.
+	 */
+	private static function has_settings(): bool {
+		foreach ( array( 'channel_id', 'messaging_channel_id', 'messaging_token' ) as $key ) {
+			if ( false !== get_option( Options::PREFIX . $key, false ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**

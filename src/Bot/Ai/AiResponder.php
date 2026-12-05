@@ -38,7 +38,7 @@ class AiResponder {
 			return $this->provider;
 		}
 
-		if ( ! Options::get( 'ai_enabled' ) ) {
+		if ( ! \Mofoline\Support\Features::on( 'ai' ) ) {
 			return null;
 		}
 

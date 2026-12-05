@@ -19,6 +19,8 @@
 
 namespace Mofoline\Integration;
 
+use Mofoline\Support\Features;
+
 defined( 'ABSPATH' ) || exit;
 
 class Webhooks {
@@ -148,6 +150,10 @@ class Webhooks {
 		$envelope = self::envelope( $type, $data );
 		EventLog::record( $envelope );
 
+		if ( ! Features::on( 'connectors' ) ) {
+			return;
+		}
+
 		foreach ( Connectors::all() as $connector ) {
 			if ( empty( $connector['enabled'] ) || '' === (string) $connector['webhook_url'] || ! in_array( $type, (array) $connector['events'], true ) ) {
 				continue;
@@ -179,7 +185,7 @@ class Webhooks {
 
 		$url = (string) $connector['webhook_url'];
 
-		if ( empty( $connector['enabled'] ) || 'https' !== wp_parse_url( $url, PHP_URL_SCHEME ) ) {
+		if ( empty( $connector['enabled'] ) || ! Features::on( 'connectors' ) || 'https' !== wp_parse_url( $url, PHP_URL_SCHEME ) ) {
 			CallLog::failure( $connector_id, $event_id, $type, 'disabled', $attempt, 0 );
 			return;
 		}

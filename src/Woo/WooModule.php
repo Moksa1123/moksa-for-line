@@ -84,7 +84,7 @@ class WooModule {
 	 * @param \WC_Order $order      Order object.
 	 */
 	public function on_status_changed( $order_id, $old_status, $new_status, $order ): void {
-		if ( ! Options::get( 'woo_notify' ) ) {
+		if ( ! \Mofoline\Support\Features::on( 'ordernotify' ) || ! Options::get( 'woo_notify' ) ) {
 			return;
 		}
 
@@ -133,7 +133,7 @@ class WooModule {
 
 		$order = wc_get_order( $order_id );
 
-		if ( ! $order || ! Options::get( 'woo_notify' ) ) {
+		if ( ! $order || ! \Mofoline\Support\Features::on( 'ordernotify' ) || ! Options::get( 'woo_notify' ) ) {
 			return;
 		}
 

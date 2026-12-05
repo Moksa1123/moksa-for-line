@@ -36,10 +36,16 @@ class LiffModule {
 	const SHORTCODES = array( 'mofoline_liff_profile', 'mofoline_chat' );
 
 	public function register(): void {
-		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
+		// The shortcodes stay registered, so a page that carries one never
+		// shows it as raw text.
 		add_shortcode( 'mofoline_liff_profile', array( $this, 'shortcode_profile' ) );
 		add_shortcode( 'mofoline_chat', array( $this, 'shortcode_chat' ) );
 
+		if ( ! \Mofoline\Support\Features::on( 'liff' ) ) {
+			return;
+		}
+
+		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
 		add_action( 'wp_ajax_mofoline_liff_create_page', array( $this, 'ajax_create_page' ) );
 	}
 
@@ -299,7 +305,7 @@ class LiffModule {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function handle_message( WP_REST_Request $request ) {
-		if ( ! Options::get( 'inbox_enabled' ) ) {
+		if ( ! \Mofoline\Support\Features::on( 'inbox' ) ) {
 			return new WP_Error(
 				'mofoline_inbox_off',
 				__( 'Messaging is not available right now.', 'moksa-for-line' ),

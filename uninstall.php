@@ -22,11 +22,12 @@ $mofoline_connectors = get_option( 'mofoline_connectors', array() );
 
 foreach ( is_array( $mofoline_connectors ) ? array_keys( $mofoline_connectors ) : array() as $mofoline_connector_id ) {
 	delete_option( 'mofoline_connector_calls_' . $mofoline_connector_id );
+	delete_option( 'mofoline_connector_ok_' . $mofoline_connector_id );
 	delete_option( 'mofoline_connector_failures_' . $mofoline_connector_id );
 	delete_option( 'mofoline_api_key_used_' . $mofoline_connector_id );
 }
 
-foreach ( array( 'mofoline_connectors', 'mofoline_connectors_seq', 'mofoline_webhook_queue_full', 'mofoline_api_key_salt', 'mofoline_link_events_ready', 'mofoline_link_events_pruned' ) as $mofoline_option ) {
+foreach ( array( 'mofoline_connectors', 'mofoline_connectors_seq', 'mofoline_webhook_queue_full', 'mofoline_api_key_salt', 'mofoline_link_events_ready', 'mofoline_link_events_pruned', 'mofoline_features_hidden' ) as $mofoline_option ) {
 	delete_option( $mofoline_option );
 }
 

@@ -58,6 +58,10 @@ class ConnectorsAdmin {
 			return;
 		}
 
+		echo '<div class="mofoline-group-tabs-wrap">';
+		\Mofoline\Admin\Menu::tabs( self::PAGE );
+		echo '</div>';
+
 		include MOFOLINE_DIR . 'views/connectors.php';
 	}
 

@@ -27,6 +27,8 @@ const user = async () => (await admin.rest('POST', '/g3/v1/user', { login: `fixt
 await H('bind', { op: 'clear-cron' });
 await H('hooks', { reset: true, status: 200 });
 await admin.rest('POST', '/g3/v1/set', { name: 'mofoline_connectors', delete: true });
+// Connectors are a feature that has to be switched on.
+await admin.rest('POST', '/g3/v1/set', { name: 'mofoline_feature_connectors', value: '1' });
 
 const made = await H('connector', { op: 'create', input: { name: 'Fixture ERP', webhook_url: 'https://hooks.example.test/erp' } });
 const cid = made.id;

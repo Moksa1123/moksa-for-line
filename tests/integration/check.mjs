@@ -45,6 +45,8 @@ await clearFailures();
 await admin.rest('POST', '/g3/v1/set', { name: 'mofoline_g3_rate_limit', value: '1000' });
 // Start from no connectors, whatever an earlier run left behind.
 await admin.rest('POST', '/g3/v1/set', { name: 'mofoline_connectors', delete: true });
+// Connectors are a feature that has to be switched on.
+await admin.rest('POST', '/g3/v1/set', { name: 'mofoline_feature_connectors', value: '1' });
 
 // --- Nothing exists until a connector is added -------------------------------------
 {
@@ -105,7 +107,7 @@ check('X-Moksa-Key works as well as Bearer', r.status === 200 || r.status === 40
 
 // --- Health -----------------------------------------------------------------------------
 r = await api(key, '/health');
-check('health: 200 with plugin version, connector and time', r.status === 200 && r.json?.ok === true && /^\d+\.\d+\.\d+$/.test(r.json.plugin_version) && r.json.api_version === 1 && r.json.connector?.id === cid && r.json.connector.enabled === true && JSON.stringify(r.json.connector.scopes) === '["line:links:read"]' && /Z$/.test(r.json.time), JSON.stringify(r.json));
+check('health: 200 with plugin version, connector and time', r.status === 200 && r.json?.ok === true && /^\d+\.\d+\.\d+(-rc\d+)?$/.test(r.json.plugin_version) && r.json.api_version === 1 && r.json.connector?.id === cid && r.json.connector.enabled === true && JSON.stringify(r.json.connector.scopes) === '["line:links:read"]' && /Z$/.test(r.json.time), JSON.stringify(r.json));
 
 // --- The checks, in order ---------------------------------------------------------------
 r = await api(null, `/links/by-user/${member}`);
@@ -152,11 +154,19 @@ await admin.rest('POST', '/g3/v1/set', { name: 'mofoline_g3_require_https', dele
 	await clearFailures();
 	const seen = [];
 	let last = null;
+	const started = Date.now();
 	for (let i = 0; i < 25 && last?.status !== 429; i++) {
 		last = await api('mofoline_' + 'ef'.repeat(6) + '_' + '2'.repeat(64), '/health');
 		seen.push(last.status);
 	}
-	check('repeated failures from one address: 401s, then 429 with Retry-After after about 20', seen.slice(0, 19).every((s) => s === 401) && last.status === 429 && seen.length >= 21 && last.json?.code === 'mofoline_rate_limited' && Number(last.retryAfter) >= 1, seen.join(','));
+	if (last.status !== 429 && Date.now() - started > 55000) {
+		// The site took longer than the one-minute window to answer twenty requests,
+		// so the count started over; check the tally itself instead.
+		const t = await connector('tally-direct', { run });
+		check('repeated failures (site too slow for one minute over HTTP, tally checked directly): limited from the 21st', t.limited.slice(0, 20).every((x) => x === false) && t.limited[20] === true && t.limited[21] === true, `${Math.round((Date.now() - started) / 1000)} s for ${seen.length} requests; ` + JSON.stringify(t.limited));
+	} else {
+		check('repeated failures from one address: 401s, then 429 with Retry-After after about 20', seen.slice(0, 19).every((s) => s === 401) && last.status === 429 && seen.length >= 21 && last.json?.code === 'mofoline_rate_limited' && Number(last.retryAfter) >= 1, seen.join(','));
+	}
 	r = await api(key, `/links/by-user/${member}`);
 	check('a valid key from the same address still gets in', r.status === 200, JSON.stringify(r.json));
 	await clearFailures();
@@ -200,12 +210,34 @@ await admin.rest('POST', '/g3/v1/set', { name: 'mofoline_g3_require_https', dele
 // --- Call log ---------------------------------------------------------------------------
 st = await connector('state', { id: cid });
 {
-	const templates = new Set(st.calls.map((c) => c[2]));
-	check('calls logged with route templates, no ids', templates.has('/links/by-user/{wp_user_id}') && templates.has('/links/by-line/{line_user_id}') && templates.has('/health') && !st.calls.some((c) => /\d{2,}|U[0-9a-f]{32}/.test(c[2])), [...templates].join(' '));
+	const all = [...st.ok, ...st.calls];
+	const templates = new Set(all.map((c) => c[2]));
+	check('calls logged with route templates, no ids', templates.has('/links/by-user/{wp_user_id}') && templates.has('/links/by-line/{line_user_id}') && templates.has('/health') && !all.some((c) => /\d{2,}|U[0-9a-f]{32}/.test(c[2])), [...templates].join(' '));
+	check('failed-call list holds only failures', st.calls.length > 0 && st.calls.every((c) => c[3] >= 400), JSON.stringify(st.calls.map((c) => c[3])));
+	const reqs = st.ok.map((c) => c[1] + ' ' + c[2]);
+	check('successes: one entry per request', st.ok.length > 0 && new Set(reqs).size === reqs.length && st.ok.every((c) => c[3] < 400), JSON.stringify(reqs));
 	check('refusals are logged with their code', st.calls.some((c) => c[3] === 403 && c[4] === 'mofoline_scope_denied') && st.calls.some((c) => c[3] === 403 && c[4] === 'mofoline_connector_disabled'));
-	check('each entry is [time, method, template, status, code, ms, key hint]', st.calls.every((c) => c.length === 7 && typeof c[0] === 'number' && c[1] === 'GET' && typeof c[5] === 'number' && /^[0-9a-f]{4}$/.test(c[6])), JSON.stringify(st.calls[0]));
+	check('each entry is [time, method, template, status, code, ms, key hint]', all.every((c) => c.length === 7 && typeof c[0] === 'number' && c[1] === 'GET' && typeof c[5] === 'number' && /^[0-9a-f]{4}$/.test(c[6])), JSON.stringify(st.calls[0]));
 	check('401s are not logged against any connector', !st.calls.some((c) => c[3] === 401));
-	check('call log is not autoloaded; last used kept apart from the keys', st.autoload.calls === null && Object.keys(st.used).length >= 1 && !('last_used' in st.connector.keys[0]), JSON.stringify(st.used));
+	check('call logs are not autoloaded; last used kept apart from the keys', st.autoload.calls === null && st.autoload.ok === null && Object.keys(st.used).length >= 1 && !('last_used' in st.connector.keys[0]), JSON.stringify(st.used));
+}
+{
+	// A success is written again only after a minute, or when its status changes.
+	// Clear the stored success first, so the first call below writes it.
+	await admin.rest('POST', '/g3/v1/set', { name: 'mofoline_connector_ok_' + cid, delete: true });
+	await api(key, '/health');
+	const before = (await connector('state', { id: cid })).ok.find((c) => c[2] === '/health');
+	await api(key, '/health');
+	await api(key, '/health');
+	const after = (await connector('state', { id: cid })).ok.filter((c) => c[2] === '/health');
+	check('repeated successes within a minute: still one entry, time unchanged', after.length === 1 && before && after[0][0] === before[0], JSON.stringify([before, after]));
+
+	// Upgrading from the one-by-one log.
+	const conv = await connector('old-log', { id: cid });
+	const ok = conv.first.ok.map((c) => [c[1] + ' ' + c[2], conv.now - c[0]]);
+	check('old log: last success of each request kept', JSON.stringify(ok) === JSON.stringify([['GET /links', 50], ['GET /health', 100]]), JSON.stringify(ok));
+	check('old log: failures moved to the failed-call list', conv.first.calls.length === 1 && conv.first.calls[0][3] === 403, JSON.stringify(conv.first.calls));
+	check('old log: splitting again changes nothing', JSON.stringify(conv.first) === JSON.stringify(conv.second));
 }
 
 // --- Rate limit -------------------------------------------------------------------------
@@ -321,7 +353,7 @@ let got = await hooks({ reset: true });
 	check('created: X-Moksa-Event and X-Moksa-Event-Id', h.headers['X-Moksa-Event'] === 'mofoline.link.created' && h.headers['X-Moksa-Event-Id'] === ev.event_id);
 	const v = verify(h.headers['X-Moksa-Signature'], body, secret);
 	check('created: signature t=,v1= verifies over t.body', v.sigs.length === 1 && v.sigs[0] === v.want && Math.abs(v.t - Date.now() / 1000) < 300, h.headers['X-Moksa-Signature']);
-	check('created: 5 s timeout, no redirects, user agent', h.timeout === 5 && h.redirection === 0 && /^Moksa-Webhook\/1 \(moksa-for-line\/\d+\.\d+\.\d+\)$/.test(h['user-agent']), h['user-agent']);
+	check('created: 5 s timeout, no redirects, user agent', h.timeout === 5 && h.redirection === 0 && /^Moksa-Webhook\/1 \(moksa-for-line\/\d+\.\d+\.\d+(-rc\d+)?\)$/.test(h['user-agent']), h['user-agent']);
 	check('created: no email or name in the body', !/@|display_name|email/.test(body));
 }
 
@@ -544,6 +576,7 @@ await hooks({ reset: true });
 	await connector('delete', { id: cid });
 	const after = await connector('state', { id: cid });
 	check('deleting removes the connector, its keys, last-used times and logs', before.connector !== null && after.connector === null && after.calls.length === 0 && after.failures.length === 0 && Object.keys(after.used).length === 0);
+	check('deleting removes both call-log options (successes and failed calls)', before.stored.ok && before.stored.calls && !after.stored.ok && !after.stored.calls && !after.stored.failures, JSON.stringify([before.stored, after.stored]));
 	r = await api(key, `/links/by-user/${member}`);
 	check('after the last connector is gone the routes are gone too', r.status === 404 && r.json?.code === 'rest_no_route', JSON.stringify(r.json));
 }

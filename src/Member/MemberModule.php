@@ -20,6 +20,7 @@ namespace Mofoline\Member;
 use Mofoline\Admin\AdminModule;
 use Mofoline\Admin\Ajax;
 use Mofoline\Data\Users;
+use Mofoline\Support\Features;
 use Mofoline\Support\Logger;
 use Mofoline\Support\Options;
 use Mofoline\Support\QrCode;
@@ -35,7 +36,7 @@ class MemberModule {
 	const FLUSHED = 'mofoline_member_rewrite';
 
 	public function register(): void {
-		if ( ! Options::get( 'member_card' ) ) {
+		if ( ! Features::on( 'membercard' ) ) {
 			return;
 		}
 
@@ -538,7 +539,7 @@ class MemberModule {
 	 * @param int $user_id Whose card.
 	 */
 	public static function render_customer_card( int $user_id ): void {
-		if ( ! Options::get( 'member_card' ) || $user_id <= 0 ) {
+		if ( ! \Mofoline\Support\Features::on( 'membercard' ) || $user_id <= 0 ) {
 			return;
 		}
 

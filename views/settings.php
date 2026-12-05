@@ -11,26 +11,27 @@ use Mofoline\Admin\SettingsFields;
 use Mofoline\Bot\Ai\Providers;
 use Mofoline\Frontend\ShortcodeModule;
 use Mofoline\Login\LoginModule;
+use Mofoline\Support\Features;
 use Mofoline\Support\Options;
 use Mofoline\Webhook\WebhookModule;
 
 defined( 'ABSPATH' ) || exit;
 
 ( static function (): void {
-	$tabs = array(
+	$tab_names = array(
 		'general'   => __( 'LINE Login', 'moksa-for-line' ),
+		'features'  => __( 'Features', 'moksa-for-line' ),
 		'messaging' => __( 'Messaging API', 'moksa-for-line' ),
 		'ai'        => __( 'AI replies', 'moksa-for-line' ),
 		'liff'      => __( 'LIFF', 'moksa-for-line' ),
+		'woo'       => __( 'WooCommerce', 'moksa-for-line' ),
 		'pay'       => __( 'LINE Pay', 'moksa-for-line' ),
 		'advanced'  => __( 'Advanced', 'moksa-for-line' ),
 	);
 
-	if ( class_exists( 'WooCommerce' ) ) {
-		$tabs = array_slice( $tabs, 0, 4, true )
-			+ array( 'woo' => __( 'WooCommerce', 'moksa-for-line' ) )
-			+ array_slice( $tabs, 4, null, true );
-	}
+	// Tabs this site has: some need WooCommerce or their feature switched on.
+	$tabs  = array_intersect_key( $tab_names, array_flip( SettingsFields::tabs() ) );
+	$shown = SettingsFields::tab_of();
 
 	$current = Ajax::query_key( 'tab', 'general' );
 	$current = isset( $tabs[ $current ] ) ? $current : 'general';
@@ -625,6 +626,25 @@ defined( 'ABSPATH' ) || exit;
 					</div>
 
 				<?php
+				$pane( 'features' );
+				$feature_labels = Features::labels();
+				$card( __( 'Features', 'moksa-for-line' ), array_values( array_intersect( Features::OPTIONS, array_keys( $shown ) ) ) );
+				?>
+					<div class="mowp-row">
+						<div class="mowp-row__label"></div>
+						<div class="mowp-row__control">
+							<p class="description"><?php esc_html_e( 'Switch off what you do not use: its menu entries and settings go away. Nothing is deleted, and switching it back on brings everything back.', 'moksa-for-line' ); ?></p>
+						</div>
+					</div>
+					<?php
+					foreach ( Features::OPTIONS as $feature_key => $feature_option ) {
+						if ( isset( $shown[ $feature_option ] ) ) {
+							$checkbox( $feature_option, $feature_labels[ $feature_key ][0], $feature_labels[ $feature_key ][1] );
+						}
+					}
+					?>
+
+				<?php
 				$pane( 'messaging' );
 				// With a long-lived token the bot sends nothing until the token
 				// is stored, so it counts towards "set up" too.
@@ -674,7 +694,7 @@ defined( 'ABSPATH' ) || exit;
 						'password',
 						'token_mode=long_lived'
 					);
-					$card( __( 'Messages', 'moksa-for-line' ), array( 'inbox_enabled' ) );
+					$card( __( 'Messages', 'moksa-for-line' ) );
 					$field( 'bot_basic_id', __( 'Official account ID', 'moksa-for-line' ), __( 'For example @moksa. Used by the add-friend shortcode.', 'moksa-for-line' ) );
 					?>
 					<div class="mowp-row"<?php $row_attrs( 'greeting_message' ); ?>>
@@ -687,13 +707,13 @@ defined( 'ABSPATH' ) || exit;
 					</div>
 					<?php
 					$field( 'webhook_forward_url', __( 'Forward events to', 'moksa-for-line' ), __( 'Optional. Every webhook delivery is relayed here unchanged, with its signature header, for n8n, Make or your own service.', 'moksa-for-line' ), 'url' );
-					$checkbox( 'inbox_enabled', __( 'Inbox', 'moksa-for-line' ), __( 'Record conversations and allow replying from WordPress', 'moksa-for-line' ) );
 					?>
 
-				<?php
-				$pane( 'ai' );
-				$card( __( 'AI service', 'moksa-for-line' ), array( 'ai_provider' ) );
-				?>
+				<?php if ( isset( $tabs['ai'] ) ) : ?>
+					<?php
+					$pane( 'ai' );
+					$card( __( 'AI service', 'moksa-for-line' ), array( 'ai_provider' ) );
+					?>
 
 					<?php
 					$selected  = (string) Options::get( 'ai_provider' );
@@ -736,8 +756,7 @@ defined( 'ABSPATH' ) || exit;
 					</div>
 
 					<?php
-					$card( __( 'Replies', 'moksa-for-line' ), array( 'ai_enabled' ) );
-					$checkbox( 'ai_enabled', __( 'AI replies', 'moksa-for-line' ), __( 'Let the AI answer messages no rule or flow handled', 'moksa-for-line' ) );
+					$card( __( 'Replies', 'moksa-for-line' ) );
 
 					// A chatbot with its own persona and knowledge base is an AI
 					// Engine idea; the core client has no equivalent, so the field
@@ -755,10 +774,13 @@ defined( 'ABSPATH' ) || exit;
 					$field( 'ai_handoff_keyword', __( 'Hand-off keyword', 'moksa-for-line' ), __( 'When a message contains this, the bot stops answering and the conversation is flagged for a human.', 'moksa-for-line' ) );
 					?>
 
-				<?php
-				$pane( 'liff' );
-				$card( __( 'LIFF apps', 'moksa-for-line' ), array( 'liff_id', 'liff_chat_id', 'liff_pay_id' ) );
-				?>
+				<?php endif; ?>
+
+				<?php if ( isset( $tabs['liff'] ) ) : ?>
+					<?php
+					$pane( 'liff' );
+					$card( __( 'LIFF apps', 'moksa-for-line' ), array( 'liff_id', 'liff_chat_id', 'liff_pay_id' ) );
+					?>
 
 					<?php $liff_endpoint = \Mofoline\Liff\LiffModule::endpoint_url(); ?>
 					<div class="mowp-row">
@@ -797,15 +819,16 @@ defined( 'ABSPATH' ) || exit;
 						</div>
 					</div>
 
-				<?php if ( isset( $tabs['woo'] ) ) : ?>
-					<?php
-					$pane( 'woo' );
-					$card( __( 'Order notifications', 'moksa-for-line' ), array( 'woo_notify', 'woo_wait_for_tracking' ) );
-					?>
+				<?php endif; ?>
 
-					<?php
-					$checkbox( 'woo_notify', __( 'Order notifications', 'moksa-for-line' ), __( 'Message the customer in LINE when their order status changes', 'moksa-for-line' ) );
-					?>
+				<?php if ( isset( $tabs['woo'] ) ) : ?>
+					<?php $pane( 'woo' ); ?>
+					<?php if ( isset( $shown['woo_notify'] ) ) : ?>
+						<?php $card( __( 'Order notifications', 'moksa-for-line' ), array( 'woo_notify', 'woo_wait_for_tracking' ) ); ?>
+
+						<?php
+						$checkbox( 'woo_notify', __( 'Order notifications', 'moksa-for-line' ), __( 'Message the customer in LINE when their order status changes', 'moksa-for-line' ) );
+						?>
 					<div class="mowp-row"<?php $row_attrs( 'woo_notify_statuses' ); ?>>
 						<div class="mowp-row__label"><?php esc_html_e( 'Notify on', 'moksa-for-line' ); ?></div>
 						<?php $cell( 'woo_notify_statuses', __( 'Notify on', 'moksa-for-line' ) ); ?>
@@ -841,10 +864,10 @@ defined( 'ABSPATH' ) || exit;
 						</div>
 					</div>
 
-					<?php
-					$field( 'woo_notify_delay', __( 'Delay before sending', 'moksa-for-line' ), __( 'Seconds. Useful when another plugin adjusts the order right after the status changes. 0 sends immediately.', 'moksa-for-line' ), 'number' );
-					$checkbox( 'woo_wait_for_tracking', __( 'Wait for tracking', 'moksa-for-line' ), __( 'Hold the shipping notification until the tracking number appears', 'moksa-for-line' ) );
-					?>
+						<?php
+						$field( 'woo_notify_delay', __( 'Delay before sending', 'moksa-for-line' ), __( 'Seconds. Useful when another plugin adjusts the order right after the status changes. 0 sends immediately.', 'moksa-for-line' ), 'number' );
+						$checkbox( 'woo_wait_for_tracking', __( 'Wait for tracking', 'moksa-for-line' ), __( 'Hold the shipping notification until the tracking number appears', 'moksa-for-line' ) );
+						?>
 					<div class="mowp-row" id="moksa-row-woo_tracking_status">
 						<div class="mowp-row__label"><?php esc_html_e( 'Tracking wait', 'moksa-for-line' ); ?></div>
 						<div class="mowp-row__control">
@@ -883,15 +906,15 @@ defined( 'ABSPATH' ) || exit;
 						</div>
 					</div>
 
+						<?php $field( 'woo_history_days', __( 'Keep notification history for', 'moksa-for-line' ), __( 'Days. Set to 0 to keep it indefinitely.', 'moksa-for-line' ), 'number' ); ?>
+					<?php endif; ?>
 					<?php
-					$field( 'woo_history_days', __( 'Keep notification history for', 'moksa-for-line' ), __( 'Days. Set to 0 to keep it indefinitely.', 'moksa-for-line' ), 'number' );
-					$card( __( 'My Account', 'moksa-for-line' ), array( 'woo_account_tab', 'woo_login_buttons', 'member_card' ) );
+					$card( __( 'My Account', 'moksa-for-line' ), array( 'woo_account_tab', 'woo_login_buttons' ) );
 					$checkbox( 'woo_account_tab', __( 'My Account tab', 'moksa-for-line' ), __( 'Add a LINE tab where customers can link and unlink their account', 'moksa-for-line' ) );
 					$checkbox( 'woo_login_buttons', __( 'Login buttons', 'moksa-for-line' ), __( 'Offer LINE sign-in on the account and checkout pages', 'moksa-for-line' ) );
-					$checkbox( 'member_card', __( 'Membership card', 'moksa-for-line' ), __( 'Show customers a card with a QR code that staff can scan at the counter', 'moksa-for-line' ) );
 					?>
 
-					<?php if ( Options::get( 'member_card' ) ) : ?>
+					<?php if ( Features::on( 'membercard' ) ) : ?>
 						<div class="mowp-row">
 							<div class="mowp-row__label"><?php esc_html_e( 'Counter lookup', 'moksa-for-line' ); ?></div>
 							<div class="mowp-row__control">
@@ -947,10 +970,11 @@ defined( 'ABSPATH' ) || exit;
 
 				<?php endif; ?>
 
-				<?php
-				$pane( 'pay' );
-				$card( __( 'LINE Pay', 'moksa-for-line' ), array( 'pay_enabled', 'pay_sandbox' ) );
-				?>
+				<?php if ( isset( $tabs['pay'] ) ) : ?>
+					<?php
+					$pane( 'pay' );
+					$card( __( 'LINE Pay', 'moksa-for-line' ), array( 'pay_enabled', 'pay_sandbox' ) );
+					?>
 
 					<?php
 					$checkbox( 'pay_enabled', __( 'LINE Pay', 'moksa-for-line' ), __( 'Enable LINE Pay for WooCommerce and payment links', 'moksa-for-line' ) );
@@ -977,6 +1001,8 @@ defined( 'ABSPATH' ) || exit;
 							</p>
 						</div>
 					</div>
+
+				<?php endif; ?>
 
 				<?php
 				$pane( 'advanced' );

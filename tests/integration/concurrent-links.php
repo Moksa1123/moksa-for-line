@@ -15,7 +15,8 @@
  * go to the connector's webhook, if it has one); the test LINE ids all start
  * with "Uc0c0c0c0" so a receiver can tell them apart.
  *
- * Needs WP-CLI on the site, a connector with the "Read LINE bindings"
+ * Needs WP-CLI on the site, the Connectors feature switched on (Settings ›
+ * Features), a connector with the "Read LINE bindings"
  * permission, and its API key in MOFOLINE_KEY (read from the environment,
  * never printed). Run from the WordPress folder:
  *

@@ -17,6 +17,8 @@ const PAGE = '/wp-admin/admin.php?page=moksa-for-line-connectors';
 
 const admin = await new Client().login(...adminLogin());
 await admin.rest('POST', '/g3/v1/set', { name: 'mofoline_connectors', delete: true });
+// Connectors are a feature that has to be switched on.
+await admin.rest('POST', '/g3/v1/set', { name: 'mofoline_feature_connectors', value: '1' });
 
 const health = async (key) => (await fetch(BASE + '/wp-json/mofoline/v1/health', { headers: { Authorization: 'Bearer ' + key } })).status;
 
@@ -35,7 +37,8 @@ try {
 
 	const { ctx, p, errors } = await open(1920);
 	await p.goto(BASE + PAGE);
-	check('menu has Connectors', (await p.locator('#adminmenu a[href$="page=moksa-for-line-connectors"]').count()) === 1);
+	check('reached from the Settings tabs', (await p.locator('.mofoline-group-tabs a[href$="page=moksa-for-line-connectors"].nav-tab-active').count()) === 1);
+	check('sidebar highlights Settings', (await p.locator('#toplevel_page_moksa-for-line li.current a').textContent()).trim() === 'Settings');
 	check('empty list says so', (await p.locator('.mofoline-connectors table.widefat tbody tr').count()) === 1);
 	if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'connectors-empty-1920.png') });
 

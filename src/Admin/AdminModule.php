@@ -8,6 +8,7 @@
 namespace Mofoline\Admin;
 
 use Mofoline\Support\Db;
+use Mofoline\Support\Features;
 use Mofoline\Api\MessagingClient;
 use Mofoline\Bot\Ai\Providers;
 use Mofoline\Inbox\Conversations;
@@ -27,13 +28,18 @@ class AdminModule {
 		// On init, not earlier: the screen's sentences need translations loaded.
 		add_action( 'init', array( SettingsFields::class, 'register' ) );
 		add_action( 'admin_notices', array( $this, 'setup_notice' ) );
-		add_action( 'wp_ajax_mofoline_broadcast', array( $this, 'ajax_broadcast' ) );
+		if ( Features::on( 'broadcast' ) ) {
+			add_action( 'wp_ajax_mofoline_broadcast', array( $this, 'ajax_broadcast' ) );
+		}
 		add_action( 'wp_ajax_mofoline_clear_logs', array( $this, 'ajax_clear_logs' ) );
 		add_action( 'wp_ajax_mofoline_webhook_check', array( $this, 'ajax_webhook_check' ) );
 		add_action( 'wp_ajax_mofoline_webhook_set', array( $this, 'ajax_webhook_set' ) );
 		add_action( 'wp_ajax_mofoline_resend_notification', array( $this, 'ajax_resend_notification' ) );
 
 		add_filter( 'parent_file', array( $this, 'keep_menu_open' ) );
+		add_action( 'all_admin_notices', array( $this, 'template_list_tabs' ) );
+		Menu::register();
+		Upgraded::register();
 		add_filter( 'plugin_action_links_' . MOFOLINE_BASENAME, array( $this, 'action_links' ) );
 	}
 
@@ -42,7 +48,7 @@ class AdminModule {
 	 */
 	public function register_menu(): void {
 		$capability = 'manage_options';
-		$unread     = Options::get( 'inbox_enabled' ) ? Conversations::unread_total() : 0;
+		$unread     = Features::on( 'inbox' ) ? Conversations::unread_total() : 0;
 
 		$inbox_label = __( 'Inbox', 'moksa-for-line' );
 
@@ -63,25 +69,51 @@ class AdminModule {
 			58
 		);
 
+		// In the order of the sidebar groups (see Menu::GROUPS): the sidebar
+		// keeps the first screen of each group that is on.
 		$pages = array(
 			array( self::SLUG, __( 'Dashboard', 'moksa-for-line' ), 'render_dashboard' ),
+			array( self::SLUG . '-users', __( 'LINE users', 'moksa-for-line' ), 'render_users' ),
 			array( self::SLUG . '-inbox', $inbox_label, 'render_inbox' ),
+			array( self::SLUG . '-broadcast', __( 'Broadcast', 'moksa-for-line' ), 'render_broadcast' ),
 			array( self::SLUG . '-replies', __( 'Auto replies', 'moksa-for-line' ), 'render_replies' ),
 			array( self::SLUG . '-flows', __( 'Conversation flows', 'moksa-for-line' ), 'render_flows' ),
-			array( self::SLUG . '-flex', __( 'Flex messages', 'moksa-for-line' ), 'render_flex' ),
 			array( self::SLUG . '-richmenus', __( 'Rich menus', 'moksa-for-line' ), 'render_richmenus' ),
-			array( self::SLUG . '-imagemaps', __( 'Imagemaps', 'moksa-for-line' ), 'render_imagemaps' ),
+			array( self::SLUG . '-flex', __( 'Flex messages', 'moksa-for-line' ), 'render_flex' ),
 			array( self::SLUG . '-templates', __( 'Template messages', 'moksa-for-line' ), 'render_templates' ),
-			array( self::SLUG . '-broadcast', __( 'Broadcast', 'moksa-for-line' ), 'render_broadcast' ),
-			array( self::SLUG . '-users', __( 'LINE users', 'moksa-for-line' ), 'render_users' ),
+			array( self::SLUG . '-imagemaps', __( 'Imagemaps', 'moksa-for-line' ), 'render_imagemaps' ),
 			array( self::SLUG . '-notifications', __( 'Order notifications', 'moksa-for-line' ), 'render_notifications' ),
+			array( 'templates', '', '' ),
 			array( self::SLUG . '-payments', __( 'Payments', 'moksa-for-line' ), 'render_payments' ),
-			array( self::SLUG . '-logs', __( 'Logs', 'moksa-for-line' ), 'render_logs' ),
 			array( self::SLUG . '-settings', __( 'Settings', 'moksa-for-line' ), 'render_settings' ),
+			array( self::SLUG . '-logs', __( 'Logs', 'moksa-for-line' ), 'render_logs' ),
 		);
+
+		// The connectors screen is the integration module's while the
+		// feature is on; while it is off this one says so at the same address.
+		if ( ! Features::on( 'connectors' ) ) {
+			$pages[] = array( self::SLUG . '-connectors', __( 'Connectors', 'moksa-for-line' ), 'render_connectors_off' );
+		}
 
 		foreach ( $pages as $page ) {
 			list( $slug, $label, $callback ) = $page;
+
+			// The notification template list is a post type screen, placed by
+			// hand so it sits next to the history screen rather than wherever
+			// the post type happened to be registered, and named distinctly
+			// from it.
+			if ( 'templates' === $slug ) {
+				if ( class_exists( 'WooCommerce' ) ) {
+					add_submenu_page(
+						self::SLUG,
+						__( 'Notification templates', 'moksa-for-line' ),
+						__( 'Notification templates', 'moksa-for-line' ),
+						'manage_woocommerce',
+						Menu::slug( 'templates' )
+					);
+				}
+				continue;
+			}
 
 			// The unread bubble belongs on the menu, not in the browser tab:
 			// stripping only its tags left "Inbox 1" as the page title, a number
@@ -98,18 +130,19 @@ class AdminModule {
 				array( $this, $callback )
 			);
 		}
+	}
 
-		// The notification template list is a post type screen, placed by hand
-		// so it sits next to the history screen rather than wherever the post
-		// type happened to be registered, and named distinctly from it.
-		if ( class_exists( 'WooCommerce' ) ) {
-			add_submenu_page(
-				self::SLUG,
-				__( 'Notification templates', 'moksa-for-line' ),
-				__( 'Notification templates', 'moksa-for-line' ),
-				'manage_woocommerce',
-				'edit.php?post_type=' . \Mofoline\Woo\NotifyTemplates::POST_TYPE
-			);
+	/**
+	 * The tab row above the notification template list, which is a post type
+	 * screen rather than one of this plugin's pages.
+	 */
+	public function template_list_tabs(): void {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+		if ( $screen && 'edit-' . \Mofoline\Woo\NotifyTemplates::POST_TYPE === $screen->id ) {
+			echo '<div class="mofoline-group-tabs-wrap">';
+			Menu::tabs( Menu::slug( 'templates' ) );
+			echo '</div>';
 		}
 	}
 
@@ -539,7 +572,7 @@ JS
 			'fix'   => $tab( 'messaging' ),
 		);
 
-		if ( Options::get( 'ai_enabled' ) ) {
+		if ( Features::on( 'ai' ) ) {
 			$provider = Providers::make();
 
 			// Three outcomes with three different fixes: no provider chosen, the
@@ -561,7 +594,7 @@ JS
 			);
 		}
 
-		if ( Options::get( 'pay_enabled' ) ) {
+		if ( Features::on( 'pay' ) && Options::get( 'pay_enabled' ) ) {
 			$items[] = array(
 				'done'  => \Mofoline\Pay\LinePayClient::is_configured(),
 				'label' => __( 'LINE Pay credentials present', 'moksa-for-line' ),
@@ -1059,6 +1092,10 @@ JS
 		$this->view( 'settings' );
 	}
 
+	public function render_connectors_off(): void {
+		$this->view( 'connectors' );
+	}
+
 	/**
 	 * Include a view file.
 	 *
@@ -1067,6 +1104,18 @@ JS
 	private function view( string $name ): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You do not have permission to view this page.', 'moksa-for-line' ), 403 );
+		}
+
+		$slug = 'dashboard' === $name ? self::SLUG : self::SLUG . '-' . $name;
+
+		echo '<div class="mofoline-group-tabs-wrap">';
+		Menu::tabs( $slug );
+		echo '</div>';
+
+		if ( ! Menu::enabled( $slug ) ) {
+			Menu::off_notice();
+
+			return;
 		}
 
 		$path = MOFOLINE_DIR . 'views/' . $name . '.php';

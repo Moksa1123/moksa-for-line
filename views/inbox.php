@@ -13,7 +13,7 @@ use Mofoline\Support\Options;
 defined( 'ABSPATH' ) || exit;
 
 ( static function (): void {
-	if ( ! Options::get( 'inbox_enabled' ) ) {
+	if ( ! \Mofoline\Support\Features::on( 'inbox' ) ) {
 		printf(
 			'<div class="wrap"><h1>%s</h1><p>%s</p></div>',
 			esc_html__( 'Inbox', 'moksa-for-line' ),

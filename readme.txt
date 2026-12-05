@@ -4,7 +4,7 @@ Tags: line, line login, line pay, chatbot, woocommerce
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.7.0-rc1
+Stable tag: 1.7.0-rc2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,9 +79,13 @@ Deactivate and delete the older plugin once you have confirmed this one works. L
 
 One thing. The webhook keeps answering at the old address, so messages keep arriving. The LINE Login callback address is new: copy the Callback URL from **LINE > Settings** into your LINE Login channel in the Developers Console (add it alongside the old one). Everything else -- settings, LINE users, account links, reply rules -- is imported for you.
 
+= Where are the inbox, broadcast and other screens? =
+
+Each one is a feature you can switch on or off under **LINE > Settings > Features**. A new install starts with only LINE Login and the LINE member list on. Switching a feature off removes its menu entries and settings and stops it working; its data is kept, and switching it back on brings everything back.
+
 = How does an outside system such as an ERP read LINE bindings? =
 
-Add it under **LINE > Connectors**. The screen shows an API key once; the outside system sends it as `Authorization: Bearer <key>` (or in an `X-Moksa-Key` header if your host drops the Authorization header) on calls to `/wp-json/mofoline/v1/links/...` and `/health`, over HTTPS only. The key opens these endpoints and nothing else, and no WordPress account is needed. Only a hash of the key is stored. Each connector can have two keys at once, so a replacement can overlap the old key for a day. If your site sits behind a proxy that ends HTTPS, make sure WordPress sees the request as HTTPS. Nothing is reachable until you add a connector.
+Switch on **Connectors** under **LINE > Settings > Features**, then add one under **LINE > Settings > Connectors**. The screen shows an API key once; the outside system sends it as `Authorization: Bearer <key>` (or in an `X-Moksa-Key` header if your host drops the Authorization header) on calls to `/wp-json/mofoline/v1/links/...` and `/health`, over HTTPS only. The key opens these endpoints and nothing else, and no WordPress account is needed. Only a hash of the key is stored. Each connector can have two keys at once, so a replacement can overlap the old key for a day. If your site sits behind a proxy that ends HTTPS, make sure WordPress sees the request as HTTPS. Nothing is reachable until the feature is on and you add a connector.
 
 == External services ==
 
@@ -108,7 +112,7 @@ Terms of use: https://terms.line.me/LINE_Developers_Agreement — Privacy policy
 
 *Webhook forwarding* — if you set a forwarding URL in the settings, every webhook delivery from LINE is relayed to that URL unchanged, including the message content and the sender's LINE user id. The destination is entirely your choice; nothing is sent anywhere until you enter one. The relay uses WordPress's safe HTTP request, which refuses private and loopback addresses; a receiver on your own network (an n8n on the same machine, say) needs its host allowed through the core `http_request_host_is_external` filter.
 
-*Connector webhooks* — if you add a connector under **LINE > Connectors** and give it a webhook address, the site sends that address a short notice whenever a LINE account is linked to or unlinked from a WordPress account, and a test notice when you ask for one. Sent: the WordPress user id, the LINE user id, why a link ended (the user, an administrator, the account was deleted, or the person's data was erased), an event id, the time and your site's address, signed with the connector's secret. No email address, name or message content is sent. Only https addresses are accepted, and private and loopback addresses are refused. The destination is entirely your choice; nothing is sent until you enter one.
+*Connector webhooks* — if you add a connector under **LINE > Settings > Connectors** and give it a webhook address, the site sends that address a short notice whenever a LINE account is linked to or unlinked from a WordPress account, and a test notice when you ask for one. Sent: the WordPress user id, the LINE user id, why a link ended (the user, an administrator, the account was deleted, or the person's data was erased), an event id, the time and your site's address, signed with the connector's secret. No email address, name or message content is sent. Only https addresses are accepted, and private and loopback addresses are refused. The destination is entirely your choice; nothing is sent until you enter one.
 
 *AI replies* — if you enable AI replies, the visitor's message text and a pseudonymous conversation id are passed to the AI Engine plugin, which sends them onward to whichever AI provider you have configured in that plugin. This plugin does not contact any AI provider directly. Review AI Engine's own disclosures for where that data goes.
 
@@ -156,11 +160,15 @@ First release. If you previously ran the Moksa LINE Login plugin, this imports i
 
 == Changelog ==
 
-= 1.7.0-rc1 =
+= 1.7.0-rc2 =
 
 * Test build, not released on WordPress.org.
+* A shorter menu: at most five entries (Dashboard, Inbox, Messages, Orders, Settings). Related screens open as tabs of their entry, and every screen keeps its address, so bookmarks and links still work.
+* New Settings › Features tab: switch the inbox, auto replies, AI replies, broadcast, rich menus, order notifications, LINE Pay, membership card, LIFF and connectors on or off. A switched-off feature leaves the menu and its settings; its data is kept.
+* New installs start with only LINE Login and the member list on. On an upgrade, every feature the site shows signs of using stays on and what customers see does not change; a one-time notice lists what was switched off and can put it all back.
+* Connectors are under Settings › Connectors.
 * Connectors: an outside system such as an ERP can read LINE bindings over REST with an API key made by the plugin. Keys are shown once, stored only as a hash, and can be replaced with a one-day overlap or at once.
-* New endpoints for connectors: every binding a page at a time, binding changes since a given point, and a health check. They exist only once a connector has been added.
+* New endpoints for connectors: every binding a page at a time, binding changes since a given point, and a health check. They exist only while the Connectors feature is on and a connector has been added.
 * Binding changes are kept in a table of their own (the last 1000, up to 30 days), made when the first connector is added.
 
 = 1.6.0 =

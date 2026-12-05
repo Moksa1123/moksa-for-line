@@ -256,7 +256,7 @@ class Options {
 			),
 			'member_card'           => array(
 				'type'    => 'bool',
-				'default' => true,
+				'default' => false,
 			),
 			// Seconds to wait before notifying, so a status set by an
 			// automation has settled before the customer hears about it.
@@ -291,7 +291,36 @@ class Options {
 			// --- Inbox ---------------------------------------------------------------
 			'inbox_enabled'         => array(
 				'type'    => 'bool',
-				'default' => true,
+				'default' => false,
+			),
+			// --- Features (see Features) -------------------------------------------
+			'feature_autoreply'     => array(
+				'type'    => 'bool',
+				'default' => false,
+			),
+			'feature_broadcast'     => array(
+				'type'    => 'bool',
+				'default' => false,
+			),
+			'feature_richmenu'      => array(
+				'type'    => 'bool',
+				'default' => false,
+			),
+			'feature_ordernotify'   => array(
+				'type'    => 'bool',
+				'default' => false,
+			),
+			'feature_pay'           => array(
+				'type'    => 'bool',
+				'default' => false,
+			),
+			'feature_liff'          => array(
+				'type'    => 'bool',
+				'default' => false,
+			),
+			'feature_connectors'    => array(
+				'type'    => 'bool',
+				'default' => false,
 			),
 			'inbox_retention_days'  => array(
 				'type'    => 'int',

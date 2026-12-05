@@ -97,7 +97,7 @@ class WooGateway extends WC_Payment_Gateway {
 			return false;
 		}
 
-		if ( ! Options::get( 'pay_enabled' ) || ! LinePayClient::is_configured() ) {
+		if ( ! \Mofoline\Support\Features::on( 'pay' ) || ! Options::get( 'pay_enabled' ) || ! LinePayClient::is_configured() ) {
 			return false;
 		}
 

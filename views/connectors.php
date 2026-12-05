@@ -125,8 +125,8 @@ defined( 'ABSPATH' ) || exit;
 					<?php endif; ?>
 					<?php foreach ( $all as $row ) : ?>
 						<?php
-						$calls = CallLog::calls( (string) $row['id'] );
-						$keys  = Connectors::live_keys( $row );
+						$last = CallLog::last( (string) $row['id'] );
+						$keys = Connectors::live_keys( $row );
 						?>
 						<tr>
 							<td><a href="<?php echo esc_url( add_query_arg( 'connector', $row['id'], $page_url ) ); ?>"><strong><?php echo esc_html( (string) $row['name'] ); ?></strong></a></td>
@@ -145,8 +145,8 @@ defined( 'ABSPATH' ) || exit;
 							<td><?php echo esc_html( implode( ', ', array_map( static fn( $s ) => $scope_labels[ $s ] ?? $s, (array) $row['scopes'] ) ) ); ?></td>
 							<td><?php echo esc_html( '' !== (string) $row['webhook_url'] ? (string) wp_parse_url( (string) $row['webhook_url'], PHP_URL_HOST ) : '—' ); ?></td>
 							<td>
-								<?php if ( $calls ) : ?>
-									<?php echo esc_html( $when( (int) $calls[0][0] ) . ' · ' . $calls[0][3] ); ?>
+								<?php if ( $last ) : ?>
+									<?php echo esc_html( $when( (int) $last[0] ) . ' · ' . $last[3] ); ?>
 								<?php else : ?>
 									—
 								<?php endif; ?>
@@ -253,10 +253,11 @@ defined( 'ABSPATH' ) || exit;
 			return;
 		}
 
-		$calls    = CallLog::calls( $id );
-		$failures = CallLog::failures( $id );
-		$keys     = Connectors::live_keys( $c );
-		$active   = '' !== (string) $c['previous_secret'] && (int) $c['previous_expires'] > time();
+		$successes = CallLog::successes( $id );
+		$calls     = CallLog::calls( $id );
+		$failures  = CallLog::failures( $id );
+		$keys      = Connectors::live_keys( $c );
+		$active    = '' !== (string) $c['previous_secret'] && (int) $c['previous_expires'] > time();
 		?>
 
 		<h2><?php esc_html_e( 'API keys', 'moksa-for-line' ); ?></h2>
@@ -394,10 +395,38 @@ defined( 'ABSPATH' ) || exit;
 			</tbody>
 		</table>
 
+		<h2><?php esc_html_e( 'Last successful call of each request', 'moksa-for-line' ); ?></h2>
+		<p class="description"><?php esc_html_e( 'Written at most once a minute, so the time can be up to a minute earlier than the real last call.', 'moksa-for-line' ); ?></p>
+		<table class="widefat striped">
+			<thead>
+				<tr>
+					<th><?php esc_html_e( 'Request', 'moksa-for-line' ); ?></th>
+					<th><?php esc_html_e( 'Time', 'moksa-for-line' ); ?></th>
+					<th><?php esc_html_e( 'Status', 'moksa-for-line' ); ?></th>
+					<th><?php esc_html_e( 'Key', 'moksa-for-line' ); ?></th>
+					<th><?php esc_html_e( 'Time taken', 'moksa-for-line' ); ?></th>
+				</tr>
+			</thead>
+			<tbody>
+				<?php if ( ! $successes ) : ?>
+					<tr><td colspan="5"><?php esc_html_e( 'None yet.', 'moksa-for-line' ); ?></td></tr>
+				<?php endif; ?>
+				<?php foreach ( $successes as $call ) : ?>
+					<tr>
+						<td><code><?php echo esc_html( $call[1] . ' ' . $call[2] ); ?></code></td>
+						<td><?php echo esc_html( $when( (int) $call[0] ) ); ?></td>
+						<td><?php echo esc_html( (string) $call[3] ); ?></td>
+						<td><?php echo esc_html( ! empty( $call[6] ) ? '…' . $call[6] : '—' ); ?></td>
+						<td><?php echo esc_html( $call[5] . ' ms' ); ?></td>
+					</tr>
+				<?php endforeach; ?>
+			</tbody>
+		</table>
+
 		<h2>
 			<?php
 			/* translators: %d: number of entries kept. */
-			echo esc_html( sprintf( __( 'Recent calls (last %d)', 'moksa-for-line' ), CallLog::CALLS_KEEP ) );
+			echo esc_html( sprintf( __( 'Failed calls (last %d)', 'moksa-for-line' ), CallLog::CALLS_KEEP ) );
 			?>
 		</h2>
 		<table class="widefat striped">
