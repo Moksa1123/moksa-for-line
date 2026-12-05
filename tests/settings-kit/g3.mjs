@@ -29,8 +29,10 @@ async function delRaw(name) {
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-// Every tab is drawn only while its feature is on: AI replies, LIFF, LINE Pay.
-const FEATURE_KEYS = ['mofoline_ai_enabled', 'mofoline_feature_liff', 'mofoline_feature_pay'];
+// Every tab is drawn only while its feature is on: AI replies (which needs the
+// inbox or auto replies), LIFF, LINE Pay; the order notification settings only
+// while order notifications are on.
+const FEATURE_KEYS = ['mofoline_inbox_enabled', 'mofoline_ai_enabled', 'mofoline_feature_liff', 'mofoline_feature_pay', 'mofoline_feature_ordernotify'];
 const featuresBefore = await opts();
 for (const k of FEATURE_KEYS) await setRaw(k, '1');
 

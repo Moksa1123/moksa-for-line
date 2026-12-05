@@ -4,7 +4,7 @@ Tags: line, line login, line pay, chatbot, woocommerce
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.7.0-rc2
+Stable tag: 1.7.0-rc3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,7 +81,7 @@ One thing. The webhook keeps answering at the old address, so messages keep arri
 
 = Where are the inbox, broadcast and other screens? =
 
-Each one is a feature you can switch on or off under **LINE > Settings > Features**. A new install starts with only LINE Login and the LINE member list on. Switching a feature off removes its menu entries and settings and stops it working; its data is kept, and switching it back on brings everything back.
+Each one is a feature you can switch on or off under **LINE > Settings > Features**. A new install starts with only LINE Login and the LINE member list on. Switching a feature off removes its menu entries and settings and stops it working; its data is kept, and switching it back on brings everything back. If you open a switched-off screen from an old bookmark, you see a "switched off" notice with a button to turn it on; nothing is deleted. On sites that use a menu editor plugin (such as Admin Menu Editor), screens of switched-off features are still hidden, but the menu names and order are the ones set in the menu editor.
 
 = How does an outside system such as an ERP read LINE bindings? =
 
@@ -160,10 +160,11 @@ First release. If you previously ran the Moksa LINE Login plugin, this imports i
 
 == Changelog ==
 
-= 1.7.0-rc2 =
+= 1.7.0-rc3 =
 
 * Test build, not released on WordPress.org.
 * A shorter menu: at most five entries (Dashboard, Inbox, Messages, Orders, Settings). Related screens open as tabs of their entry, and every screen keeps its address, so bookmarks and links still work.
+* Sites that arrange their admin menu with a menu editor (such as Admin Menu Editor) keep their own names and order; screens of switched-off features are still taken out of the menu. A switched-off screen opened from an old link shows a notice with a button to switch it on.
 * New Settings › Features tab: switch the inbox, auto replies, AI replies, broadcast, rich menus, order notifications, LINE Pay, membership card, LIFF and connectors on or off. A switched-off feature leaves the menu and its settings; its data is kept.
 * New installs start with only LINE Login and the member list on. On an upgrade, every feature the site shows signs of using stays on and what customers see does not change; a one-time notice lists what was switched off and can put it all back.
 * Connectors are under Settings › Connectors.

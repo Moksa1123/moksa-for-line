@@ -37,9 +37,84 @@ final class Menu {
 		'settings' => array( '-settings', '-connectors', '-logs' ),
 	);
 
+	/**
+	 * After menu editors swap in their own copy of the menu. Admin Menu Editor
+	 * does that on `submenu_file` at 1001, just before the sidebar is printed,
+	 * from a copy taken at the end of `admin_menu`; changes made to the menu
+	 * after that copy (in `admin_head`, say) are not in what it prints.
+	 */
+	const LATE = 2000;
+
 	public static function register(): void {
 		add_action( 'admin_head', array( self::class, 'shorten' ) );
 		add_filter( 'submenu_file', array( self::class, 'highlight' ), 10, 2 );
+		add_filter( 'submenu_file', array( self::class, 'late' ), self::LATE, 2 );
+	}
+
+	/**
+	 * Whether a menu editor replaced the sidebar for this page. Its names and
+	 * order are the site owner's, so they are left alone.
+	 */
+	public static function edited(): bool {
+		return (bool) apply_filters( 'mofoline_menu_edited', did_action( 'admin_menu_editor-menu_replaced' ) > 0 );
+	}
+
+	/**
+	 * The menu as it is about to be printed. Under a menu editor: take out the
+	 * screens of switched-off features wherever the editor put them, and
+	 * highlight the screen itself. Otherwise shorten() already did the work.
+	 *
+	 * @param string|null $submenu_file Highlighted submenu slug.
+	 * @param string      $parent_file  Open top-level menu.
+	 * @return string|null
+	 */
+	public static function late( $submenu_file, $parent_file ) {
+		if ( ! self::edited() ) {
+			return $submenu_file;
+		}
+
+		global $menu, $submenu;
+
+		foreach ( (array) $submenu as $parent => $items ) {
+			foreach ( (array) $items as $i => $item ) {
+				if ( self::switched_off( (string) ( $item[2] ?? '' ) ) ) {
+					unset( $submenu[ $parent ][ $i ] );
+				}
+			}
+		}
+
+		foreach ( (array) $menu as $i => $item ) {
+			if ( self::switched_off( (string) ( $item[2] ?? '' ) ) ) {
+				unset( $menu[ $i ] );
+			}
+		}
+
+		$current = self::current();
+
+		return '' !== $current && AdminModule::SLUG === $parent_file ? $current : $submenu_file;
+	}
+
+	/**
+	 * Whether a menu entry opens a screen of a switched-off feature. Menu
+	 * editors keep the page slug, or write it as a full admin URL.
+	 *
+	 * @param string $target The entry's slug or URL.
+	 */
+	private static function switched_off( string $target ): bool {
+		$slug = $target;
+
+		if ( false !== strpos( $target, '?' ) ) {
+			$query = array();
+			wp_parse_str( (string) wp_parse_url( $target, PHP_URL_QUERY ), $query );
+
+			if ( isset( $query['post_type'] ) && \Mofoline\Woo\NotifyTemplates::POST_TYPE === $query['post_type'] ) {
+				$slug = self::slug( 'templates' );
+			} else {
+				$slug = isset( $query['page'] ) ? (string) $query['page'] : '';
+			}
+		}
+
+		return '' !== $slug && '' !== self::group_of( $slug ) && ! self::enabled( $slug );
 	}
 
 	/**
@@ -299,7 +374,7 @@ final class Menu {
 	 */
 	public static function off_notice(): void {
 		printf(
-			'<div class="wrap mofoline-wrap"><h1>%1$s</h1><div class="notice notice-info inline"><p>%2$s <a href="%3$s">%4$s</a></p></div></div>',
+			'<div class="wrap mofoline-wrap"><h1>%1$s</h1><div class="notice notice-info inline mofoline-feature-off"><p>%2$s</p><p><a class="button button-primary" href="%3$s">%4$s</a></p></div></div>',
 			esc_html( (string) get_admin_page_title() ),
 			esc_html__( 'This feature is switched off. Its data is kept.', 'moksa-for-line' ),
 			esc_url( admin_url( 'admin.php?page=' . AdminModule::SLUG . '-settings&tab=features' ) ),

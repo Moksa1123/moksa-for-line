@@ -634,6 +634,9 @@ defined( 'ABSPATH' ) || exit;
 						<div class="mowp-row__label"></div>
 						<div class="mowp-row__control">
 							<p class="description"><?php esc_html_e( 'Switch off what you do not use: its menu entries and settings go away. Nothing is deleted, and switching it back on brings everything back.', 'moksa-for-line' ); ?></p>
+							<?php if ( \Mofoline\Admin\Menu::edited() ) : ?>
+								<p class="description mofoline-menu-edited"><?php esc_html_e( 'Menu names and order are managed by your menu editor (such as Admin Menu Editor). Screens of features you switch off are still taken out of the menu.', 'moksa-for-line' ); ?></p>
+							<?php endif; ?>
 						</div>
 					</div>
 					<?php
