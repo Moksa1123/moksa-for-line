@@ -220,6 +220,47 @@ add_action(
 			)
 		);
 
+		// Every route this plugin registers, read from the REST server itself.
+		register_rest_route(
+			'g3/v1',
+			'/integration/routes',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => $admin,
+				'callback'            => function () {
+					$out = array();
+					foreach ( rest_get_server()->get_routes() as $route => $handlers ) {
+						if ( 0 !== strpos( $route, '/mofoline/' ) && 0 !== strpos( $route, '/moksa-line/' ) ) {
+							continue;
+						}
+						foreach ( $handlers as $handler ) {
+							$guard = 'none';
+							$cb    = $handler['permission_callback'] ?? null;
+							if ( $cb instanceof Closure ) {
+								$scope = ( new ReflectionFunction( $cb ) )->getClosureScopeClass();
+								$guard = $scope ? $scope->getName() : 'closure';
+							} elseif ( is_array( $cb ) ) {
+								$guard = ( is_object( $cb[0] ) ? get_class( $cb[0] ) : (string) $cb[0] ) . '::' . $cb[1];
+							} elseif ( is_string( $cb ) ) {
+								$guard = $cb;
+							}
+							$args = array();
+							foreach ( (array) ( $handler['args'] ?? array() ) as $name => $arg ) {
+								$args[ $name ] = array_intersect_key( (array) $arg, array_flip( array( 'type', 'default', 'minimum', 'maximum', 'required', 'enum' ) ) );
+							}
+							$out[] = array(
+								'route'   => $route,
+								'methods' => array_keys( array_filter( (array) $handler['methods'] ) ),
+								'guard'   => $guard,
+								'args'    => $args,
+							);
+						}
+					}
+					return $out;
+				},
+			)
+		);
+
 		// Webhook capture: read and reset, and choose the next answer.
 		register_rest_route(
 			'g3/v1',
