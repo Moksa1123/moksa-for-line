@@ -1,5 +1,6 @@
-// Connectors: binding lookups, the checks every call passes, the call log,
-// binding events sent to a webhook, and the import command.
+// Connectors: API keys and the checks every call passes, binding lookups,
+// the full listing, the event log, health, the call log, binding events sent
+// to a webhook, and the import command.
 //
 // Local only. Playground with this plugin, tests/settings-kit/g3-helper.php,
 // tests/line-email/helper.php and tests/integration/helper.php mounted as
@@ -16,19 +17,18 @@ const connector = (op, more = {}) => H('connector', { op, ...more });
 const bind = (op, more = {}) => H('bind', { op, ...more });
 const hooks = (more = {}) => H('hooks', more);
 const cron = (runIt = false) => H('cron', { run: runIt });
+const events = (more = {}) => connector('events', more);
 const user = async (role = 'customer') => (await admin.rest('POST', '/g3/v1/user', { login: `g3i-${role}-${run}-${Math.random().toString(36).slice(2, 7)}`, role })).json.id;
+const clearFailures = () => connector('clear-auth-failures');
 
-async function api(account, path, { auth = 'good' } = {}) {
-	const headers = {};
-	if (account && auth !== 'none') {
-		const pass = auth === 'bad' ? 'xxxx xxxx xxxx xxxx xxxx xxxx' : account.password;
-		headers.Authorization = 'Basic ' + Buffer.from(account.login + ':' + pass).toString('base64');
-	}
-	const res = await fetch(BASE + '/wp-json/mofoline/v1' + path, { headers });
+// headers: { bearer } | { xkey } | raw header object
+async function api(key, path, { headers = null, xkey = false } = {}) {
+	const h = headers || (key ? (xkey ? { 'X-Moksa-Key': key } : { Authorization: 'Bearer ' + key }) : {});
+	const res = await fetch(BASE + '/wp-json/mofoline/v1' + path, { headers: h });
 	const text = await res.text();
 	let json = null;
 	try { json = JSON.parse(text); } catch { /* not json */ }
-	return { status: res.status, json, retryAfter: res.headers.get('retry-after') };
+	return { status: res.status, json, retryAfter: res.headers.get('retry-after'), cache: res.headers.get('cache-control') || '' };
 }
 
 const verify = (header, body, secret) => {
@@ -40,6 +40,9 @@ const verify = (header, body, secret) => {
 
 await bind('clear-cron');
 await hooks({ reset: true, status: 200 });
+await clearFailures();
+// A high limit while testing everything else; the limit itself is tested on its own.
+await admin.rest('POST', '/g3/v1/set', { name: 'mofoline_g3_rate_limit', value: '1000' });
 // Start from no connectors, whatever an earlier run left behind.
 await admin.rest('POST', '/g3/v1/set', { name: 'mofoline_connectors', delete: true });
 
@@ -49,133 +52,256 @@ await admin.rest('POST', '/g3/v1/set', { name: 'mofoline_connectors', delete: tr
 	check('no connector: the route does not exist', r.status === 404 && r.json?.code === 'rest_no_route', JSON.stringify(r.json));
 }
 
-// --- Accounts and connectors ---------------------------------------------------------
-const acctA = await H('account', { login: `g3ia-${run}` });
-const acctB = await H('account', { login: `g3ib-${run}` });
-const adminId = (await admin.rest('GET', '/wp/v2/users/me')).json.id;
-
-let made = await connector('create', { input: { name: 'Admin', user_id: adminId } });
-check('an account that can manage the site cannot be chosen', made.code === 'mofoline_invalid_account', JSON.stringify(made));
-
-made = await connector('create', { input: { name: 'ERP', user_id: acctA.id, webhook_url: 'https://hooks.example.test/a' } });
+// --- Connectors and keys ---------------------------------------------------------------
+let made = await connector('create', { input: { name: 'ERP', webhook_url: 'https://hooks.example.test/a' } });
 const cid = made.id;
+let key = made.key_plain;
 let secret = made.secret_plain;
-check('connector created with a 64-character secret shown once', /^c\d+$/.test(cid) && /^[0-9a-f]{64}$/.test(secret || ''), JSON.stringify({ id: cid }));
+check('connector created with a key and a secret shown once', /^c\d+$/.test(cid) && /^mofoline_[0-9a-f]{12}_[0-9a-f]{64}$/.test(key || '') && /^[0-9a-f]{64}$/.test(secret || ''), JSON.stringify({ id: cid, code: made.code }));
 let st = await connector('state', { id: cid });
-check('stored secret is not the plain secret, last 4 kept', st.connector.secret !== secret && st.connector.secret_last4 === secret.slice(-4));
-check('capability added to the account and recorded', st.caps.mofoline_links_read === true && JSON.stringify(st.connector.granted) === '["mofoline_links_read"]', JSON.stringify(st.caps));
-check('default scopes and events', JSON.stringify(st.connector.scopes) === '["line:links:read"]' && st.connector.events.length === 2);
-check('connectors option is not autoloaded', st.autoload.connectors === null);
-
-made = await connector('create', { input: { name: 'Second', user_id: acctA.id } });
-check('one account, one connector', made.code === 'mofoline_account_taken', JSON.stringify(made));
-made = await connector('create', { input: { name: 'Plain', user_id: acctB.id, webhook_url: 'http://hooks.example.test/b' } });
+{
+	const k = st.connector.keys[0];
+	const [, keyId, keySecret] = key.split('_');
+	check('stored: one key, hashed, last 4 kept, no plain text anywhere', st.connector.keys.length === 1 && k.key_id === keyId && k.key_hint === keySecret.slice(-4) && /^[0-9a-f]{64}$/.test(k.key_hash) && !JSON.stringify(st.connector).includes(keySecret), JSON.stringify(k));
+	check('salt made, connectors option not autoloaded, no account fields', st.salt_set && st.autoload.connectors === null && !('user_id' in st.connector) && !('granted' in st.connector));
+	check('stored secret is not the plain secret, last 4 kept', st.connector.secret !== secret && st.connector.secret_last4 === secret.slice(-4));
+	check('default scopes and events', JSON.stringify(st.connector.scopes) === '["line:links:read"]' && st.connector.events.length === 2);
+}
+made = await connector('create', { input: { name: 'Plain', webhook_url: 'http://hooks.example.test/b' } });
 check('webhook address must be https', made.code === 'mofoline_invalid_webhook_url', JSON.stringify(made));
+{
+	const e = await events();
+	check('event table made with the first connector', e.ready === true && Array.isArray(e.rows), JSON.stringify(e).slice(0, 200));
+}
 
 // --- Lookups ----------------------------------------------------------------------------
 const member = await user();
 const memberLine = lineId();
-let r = await api(acctA, `/links/by-user/${member}`);
+let r = await api(key, `/links/by-user/${member}`);
 check('unbound account: 404 mofoline_not_found', r.status === 404 && r.json?.code === 'mofoline_not_found', JSON.stringify(r.json));
 await bind('link', { wp_user_id: member, line_user_id: memberLine });
-r = await api(acctA, `/links/by-user/${member}`);
-const keys = r.json ? Object.keys(r.json).sort().join(',') : '';
-check('by-user: 200 with only the ids, linked_at and schema_version', r.status === 200 && keys === 'line_user_id,linked_at,schema_version,wp_user_id', keys);
+r = await api(key, `/links/by-user/${member}`);
+const fields = r.json ? Object.keys(r.json).sort().join(',') : '';
+check('by-user: 200 with only the ids, linked_at and schema_version', r.status === 200 && fields === 'line_user_id,linked_at,schema_version,wp_user_id', fields);
 check('by-user: values', r.json?.wp_user_id === member && r.json?.line_user_id === memberLine && r.json?.schema_version === 1, JSON.stringify(r.json));
 check('linked_at is ISO 8601 UTC and recent', /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(r.json?.linked_at || '') && Math.abs(Date.parse(r.json.linked_at) - Date.now()) < 300000, r.json?.linked_at);
-r = await api(acctA, `/links/by-line/${memberLine}`);
+check('every answer is Cache-Control: no-store, private', /no-store/.test(r.cache) && /private/.test(r.cache), r.cache);
+r = await api(key, `/links/by-line/${memberLine}`);
 check('by-line: same answer', r.status === 200 && r.json?.wp_user_id === member, JSON.stringify(r.json));
-r = await api(acctA, '/links/by-line/not-a-line-id');
+r = await api(key, '/links/by-line/not-a-line-id');
 check('by-line: malformed id is 400', r.status === 400 && r.json?.code === 'mofoline_invalid_line_user_id', JSON.stringify(r.json));
-r = await api(acctA, `/links/by-line/${lineId()}`);
+r = await api(key, `/links/by-line/${lineId()}`);
 check('by-line: unknown id is 404', r.status === 404 && r.json?.code === 'mofoline_not_found');
 {
 	const old = await user();
 	const oldLine = lineId();
 	await bind('link', { wp_user_id: old, line_user_id: oldLine });
 	await bind('meta', { wp_user_id: old, key: '_mofoline_linked_at', value: '' });
-	r = await api(acctA, `/links/by-user/${old}`);
+	r = await api(key, `/links/by-user/${old}`);
 	check('a binding with no recorded time: linked_at is null', r.status === 200 && r.json?.linked_at === null, JSON.stringify(r.json));
 }
+r = await api(key, '/links/by-user/1', { xkey: true });
+check('X-Moksa-Key works as well as Bearer', r.status === 200 || r.status === 404, JSON.stringify(r.json));
+
+// --- Health -----------------------------------------------------------------------------
+r = await api(key, '/health');
+check('health: 200 with plugin version, connector and time', r.status === 200 && r.json?.ok === true && /^\d+\.\d+\.\d+$/.test(r.json.plugin_version) && r.json.api_version === 1 && r.json.connector?.id === cid && r.json.connector.enabled === true && JSON.stringify(r.json.connector.scopes) === '["line:links:read"]' && /Z$/.test(r.json.time), JSON.stringify(r.json));
 
 // --- The checks, in order ---------------------------------------------------------------
-r = await api(acctA, `/links/by-user/${member}`, { auth: 'none' });
-check('no credentials: 401', r.status === 401, JSON.stringify(r.json));
-r = await api(acctA, `/links/by-user/${member}`, { auth: 'bad' });
-check('wrong application password: 401', r.status === 401, JSON.stringify(r.json));
-r = await api(acctB, `/links/by-user/${member}`);
-check('account without a connector: 403 mofoline_connector_disabled', r.status === 403 && r.json?.code === 'mofoline_connector_disabled', JSON.stringify(r.json));
+r = await api(null, `/links/by-user/${member}`);
+check('no key: 401 mofoline_unauthorized, reason missing_credentials', r.status === 401 && r.json?.code === 'mofoline_unauthorized' && r.json?.data?.reason === 'missing_credentials' && /no-store/.test(r.cache), JSON.stringify(r.json));
+r = await api(key.slice(0, -1) + (key.endsWith('0') ? '1' : '0'), `/links/by-user/${member}`);
+check('wrong secret: 401 invalid_key, and the key is not echoed', r.status === 401 && r.json?.data?.reason === 'invalid_key' && !JSON.stringify(r.json).includes(key.slice(-20)), JSON.stringify(r.json));
+r = await api('mofoline_' + 'ab'.repeat(6) + '_' + '0'.repeat(64), `/links/by-user/${member}`);
+check('unknown key id: 401 invalid_key', r.status === 401 && r.json?.data?.reason === 'invalid_key');
+r = await api(null, `/links/by-user/${member}`, { headers: { Authorization: 'Bearer ' + key, 'X-Moksa-Key': 'mofoline_' + 'cd'.repeat(6) + '_' + '1'.repeat(64) } });
+check('the two headers disagree: 401 invalid_key', r.status === 401 && r.json?.data?.reason === 'invalid_key', JSON.stringify(r.json));
+r = await api(null, `/links/by-user/${member}`, { headers: { Authorization: 'Basic ' + Buffer.from('admin:x').toString('base64') } });
+check('an application password is not a key: 401', r.status === 401, JSON.stringify(r.json));
+r = await admin.rest('GET', `/mofoline/v1/links/by-user/${member}`);
+check('a signed-in browser session is not enough: 401', r.status === 401 && r.json?.code === 'mofoline_unauthorized', JSON.stringify(r.json));
+{
+	const res = await fetch(BASE + `/wp-json/mofoline/v1/links/by-user/${member}?api_key=${encodeURIComponent(key)}`);
+	check('a key in the query string is ignored: 401', res.status === 401);
+}
+{
+	const res = await fetch(BASE + '/wp-json/wp/v2/users/me', { headers: { Authorization: 'Bearer ' + key } });
+	check('the key signs nobody in elsewhere on the site', res.status === 401, String(res.status));
+}
 
 await connector('update', { id: cid, input: { enabled: false } });
-st = await connector('state', { id: cid });
-r = await api(acctA, `/links/by-user/${member}`);
+r = await api(key, `/links/by-user/${member}`);
 check('switched off: 403 mofoline_connector_disabled', r.status === 403 && r.json?.code === 'mofoline_connector_disabled', JSON.stringify(r.json));
-check('switched off: capability taken away', !st.caps.mofoline_links_read && st.connector.granted.length === 0, JSON.stringify(st.caps));
 await connector('update', { id: cid, input: { enabled: true } });
-st = await connector('state', { id: cid });
-check('switched on again: capability back', st.caps.mofoline_links_read === true);
-
 await connector('update', { id: cid, input: { scopes: [] } });
-r = await api(acctA, `/links/by-user/${member}`);
+r = await api(key, `/links/by-user/${member}`);
 check('scope not ticked: 403 mofoline_scope_denied', r.status === 403 && r.json?.code === 'mofoline_scope_denied', JSON.stringify(r.json));
+r = await api(key, '/health');
+check('health checks the scope too', r.status === 403);
 await connector('update', { id: cid, input: { scopes: ['line:links:read'] } });
-await bind('remove-cap', { wp_user_id: acctA.id, cap: 'mofoline_links_read' });
-r = await api(acctA, `/links/by-user/${member}`);
-check('ticked but the account lacks the capability: 403 mofoline_scope_denied', r.status === 403 && r.json?.code === 'mofoline_scope_denied', JSON.stringify(r.json));
-await connector('update', { id: cid, input: { name: 'ERP' } });
-st = await connector('state', { id: cid });
-check('saving the connector puts its own capability back', st.caps.mofoline_links_read === true);
 
-// --- Only an application password, only a narrow account ----------------------------
-r = await admin.rest('GET', `/mofoline/v1/links/by-user/${member}`);
-check('a signed-in browser session is not enough: 401', r.status === 401 && r.json?.code === 'rest_not_logged_in', JSON.stringify(r.json));
-await bind('set-role', { wp_user_id: acctA.id, role: 'editor' });
-r = await api(acctA, `/links/by-user/${member}`);
-check('account given a role afterwards: calls refused', r.status === 403 && r.json?.code === 'mofoline_connector_disabled', JSON.stringify(r.json));
-made = await connector('update', { id: cid, input: { name: 'ERP' } });
-check('switched on with that account: saving says why', made.code === 'mofoline_invalid_account', JSON.stringify(made));
-made = await connector('update', { id: cid, input: { enabled: false } });
-check('but it can always be switched off', made.enabled === false, JSON.stringify(made.code || ''));
-await bind('set-role', { wp_user_id: acctA.id, role: '' });
-await connector('update', { id: cid, input: { enabled: true } });
+await admin.rest('POST', '/g3/v1/set', { name: 'mofoline_g3_require_https', value: '1' });
+r = await api(key, `/links/by-user/${member}`);
+check('over plain http when HTTPS is required: 403 mofoline_https_required', r.status === 403 && r.json?.code === 'mofoline_https_required', JSON.stringify(r.json));
+await admin.rest('POST', '/g3/v1/set', { name: 'mofoline_g3_require_https', delete: true });
+
+// --- Guessing -------------------------------------------------------------------------
 {
-	const ed = await user('editor');
-	made = await connector('update', { id: cid, input: { user_id: ed } });
-	check('an account with a role cannot be chosen', made.code === 'mofoline_invalid_account', JSON.stringify(made));
+	// All inside one minute window: start at the top of a minute.
+	await new Promise((res) => setTimeout(res, (61 - new Date().getSeconds()) * 1000));
+	await clearFailures();
+	const seen = [];
+	let last = null;
+	for (let i = 0; i < 25 && last?.status !== 429; i++) {
+		last = await api('mofoline_' + 'ef'.repeat(6) + '_' + '2'.repeat(64), '/health');
+		seen.push(last.status);
+	}
+	check('repeated failures from one address: 401s, then 429 with Retry-After after about 20', seen.slice(0, 19).every((s) => s === 401) && last.status === 429 && seen.length >= 21 && last.json?.code === 'mofoline_rate_limited' && Number(last.retryAfter) >= 1, seen.join(','));
+	r = await api(key, `/links/by-user/${member}`);
+	check('a valid key from the same address still gets in', r.status === 200, JSON.stringify(r.json));
+	await clearFailures();
 }
-r = await api(acctA, `/links/by-user/${member}`);
-check('back to no role: calls work again', r.status === 200, JSON.stringify(r.json));
+
+// --- Key replacement --------------------------------------------------------------------
+{
+	const oldKey = key;
+	key = (await connector('issue-key', { id: cid, immediate: false })).key;
+	st = await connector('state', { id: cid });
+	const exp = st.connector.keys[0].expires - Date.now() / 1000;
+	check('normal replacement: two keys, the old one ends in 24 hours', st.connector.keys.length === 2 && exp > 86000 && exp <= 86401 && !st.connector.keys[1].expires, JSON.stringify(st.connector.keys.map((k) => k.expires)));
+	r = await api(oldKey, '/health');
+	const r2 = await api(key, '/health');
+	check('both keys work during the overlap', r.status === 200 && r2.status === 200);
+	made = await connector('issue-key', { id: cid, immediate: false });
+	check('a third key needs one revoked first', made.key?.code === 'mofoline_too_many_keys' || made.key?.errors?.mofoline_too_many_keys, JSON.stringify(made));
+	await connector('expire-keys', { id: cid });
+	r = await api(oldKey, '/health');
+	check('after the overlap the old key is 401 expired_key', r.status === 401 && r.json?.data?.reason === 'expired_key', JSON.stringify(r.json));
+	r = await api(key, '/health');
+	check('the new key still works', r.status === 200);
+	await connector('update', { id: cid, input: { name: 'ERP' } });
+	st = await connector('state', { id: cid });
+	check('an expired key is dropped on the next save', st.connector.keys.length === 1);
+	const before = key;
+	key = (await connector('issue-key', { id: cid, immediate: true })).key;
+	r = await api(before, '/health');
+	st = await connector('state', { id: cid });
+	check('replace now: the old key stops at once', r.status === 401 && st.connector.keys.length === 1, JSON.stringify(r.json));
+	const spare = (await connector('issue-key', { id: cid, immediate: false })).key;
+	st = await connector('state', { id: cid });
+	await connector('revoke-key', { id: cid, key_id: spare.split('_')[1] });
+	r = await api(spare, '/health');
+	check('a revoked key stops at once', r.status === 401, JSON.stringify(r.json));
+	r = await api(key, '/health');
+	check('the other key is untouched by the revoke', r.status === 200, JSON.stringify(r.json));
+	await clearFailures();
+}
 
 // --- Call log ---------------------------------------------------------------------------
 st = await connector('state', { id: cid });
-const templates = new Set(st.calls.map((c) => c[2]));
-check('calls logged with route templates, no ids', templates.has('/links/by-user/{wp_user_id}') && templates.has('/links/by-line/{line_user_id}') && !st.calls.some((c) => /\d{2,}|U[0-9a-f]{32}/.test(c[2])), [...templates].join(' '));
-check('refusals are logged with their code', st.calls.some((c) => c[3] === 403 && c[4] === 'mofoline_scope_denied') && st.calls.some((c) => c[3] === 403 && c[4] === 'mofoline_connector_disabled'));
-check('each entry is [time, method, template, status, code, ms]', st.calls.every((c) => c.length === 6 && typeof c[0] === 'number' && c[1] === 'GET' && typeof c[5] === 'number'));
-check('call log is not autoloaded', st.autoload.calls === null);
+{
+	const templates = new Set(st.calls.map((c) => c[2]));
+	check('calls logged with route templates, no ids', templates.has('/links/by-user/{wp_user_id}') && templates.has('/links/by-line/{line_user_id}') && templates.has('/health') && !st.calls.some((c) => /\d{2,}|U[0-9a-f]{32}/.test(c[2])), [...templates].join(' '));
+	check('refusals are logged with their code', st.calls.some((c) => c[3] === 403 && c[4] === 'mofoline_scope_denied') && st.calls.some((c) => c[3] === 403 && c[4] === 'mofoline_connector_disabled'));
+	check('each entry is [time, method, template, status, code, ms, key hint]', st.calls.every((c) => c.length === 7 && typeof c[0] === 'number' && c[1] === 'GET' && typeof c[5] === 'number' && /^[0-9a-f]{4}$/.test(c[6])), JSON.stringify(st.calls[0]));
+	check('401s are not logged against any connector', !st.calls.some((c) => c[3] === 401));
+	check('call log is not autoloaded; last used kept apart from the keys', st.autoload.calls === null && Object.keys(st.used).length >= 1 && !('last_used' in st.connector.keys[0]), JSON.stringify(st.used));
+}
 
 // --- Rate limit -------------------------------------------------------------------------
 {
 	// The real limit is 60 a minute; a slow local server cannot reach that,
 	// so the test lowers it through the filter and checks the mechanism.
 	await admin.rest('POST', '/g3/v1/set', { name: 'mofoline_g3_rate_limit', value: '5' });
+	// A fresh minute, so exactly five calls fit if each is counted once.
+	await new Promise((res) => setTimeout(res, (61 - new Date().getSeconds()) * 1000));
 	let ok = 0;
 	let limited = null;
 	for (let i = 0; i < 12 && !limited; i++) {
-		const x = await api(acctA, `/links/by-user/${member}`);
+		const x = await api(key, `/links/by-user/${member}`);
 		if (x.status === 429) limited = x;
 		else if (x.status === 200) ok++;
 	}
-	check('over the limit: 429 mofoline_rate_limited with Retry-After', limited && ok <= 5 && limited.json?.code === 'mofoline_rate_limited' && Number(limited.retryAfter) >= 1 && Number(limited.retryAfter) <= 60, JSON.stringify({ ok, retry: limited?.retryAfter }));
-	r = await api(acctB, `/links/by-user/${member}`);
-	check('a refused account is refused before the limit', r.status === 403);
+	check('over the limit: five calls, then 429 mofoline_rate_limited with Retry-After', limited && ok === 5 && limited.json?.code === 'mofoline_rate_limited' && Number(limited.retryAfter) >= 1 && Number(limited.retryAfter) <= 60, JSON.stringify({ ok, retry: limited?.retryAfter }));
 	st = await connector('state', { id: cid });
 	check('a rate-limited call is logged with its code', st.calls.some((c) => c[3] === 429 && c[4] === 'mofoline_rate_limited'));
-	await admin.rest('POST', '/g3/v1/set', { name: 'mofoline_g3_rate_limit', delete: true });
+	await admin.rest('POST', '/g3/v1/set', { name: 'mofoline_g3_rate_limit', value: '1000' });
+}
+
+// --- Full listing -----------------------------------------------------------------------
+{
+	const all = [];
+	let after = 0;
+	let page;
+	let first = null;
+	for (let i = 0; i < 50; i++) {
+		page = await api(key, `/links?after_user_id=${after}&per_page=2`);
+		if (page.status !== 200) break;
+		if (first === null) first = page.json;
+		all.push(...page.json.items);
+		after = page.json.next_after_user_id;
+		if (!page.json.has_more) break;
+	}
+	const ids = all.map((x) => x.wp_user_id);
+	check('links: pages of items in user id order, ending with has_more false', page.status === 200 && page.json.has_more === false && ids.length >= 2 && ids.every((v, i) => i === 0 || v > ids[i - 1]), JSON.stringify({ s: page.status, n: ids.length }));
+	check('links: each item is wp_user_id, line_user_id, linked_at', all.every((x) => Object.keys(x).sort().join(',') === 'line_user_id,linked_at,wp_user_id'), JSON.stringify(all[0]));
+	check('links: includes the member, with events_cursor a number', all.some((x) => x.wp_user_id === member && x.line_user_id === memberLine) && Number.isInteger(first.events_cursor), JSON.stringify(first.events_cursor));
+	r = await api(key, '/links?per_page=501');
+	check('links: per_page over 500 is a 400', r.status === 400, JSON.stringify(r.json?.code));
+}
+
+// --- Event log ------------------------------------------------------------------------
+{
+	const startCursor = (await api(key, '/links?per_page=1')).json.events_cursor;
+	const e1 = await user();
+	const e1Line = lineId();
+	await bind('link', { wp_user_id: e1, line_user_id: e1Line });
+	await events({ future: 2 });
+	r = await api(key, `/links/events?since_id=${startCursor}`);
+	check('events: an entry under 5 seconds old is held back', r.status === 200 && r.json.items.length === 0 && r.json.next_since_id === startCursor, JSON.stringify(r.json));
+	await events({ age: 10 });
+	r = await api(key, `/links/events?since_id=${startCursor}`);
+	const it = r.json?.items?.[0];
+	check('events: then handed out with id and the webhook envelope fields', r.status === 200 && r.json.items.length === 1 && Object.keys(it).sort().join(',') === 'api_version,data,event_id,id,occurred_at,site,type' && it.type === 'mofoline.link.created' && JSON.stringify(it.data) === JSON.stringify({ wp_user_id: e1, line_user_id: e1Line }) && it.id > startCursor && r.json.next_since_id === it.id, JSON.stringify(r.json));
+	await cron(true);
+	const sent = (await hooks({ reset: true })).map((x) => JSON.parse(x.body)).find((x) => x.data?.wp_user_id === e1);
+	check('events: same event id as the webhook', sent && sent.event_id === it.event_id, JSON.stringify(sent));
+	await bind('delete-user', { wp_user_id: e1 });
+	await events({ age: 10 });
+	r = await api(key, `/links/events?since_id=${it.id}`);
+	check('events: deleting a member records link.removed with account_deleted', r.json?.items?.[0]?.type === 'mofoline.link.removed' && r.json.items[0].data.reason === 'account_deleted', JSON.stringify(r.json));
+	r = await api(key, '/links/events');
+	check('events: no since_id starts from the oldest kept, never 410', r.status === 200 && r.json.items.length >= 2, JSON.stringify(r.json?.code));
+	r = await api(key, `/links/events?since_id=${startCursor}&limit=1`);
+	check('events: limit and has_more', r.status === 200 && r.json.items.length === 1 && r.json.has_more === true);
+	r = await api(key, '/links/events?since_id=99999999');
+	check('events: a cursor past the newest id is 410 mofoline_events_expired', r.status === 410 && r.json?.code === 'mofoline_events_expired', JSON.stringify(r.json));
+	await clearFailures();
+}
+
+// --- Event log: several at once, and pruning --------------------------------------------
+{
+	const before = (await events()).rows.length;
+	const people = await Promise.all([1, 2, 3, 4, 5, 6].map(() => user()));
+	await Promise.all(people.map((p) => bind('link', { wp_user_id: p, line_user_id: lineId() })));
+	const rows = (await events()).rows;
+	const ids = rows.map((x) => Number(x.id));
+	const evIds = new Set(rows.map((x) => x.event_id));
+	check('six bindings at once: six entries, ids and event ids all different', rows.length === before + 6 && new Set(ids).size === ids.length && evIds.size === rows.length, JSON.stringify({ before, after: rows.length }));
+	// Make all but the newest look 31 days old, then let pruning run.
+	await events({ age: 31 * 86400 });
+	await events({ prune: true });
+	await bind('link', { wp_user_id: await user(), line_user_id: lineId() });
+	const after = await events();
+	const maxBefore = Math.max(...ids);
+	check('entries over 30 days old are removed, the newest kept, pruned point recorded', after.rows.length >= 1 && after.rows.every((x) => Number(x.id) > maxBefore - 1) && after.pruned >= maxBefore - 1, JSON.stringify({ n: after.rows.length, pruned: after.pruned, maxBefore }));
+	r = await api(key, '/links/events?since_id=1');
+	check('a cursor behind the removed entries is 410', r.status === 410 && r.json?.code === 'mofoline_events_expired', JSON.stringify(r.json));
+	await bind('clear-cron');
+	await hooks({ reset: true });
 }
 
 // --- Webhook: created ------------------------------------------------------------------
-// Bindings made above queued their own events; start from an empty queue.
 await bind('clear-cron');
 await hooks({ reset: true, status: 200 });
 const y = await user();
@@ -236,7 +362,6 @@ check('removed: reason user', data.reason === 'user' && data.wp_user_id === y &&
 	await hooks({ reset: true });
 	await bind('erase', { wp_user_id: z });
 	data = await removedReason();
-	r = await api(acctA, `/links/by-user/${z}`);
 	check('removed: privacy erasure', data.reason === 'privacy_erasure', JSON.stringify(data));
 }
 
@@ -246,7 +371,7 @@ await connector('ping', { id: cid });
 await cron(true);
 jobs = await cron();
 st = await connector('state', { id: cid });
-let f = st.failures[0];
+const f = st.failures[0];
 check('500: retried, attempt 2 queued about a minute out', jobs.length === 1 && jobs[0].args[2] === 2 && Math.abs(jobs[0].time - Date.now() / 1000 - 60) < 15, JSON.stringify(jobs.map((j) => [j.args[2], j.time])));
 check('500: failure logged [time, event id, type, status, attempt, next]', f && f[2] === 'ping' && f[3] === 500 && f[4] === 1 && f[5] === jobs[0].time, JSON.stringify(f));
 {
@@ -339,8 +464,7 @@ await connector('update', { id: cid, input: { events: ['mofoline.link.created', 
 
 // --- A secret that cannot be decrypted is never used unsigned ---------------------
 {
-	const acctD = await H('account', { login: `g3id-${run}` });
-	const c3 = (await connector('create', { input: { name: 'Broken', user_id: acctD.id, webhook_url: 'https://hooks.example.test/d' } })).id;
+	const c3 = (await connector('create', { input: { name: 'Broken', webhook_url: 'https://hooks.example.test/d' } })).id;
 	await bind('corrupt-secret', { connector: c3 });
 	await hooks({ reset: true, status: 200 });
 	await connector('ping', { id: c3 });
@@ -384,19 +508,20 @@ await hooks({ reset: true });
 		`999999,${lineId()}`,
 		`${u3},nope`,
 	].join('\n');
+	const eventsBefore = (await events()).rows.length;
 	let out = await H('import', { csv });
-	const text = out.out.join('\n');
-	check('import dry run: counts', out.exit === 0 && /To link: 2/.test(text) && /Already linked the same way: 1/.test(text) && /Invalid, skipped: 2/.test(text) && /Conflicts, skipped: 1/.test(text), text);
-	r = await api(acctA, `/links/by-user/${u1}`);
+	const text = (out.out || []).join('\n');
+	check('import dry run: counts', out.exit === 0 && /To link: 2/.test(text) && /Already linked the same way: 1/.test(text) && /Invalid, skipped: 2/.test(text) && /Conflicts, skipped: 1/.test(text), text || JSON.stringify(out));
+	r = await api(key, `/links/by-user/${u1}`);
 	check('import dry run: nothing written', r.status === 404);
 	out = await H('import', { csv, yes: true });
-	check('import --yes: read back 2 of 2', out.exit === 0 && out.out.some((l) => /Expected 2, read back 2, mismatched 0/.test(l)), out.out.join(' | '));
-	r = await api(acctA, `/links/by-user/${u1}`);
+	check('import --yes: read back 2 of 2', out.exit === 0 && out.out.some((l) => /Expected 2, read back 2, mismatched 0/.test(l)), (out.out || []).join(' | '));
+	r = await api(key, `/links/by-user/${u1}`);
 	check('import: linked, with linked_at set to the import time', r.status === 200 && r.json.line_user_id === l1 && r.json.linked_at !== null);
-	r = await api(acctA, `/links/by-line/${memberLine}`);
+	r = await api(key, `/links/by-line/${memberLine}`);
 	check('import: the site\'s own binding wins over the list', r.json?.wp_user_id === member);
 	jobs = await cron();
-	check('import sends no events', jobs.length === 0, JSON.stringify(jobs.length));
+	check('import sends no events and writes none to the event log', jobs.length === 0 && (await events()).rows.length === eventsBefore, JSON.stringify(jobs.length));
 
 	const dup = await H('import', { csv: `${u3},${l1}\n` });
 	check('import: LINE id already bound elsewhere is a conflict', /Conflicts, skipped: 1/.test(dup.out.join('\n')), dup.out.join(' | '));
@@ -407,31 +532,21 @@ await hooks({ reset: true });
 	const ml = lineId();
 	await bind('meta', { wp_user_id: m1, key: 'g3_old_line_id', value: ml });
 	out = await H('import', { meta_key: 'g3_old_line_id', yes: true });
-	r = await api(acctA, `/links/by-user/${m1}`);
+	r = await api(key, `/links/by-user/${m1}`);
 	check('import from meta key', out.exit === 0 && r.json?.line_user_id === ml, out.out.join(' | '));
 	out = await H('import', {});
 	check('import: needs exactly one source', out.exit === 1);
 }
 
-// --- Account deleted, connector deleted --------------------------------------------
-{
-	const acctC = await H('account', { login: `g3ic-${run}` });
-	const c2 = (await connector('create', { input: { name: 'Temp', user_id: acctC.id } })).id;
-	await bind('delete-user', { wp_user_id: acctC.id });
-	st = await connector('state', { id: c2 });
-	check('integration account deleted: connector switched off, account cleared', st.connector.enabled === false && st.connector.user_id === 0, JSON.stringify(st.connector));
-	await connector('delete', { id: c2 });
-	st = await connector('state', { id: c2 });
-	check('connector deleted', st.connector === null);
-}
+// --- Connector deleted ------------------------------------------------------------------
 {
 	const before = await connector('state', { id: cid });
 	await connector('delete', { id: cid });
-	const after = await H('connector', { op: 'state', id: cid });
-	const caps = (await admin.rest('POST', '/g3/v1/integration/connector', { op: 'state', id: cid })).json;
-	check('deleting removes its capability and logs', before.caps.mofoline_links_read === true && after.connector === null && after.calls.length === 0 && after.failures.length === 0, JSON.stringify(caps.calls.length));
-	r = await api(acctA, `/links/by-user/${member}`);
+	const after = await connector('state', { id: cid });
+	check('deleting removes the connector, its keys, last-used times and logs', before.connector !== null && after.connector === null && after.calls.length === 0 && after.failures.length === 0 && Object.keys(after.used).length === 0);
+	r = await api(key, `/links/by-user/${member}`);
 	check('after the last connector is gone the routes are gone too', r.status === 404 && r.json?.code === 'rest_no_route', JSON.stringify(r.json));
 }
 
+await admin.rest('POST', '/g3/v1/set', { name: 'mofoline_g3_rate_limit', delete: true });
 process.exit(summary() ? 1 : 0);

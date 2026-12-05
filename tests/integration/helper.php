@@ -32,6 +32,14 @@ add_filter(
 	}
 );
 
+// The local server is plain http; the test switches the HTTPS rule on to see it refuse.
+add_filter(
+	'mofoline_api_require_https',
+	function () {
+		return (bool) get_option( 'mofoline_g3_require_https', false );
+	}
+);
+
 add_filter( 'wp_is_application_passwords_available', '__return_true' );
 add_filter( 'wp_is_application_passwords_available_for_user', '__return_true' );
 
@@ -136,16 +144,68 @@ add_action(
 					if ( 'rotate' === $op ) {
 						return array( 'secret' => \Mofoline\Integration\Connectors::rotate_secret( (string) $r['id'], (bool) $r['immediate'] ) );
 					}
+					if ( 'issue-key' === $op ) {
+						return array( 'key' => \Mofoline\Integration\Connectors::issue_key( (string) $r['id'], (bool) $r['immediate'] ) );
+					}
+					if ( 'revoke-key' === $op ) {
+						return array( 'ok' => \Mofoline\Integration\Connectors::revoke_key( (string) $r['id'], (string) $r['key_id'] ) );
+					}
+					if ( 'expire-keys' === $op ) {
+						// Move every replaced key's end into the past, as if a day went by.
+						$all = get_option( 'mofoline_connectors' );
+						foreach ( $all[ (string) $r['id'] ]['keys'] as $i => $key ) {
+							if ( ! empty( $key['expires'] ) ) {
+								$all[ (string) $r['id'] ]['keys'][ $i ]['expires'] = time() - 1;
+							}
+						}
+						update_option( 'mofoline_connectors', $all, false );
+						\Mofoline\Integration\Connectors::flush_cache();
+						return array( 'ok' => true );
+					}
+					if ( 'clear-auth-failures' === $op ) {
+						$ip    = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : '';
+						$key   = \Mofoline\Integration\Gate::failures_key();
+						$tally = get_transient( $key );
+						$was   = is_array( $tally ) ? ( $tally[ \Mofoline\Integration\Gate::address_bucket() ] ?? false ) : false;
+						if ( ! $r['peek'] ) {
+							delete_transient( $key );
+						}
+						return array(
+							'ip'    => $ip,
+							'count' => $was,
+						);
+					}
+					if ( 'events' === $op ) {
+						global $wpdb;
+						$table = $wpdb->prefix . 'mofoline_link_events';
+						if ( $r['age'] ) {
+							// Make every entry old enough to be handed out without waiting.
+							$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET occurred_at = DATE_SUB(occurred_at, INTERVAL %d SECOND)", (int) $r['age'] ) );
+						}
+						if ( $r['future'] ) {
+							// Make every entry look just written, however slow this server is.
+							$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET occurred_at = %s", gmdate( 'Y-m-d H:i:s', time() + (int) $r['future'] ) ) );
+						}
+						if ( $r['prune'] ) {
+							delete_transient( 'mofoline_link_events_pruning' );
+						}
+						return array(
+							'rows'   => $wpdb->get_results( "SELECT * FROM {$table} ORDER BY id" ),
+							'pruned' => (int) get_option( 'mofoline_link_events_pruned', 0 ),
+							'ready'  => (bool) get_option( 'mofoline_link_events_ready' ),
+						);
+					}
 					if ( 'ping' === $op ) {
 						return array( 'event_id' => \Mofoline\Integration\Webhooks::ping( (string) $r['id'] ) );
 					}
 					if ( 'state' === $op ) {
-						$id   = (string) $r['id'];
-						$c    = \Mofoline\Integration\Connectors::get( $id );
-						$user = $c && $c['user_id'] ? get_userdata( (int) $c['user_id'] ) : null;
+						$id = (string) $r['id'];
+						\Mofoline\Integration\Connectors::flush_cache();
+						$c = \Mofoline\Integration\Connectors::get( $id );
 						return array(
 							'connector' => $c,
-							'caps'      => $user ? $user->caps : array(),
+							'used'      => get_option( 'mofoline_api_key_used_' . $id, array() ),
+							'salt_set'  => '' !== (string) get_option( 'mofoline_api_key_salt', '' ),
 							'calls'     => \Mofoline\Integration\CallLog::calls( $id ),
 							'failures'  => \Mofoline\Integration\CallLog::failures( $id ),
 							'pending'   => \Mofoline\Integration\Webhooks::pending( $id ),

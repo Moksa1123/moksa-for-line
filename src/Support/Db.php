@@ -33,6 +33,8 @@
  *   flow_sessions    a LINE user's place in a running flow
  *   flow_submissions finished flow answers
  *   payments         LINE Pay reservations and their outcome
+ *   link_events      binding changes for connectors to read back (only on
+ *                    sites with a connector; last 1000 or 30 days)
  *
  * @package Mofoline
  */

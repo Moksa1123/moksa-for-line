@@ -691,12 +691,6 @@ class LoginModule {
 	 * @param WP_User $user The user.
 	 */
 	private static function login_blocked( WP_User $user ): bool {
-		// A connector's account is for an outside system's application
-		// password only; nobody signs in to it through LINE.
-		if ( null !== \Mofoline\Integration\Connectors::for_user( $user->ID ) ) {
-			return true;
-		}
-
 		$disabled = array_map( 'strval', (array) Options::get( 'login_disabled_roles' ) );
 
 		return array() !== array_intersect( $disabled, (array) $user->roles );

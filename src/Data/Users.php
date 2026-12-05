@@ -134,6 +134,29 @@ class Users {
 	 */
 	public static function link( string $line_user_id, int $wp_user_id ): void {
 		$previous = (string) get_user_meta( $wp_user_id, self::META_KEY, true );
+		$record   = self::by_line_id( $line_user_id );
+		$other    = $record ? (int) $record->wp_user_id : 0;
+
+		// The LINE account moves away from another WordPress account: that
+		// account is no longer bound, and is told so.
+		if ( $other > 0 && $other !== $wp_user_id ) {
+			delete_user_meta( $other, self::META_KEY );
+			delete_user_meta( $other, self::LINKED_AT_KEY );
+			self::fire_unlinked( $other, $line_user_id, self::REASON_USER );
+		}
+
+		// One account, one binding: any other LINE record still pointing at
+		// this account lets go, so lookups never find the old one.
+		$table = self::table();
+		Db::query(
+			Db::prepare(
+				'UPDATE %i SET wp_user_id = 0, updated_at = %s WHERE wp_user_id = %d AND line_user_id <> %s',
+				$table,
+				current_time( 'mysql', true ),
+				$wp_user_id,
+				$line_user_id
+			)
+		);
 
 		self::upsert( $line_user_id, array( 'wp_user_id' => $wp_user_id ) );
 		update_user_meta( $wp_user_id, self::META_KEY, $line_user_id );
@@ -346,6 +369,33 @@ class Users {
 		return array(
 			'rows'  => (array) $rows,
 			'total' => $total,
+		);
+	}
+
+	/**
+	 * Bound accounts in WordPress user id order, after a given id: one row
+	 * per account (the newest binding, as by_wp_id() picks), for a full
+	 * listing a connector pages through.
+	 *
+	 * @param int $after_user_id List accounts with a higher id than this.
+	 * @param int $limit         How many at most.
+	 * @return object[] Rows with wp_user_id and line_user_id.
+	 */
+	public static function linked_after( int $after_user_id, int $limit ): array {
+		$table = self::table();
+
+		return (array) Db::get_results(
+			Db::prepare(
+				'SELECT u.wp_user_id, u.line_user_id FROM %i u
+				 WHERE u.wp_user_id > %d
+				   AND u.id = ( SELECT MAX(d.id) FROM %i d WHERE d.wp_user_id = u.wp_user_id )
+				 ORDER BY u.wp_user_id ASC
+				 LIMIT %d',
+				$table,
+				max( 0, $after_user_id ),
+				$table,
+				max( 1, $limit )
+			)
 		);
 	}
 

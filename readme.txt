@@ -79,6 +79,10 @@ Deactivate and delete the older plugin once you have confirmed this one works. L
 
 One thing. The webhook keeps answering at the old address, so messages keep arriving. The LINE Login callback address is new: copy the Callback URL from **LINE > Settings** into your LINE Login channel in the Developers Console (add it alongside the old one). Everything else -- settings, LINE users, account links, reply rules -- is imported for you.
 
+= How does an outside system such as an ERP read LINE bindings? =
+
+Add it under **LINE > Connectors**. The screen shows an API key once; the outside system sends it as `Authorization: Bearer <key>` (or in an `X-Moksa-Key` header if your host drops the Authorization header) on calls to `/wp-json/mofoline/v1/links/...` and `/health`, over HTTPS only. The key opens these endpoints and nothing else, and no WordPress account is needed. Only a hash of the key is stored. Each connector can have two keys at once, so a replacement can overlap the old key for a day. If your site sits behind a proxy that ends HTTPS, make sure WordPress sees the request as HTTPS. Nothing is reachable until you add a connector.
+
 == External services ==
 
 This plugin connects your site to the LINE platform, which is operated by LY Corporation. It cannot work without doing so. Each service below is listed with what is sent, and when.

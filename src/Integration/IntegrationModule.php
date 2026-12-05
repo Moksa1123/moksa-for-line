@@ -19,18 +19,6 @@ class IntegrationModule {
 		add_action( 'mofoline_user_linked', array( Webhooks::class, 'on_linked' ), 10, 2 );
 		add_action( 'mofoline_user_unlinked', array( Webhooks::class, 'on_unlinked' ), 10, 3 );
 		add_action( Webhooks::CRON_HOOK, array( Webhooks::class, 'deliver' ), 10, 3 );
-		add_action( 'deleted_user', array( Connectors::class, 'on_user_deleted' ) );
-		add_action(
-			'remove_user_from_blog',
-			static function ( $user_id, $blog_id ) {
-				// The connectors belong to this site; another site's removal is not ours.
-				if ( (int) $blog_id === get_current_blog_id() ) {
-					Connectors::on_user_deleted( $user_id );
-				}
-			},
-			10,
-			2
-		);
 
 		if ( Connectors::exists_any() ) {
 			add_action( 'rest_api_init', array( new LinksController(), 'register_routes' ) );

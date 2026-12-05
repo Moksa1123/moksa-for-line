@@ -316,6 +316,8 @@ final class Privacy {
 			}
 		}
 
+		$result['items_removed'] = \Mofoline\Integration\EventLog::forget( $line_ids ) > 0 || $result['items_removed'];
+
 		/**
 		 * Fires after this plugin erased a person's data, so the member card
 		 * index and anything else keyed on the LINE id can follow.

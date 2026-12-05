@@ -25,7 +25,8 @@ class CallLog {
 	const FAILURES_KEEP = 50;
 
 	/**
-	 * Record a call: [time, method, route template, HTTP status, error code, milliseconds].
+	 * Record a call: [time, method, route template, HTTP status, error code,
+	 * milliseconds, last four characters of the key used].
 	 *
 	 * @param string $id       Connector id.
 	 * @param string $method   HTTP method.
@@ -33,9 +34,10 @@ class CallLog {
 	 * @param int    $status   HTTP status.
 	 * @param string $code     Error code, or '' on success.
 	 * @param int    $ms       Time taken.
+	 * @param string $hint     Last four characters of the key.
 	 */
-	public static function call( string $id, string $method, string $template, int $status, string $code, int $ms ): void {
-		self::append( self::CALLS_PREFIX . $id, array( time(), $method, $template, $status, $code, $ms ), self::CALLS_KEEP );
+	public static function call( string $id, string $method, string $template, int $status, string $code, int $ms, string $hint = '' ): void {
+		self::append( self::CALLS_PREFIX . $id, array( time(), $method, $template, $status, $code, $ms, $hint ), self::CALLS_KEEP );
 	}
 
 	/**

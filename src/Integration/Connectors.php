@@ -2,16 +2,17 @@
 /**
  * Connectors: the outside systems a site lets in.
  *
- * Each connector is bound to one WordPress account, which calls in with an
- * application password. What the account may do is a list of scopes; each
- * scope is a capability this plugin adds to that account directly, so a role
- * change in the user editor never drops it. Only capabilities this plugin
- * added are recorded in `granted`, and only those are ever taken away.
+ * Each connector calls in with an API key this plugin issues. Only a keyed
+ * hash of the key's secret part is kept, with its last four characters for
+ * the screen; the key itself is shown once, when it is made. A connector has
+ * at most two keys at a time, so a replacement can overlap the old one while
+ * the outside system switches over. What a connector may do is its list of
+ * scopes; no WordPress account is involved.
  *
  * A connector may also receive events at a webhook URL, signed with a secret
- * kept encrypted here and shown to the site owner once.
+ * kept encrypted here (it is needed in full to sign) and shown once.
  *
- * Everything lives in two options that are not autoloaded; there is no table.
+ * Everything lives in options that are not autoloaded; there is no table.
  *
  * @package Mofoline
  */
@@ -20,19 +21,18 @@ namespace Mofoline\Integration;
 
 use Mofoline\Support\Crypto;
 use WP_Error;
-use WP_User;
 
 defined( 'ABSPATH' ) || exit;
 
 class Connectors {
 
-	const OPTION     = 'mofoline_connectors';
-	const SEQ_OPTION = 'mofoline_connectors_seq';
+	const OPTION      = 'mofoline_connectors';
+	const SEQ_OPTION  = 'mofoline_connectors_seq';
+	const SALT_OPTION = 'mofoline_api_key_salt';
+	const USED_PREFIX = 'mofoline_api_key_used_';
 
-	/** Scope => capability. Names never change once released; new ones may be added. */
-	const SCOPES = array(
-		'line:links:read' => 'mofoline_links_read',
-	);
+	/** Scopes a connector may be given. Names never change once released; new ones may be added. */
+	const SCOPES = array( 'line:links:read' );
 
 	/** Scopes ticked on a new connector. */
 	const DEFAULT_SCOPES = array( 'line:links:read' );
@@ -40,10 +40,16 @@ class Connectors {
 	/** Events a connector may subscribe to. `ping` is only ever sent on request. */
 	const EVENTS = array( 'mofoline.link.created', 'mofoline.link.removed' );
 
-	/** How long a replaced secret keeps signing, in hours: default and bounds. */
+	/** How long a replaced signing secret keeps signing, in hours: default and bounds. */
 	const PREVIOUS_HOURS_DEFAULT = 24;
 	const PREVIOUS_HOURS_MIN     = 1;
 	const PREVIOUS_HOURS_MAX     = 168;
+
+	/** API keys: prefix, how many may be valid at once, and how long a replaced one lasts. */
+	const KEY_PREFIX     = 'mofoline';
+	const KEYS_MAX       = 2;
+	const KEY_GRACE      = DAY_IN_SECONDS;
+	const KEY_TOUCH_SECS = 60;
 
 	/** @var array<string,array>|null */
 	private static $cache = null;
@@ -77,30 +83,11 @@ class Connectors {
 	}
 
 	/**
-	 * The connector an account is bound to.
+	 * Add a connector with its first API key and its signing secret. Both
+	 * come back in plain text under `key_plain` and `secret_plain` -- the
+	 * only time either is available.
 	 *
-	 * @param int $user_id WordPress user id.
-	 * @return array|null
-	 */
-	public static function for_user( int $user_id ) {
-		if ( $user_id <= 0 ) {
-			return null;
-		}
-
-		foreach ( self::all() as $connector ) {
-			if ( (int) $connector['user_id'] === $user_id ) {
-				return $connector;
-			}
-		}
-
-		return null;
-	}
-
-	/**
-	 * Add a connector. Returns the new connector, with its secret in plain
-	 * text under `secret_plain` -- the only time it is ever available.
-	 *
-	 * @param array $input name, enabled, user_id, scopes, webhook_url, events, previous_hours.
+	 * @param array $input name, enabled, scopes, webhook_url, events, previous_hours.
 	 * @return array|WP_Error
 	 */
 	public static function create( array $input ) {
@@ -108,28 +95,16 @@ class Connectors {
 			return new WP_Error( 'mofoline_no_crypto', __( 'This server cannot encrypt the signing secret (the OpenSSL extension is missing), so a connector cannot be added. Ask your host to enable OpenSSL.', 'moksa-for-line' ) );
 		}
 
-		// Claim the number before anything else, so two people adding a
-		// connector at once never get the same id.
-		$seq = max( 1, (int) get_option( self::SEQ_OPTION, 1 ) );
-
-		while ( null !== self::get( 'c' . $seq ) ) {
-			++$seq;
-		}
-
-		update_option( self::SEQ_OPTION, $seq + 1, false );
-		$id = 'c' . $seq;
-
 		$now       = time();
 		$connector = array(
-			'id'               => $id,
+			'id'               => '',
 			'name'             => '',
 			'enabled'          => true,
-			'user_id'          => 0,
 			'scopes'           => self::DEFAULT_SCOPES,
-			'granted'          => array(),
 			'created'          => $now,
 			'updated'          => $now,
 			'source'           => 'manual',
+			'keys'             => array(),
 			'webhook_url'      => '',
 			'events'           => self::EVENTS,
 			'secret'           => '',
@@ -145,13 +120,28 @@ class Connectors {
 			return $connector;
 		}
 
-		$plain                     = self::new_secret();
+		// Claim the number before anything else, so two people adding a
+		// connector at once never get the same id.
+		$seq = max( 1, (int) get_option( self::SEQ_OPTION, 1 ) );
+
+		while ( null !== self::get( 'c' . $seq ) ) {
+			++$seq;
+		}
+
+		update_option( self::SEQ_OPTION, $seq + 1, false );
+		$connector['id'] = 'c' . $seq;
+
+		$plain                     = self::random_hex( 32 );
 		$connector['secret']       = Crypto::encrypt( $plain );
 		$connector['secret_last4'] = substr( $plain, -4 );
 
-		$connector = self::sync_caps( null, $connector );
-		self::put( $connector );
+		$made              = self::make_key();
+		$connector['keys'] = array( $made['record'] );
 
+		self::put( $connector );
+		EventLog::install();
+
+		$connector['key_plain']    = $made['plain'];
 		$connector['secret_plain'] = $plain;
 
 		return $connector;
@@ -168,7 +158,7 @@ class Connectors {
 		$before = self::get( $id );
 
 		if ( null === $before ) {
-			return new WP_Error( 'mofoline_not_found', __( 'That connector no longer exists.', 'moksa-for-line' ) );
+			return self::missing();
 		}
 
 		$after = self::apply_input( $before, $input );
@@ -177,7 +167,6 @@ class Connectors {
 			return $after;
 		}
 
-		$after            = self::sync_caps( $before, $after );
 		$after['updated'] = time();
 		self::put( $after );
 
@@ -185,26 +174,229 @@ class Connectors {
 	}
 
 	/**
-	 * Remove a connector, the capabilities it added and its logs.
+	 * Remove a connector, its keys and its logs.
 	 *
 	 * @param string $id Connector id.
 	 */
 	public static function delete( string $id ): void {
-		$before = self::get( $id );
-
-		if ( null === $before ) {
+		if ( null === self::get( $id ) ) {
 			return;
 		}
-
-		self::sync_caps( $before, null );
 
 		$all = self::all();
 		unset( $all[ $id ] );
 		self::write( $all );
 
+		delete_option( self::USED_PREFIX . $id );
 		CallLog::forget( $id );
 		Webhooks::forget( $id );
 	}
+
+	// --- API keys ---------------------------------------------------------------
+
+	/**
+	 * Issue a new API key. Normally the keys already there stay valid for
+	 * one more day, so the outside system can switch over without a gap;
+	 * `$immediate` drops them at once, for a key that leaked. With two keys
+	 * already valid, one must be revoked first, unless both are dropped.
+	 *
+	 * @param string $id        Connector id.
+	 * @param bool   $immediate Drop the keys already there now.
+	 * @return string|WP_Error The new key in plain text.
+	 */
+	public static function issue_key( string $id, bool $immediate = false ) {
+		$connector = self::get( $id );
+
+		if ( null === $connector ) {
+			return self::missing();
+		}
+
+		$keys = self::live_keys( $connector );
+
+		if ( $immediate ) {
+			$keys = array();
+		} else {
+			if ( count( $keys ) >= self::KEYS_MAX ) {
+				return new WP_Error( 'mofoline_too_many_keys', __( 'This connector already has two keys. Revoke one before making another.', 'moksa-for-line' ) );
+			}
+
+			$until = time() + self::KEY_GRACE;
+
+			foreach ( $keys as $i => $key ) {
+				if ( empty( $key['expires'] ) || (int) $key['expires'] > $until ) {
+					$keys[ $i ]['expires'] = $until;
+				}
+			}
+		}
+
+		$made                 = self::make_key();
+		$keys[]               = $made['record'];
+		$connector['keys']    = array_values( $keys );
+		$connector['updated'] = time();
+		self::put( $connector );
+
+		return $made['plain'];
+	}
+
+	/**
+	 * Revoke one API key at once.
+	 *
+	 * @param string $id     Connector id.
+	 * @param string $key_id Key id.
+	 * @return true|WP_Error
+	 */
+	public static function revoke_key( string $id, string $key_id ) {
+		$connector = self::get( $id );
+
+		if ( null === $connector ) {
+			return self::missing();
+		}
+
+		$keys = array_values(
+			array_filter(
+				self::live_keys( $connector ),
+				static function ( array $key ) use ( $key_id ): bool {
+					return ! hash_equals( (string) $key['key_id'], $key_id );
+				}
+			)
+		);
+
+		$connector['keys']    = $keys;
+		$connector['updated'] = time();
+		self::put( $connector );
+
+		return true;
+	}
+
+	/**
+	 * Keys that are still valid.
+	 *
+	 * @param array $connector Connector.
+	 * @return array[]
+	 */
+	public static function live_keys( array $connector ): array {
+		$now = time();
+
+		return array_values(
+			array_filter(
+				(array) ( $connector['keys'] ?? array() ),
+				static function ( $key ) use ( $now ): bool {
+					return is_array( $key ) && ( empty( $key['expires'] ) || (int) $key['expires'] > $now );
+				}
+			)
+		);
+	}
+
+	/**
+	 * Check a presented API key. The same work is done whether or not the
+	 * key id exists, so the time taken does not tell which ids are real.
+	 *
+	 * @param string $presented The key as sent.
+	 * @return array{ok:bool,reason:string,connector?:array,key?:array}
+	 */
+	public static function verify_key( string $presented ): array {
+		$parsed = self::parse_key( $presented );
+		$salt   = (string) get_option( self::SALT_OPTION, '' );
+		$found  = null;
+
+		if ( null !== $parsed ) {
+			foreach ( self::all() as $connector ) {
+				foreach ( (array) ( $connector['keys'] ?? array() ) as $key ) {
+					if ( is_array( $key ) && hash_equals( (string) $key['key_id'], $parsed['key_id'] ) ) {
+						$found = array(
+							'connector' => $connector,
+							'key'       => $key,
+						);
+					}
+				}
+			}
+		}
+
+		$expected = null !== $found ? (string) $found['key']['key_hash'] : str_repeat( '0', 64 );
+		$actual   = hash_hmac( 'sha256', null !== $parsed ? $parsed['secret'] : $presented, '' !== $salt ? $salt : 'none' );
+
+		if ( null === $found || '' === $salt || ! hash_equals( $expected, $actual ) ) {
+			return array(
+				'ok'     => false,
+				'reason' => 'invalid_key',
+			);
+		}
+
+		if ( ! empty( $found['key']['expires'] ) && (int) $found['key']['expires'] <= time() ) {
+			return array(
+				'ok'     => false,
+				'reason' => 'expired_key',
+			);
+		}
+
+		return array(
+			'ok'        => true,
+			'reason'    => '',
+			'connector' => $found['connector'],
+			'key'       => $found['key'],
+		);
+	}
+
+	/**
+	 * Record when a key was last used, at most once a minute, in an option
+	 * per connector: a call never rewrites the connectors themselves, so it
+	 * cannot write back a key that was revoked a moment earlier.
+	 *
+	 * @param string $id     Connector id.
+	 * @param string $key_id Key id.
+	 */
+	public static function touch_key( string $id, string $key_id ): void {
+		$used = self::used( $id );
+		$now  = time();
+
+		if ( $now - (int) ( $used[ $key_id ] ?? 0 ) < self::KEY_TOUCH_SECS ) {
+			return;
+		}
+
+		$used[ $key_id ] = $now;
+		update_option( self::USED_PREFIX . $id, $used, false );
+	}
+
+	/**
+	 * When a key was last used, or 0.
+	 *
+	 * @param string $id     Connector id.
+	 * @param string $key_id Key id.
+	 */
+	public static function key_last_used( string $id, string $key_id ): int {
+		return (int) ( self::used( $id )[ $key_id ] ?? 0 );
+	}
+
+	/**
+	 * @param string $id Connector id.
+	 * @return array<string,int>
+	 */
+	private static function used( string $id ): array {
+		$used = get_option( self::USED_PREFIX . $id, array() );
+
+		return is_array( $used ) ? $used : array();
+	}
+
+	/**
+	 * Forget last-used times of a connector's keys that no longer exist.
+	 *
+	 * @param array $connector Connector as stored.
+	 */
+	private static function prune_used( array $connector ): void {
+		$used = self::used( (string) $connector['id'] );
+
+		if ( array() === $used ) {
+			return;
+		}
+
+		$kept = array_intersect_key( $used, array_flip( wp_list_pluck( (array) $connector['keys'], 'key_id' ) ) );
+
+		if ( count( $kept ) !== count( $used ) ) {
+			update_option( self::USED_PREFIX . $connector['id'], $kept, false );
+		}
+	}
+
+	// --- Signing secret -----------------------------------------------------------
 
 	/**
 	 * Issue a new signing secret. Normally the old one keeps signing until
@@ -219,14 +411,14 @@ class Connectors {
 		$connector = self::get( $id );
 
 		if ( null === $connector ) {
-			return new WP_Error( 'mofoline_not_found', __( 'That connector no longer exists.', 'moksa-for-line' ) );
+			return self::missing();
 		}
 
 		if ( ! Crypto::available() ) {
 			return new WP_Error( 'mofoline_no_crypto', __( 'This server cannot encrypt the signing secret (the OpenSSL extension is missing), so a connector cannot be added. Ask your host to enable OpenSSL.', 'moksa-for-line' ) );
 		}
 
-		$plain = self::new_secret();
+		$plain = self::random_hex( 32 );
 
 		if ( $immediate ) {
 			$connector['previous_secret']  = '';
@@ -270,61 +462,6 @@ class Connectors {
 		return $secrets;
 	}
 
-	/**
-	 * When an integration account is deleted, its connector stops and waits
-	 * for a new account to be chosen.
-	 *
-	 * @param int $user_id Deleted user.
-	 */
-	public static function on_user_deleted( $user_id ): void {
-		$connector = self::for_user( (int) $user_id );
-
-		if ( null === $connector ) {
-			return;
-		}
-
-		$connector['enabled'] = false;
-		$connector['user_id'] = 0;
-		$connector['granted'] = array();
-		$connector['updated'] = time();
-		self::put( $connector );
-	}
-
-	/**
-	 * Whether an account may serve a connector: everything it can do comes
-	 * from integration capabilities -- this plugin's, or the points plugin's
-	 * API ones when one outside system uses the same account for both -- so
-	 * a leaked application password opens nothing else, not even wp-admin.
-	 * Checked when the account is chosen and again on every call, in case
-	 * someone gave the account more afterwards.
-	 *
-	 * @param int $user_id WordPress user id.
-	 */
-	public static function account_allowed( int $user_id ): bool {
-		$user = get_userdata( $user_id );
-
-		if ( ! $user instanceof WP_User || is_super_admin( $user_id ) ) {
-			return false;
-		}
-
-		foreach ( array_keys( array_filter( (array) $user->allcaps ) ) as $cap ) {
-			if ( 0 !== strpos( (string) $cap, 'mofoline_' ) && 0 !== strpos( (string) $cap, 'moksafopoi_' ) ) {
-				return false;
-			}
-		}
-
-		return true;
-	}
-
-	/**
-	 * Take away every capability any connector added. Used on uninstall.
-	 */
-	public static function revoke_all(): void {
-		foreach ( self::all() as $connector ) {
-			self::sync_caps( $connector, null );
-		}
-	}
-
 	// --- Internals --------------------------------------------------------------
 
 	/**
@@ -349,22 +486,8 @@ class Connectors {
 			$connector['enabled'] = (bool) $input['enabled'];
 		}
 
-		$account_changed = false;
-
-		if ( array_key_exists( 'user_id', $input ) && (int) $input['user_id'] !== (int) $connector['user_id'] ) {
-			$user_id = (int) $input['user_id'];
-			$taken   = $user_id > 0 ? self::for_user( $user_id ) : null;
-
-			if ( null !== $taken && $taken['id'] !== $connector['id'] ) {
-				return new WP_Error( 'mofoline_account_taken', __( 'That account is already used by another connector. Each connector needs its own account.', 'moksa-for-line' ) );
-			}
-
-			$connector['user_id'] = $user_id;
-			$account_changed      = true;
-		}
-
 		if ( array_key_exists( 'scopes', $input ) ) {
-			$connector['scopes'] = array_values( array_intersect( array_keys( self::SCOPES ), array_map( 'strval', (array) $input['scopes'] ) ) );
+			$connector['scopes'] = array_values( array_intersect( self::SCOPES, array_map( 'strval', (array) $input['scopes'] ) ) );
 		}
 
 		if ( array_key_exists( 'events', $input ) ) {
@@ -389,115 +512,85 @@ class Connectors {
 			$connector['previous_hours'] = min( self::PREVIOUS_HOURS_MAX, max( self::PREVIOUS_HOURS_MIN, (int) $input['previous_hours'] ) );
 		}
 
-		// A switched-off connector can always be saved, so it can be turned
-		// off or renamed even after its account was deleted or given more
-		// rights. Switching on, or choosing a new account, needs a usable one.
-		$user_id = (int) $connector['user_id'];
-
-		if ( $connector['enabled'] && $user_id <= 0 ) {
-			return new WP_Error( 'mofoline_invalid_account', __( 'Choose the account this connector signs in with.', 'moksa-for-line' ) );
-		}
-
-		if ( $user_id > 0 && ( $connector['enabled'] || $account_changed ) && ! self::account_allowed( $user_id ) ) {
-			return new WP_Error( 'mofoline_invalid_account', __( 'Choose an account with no role that cannot manage the site. Create a separate account for each connector.', 'moksa-for-line' ) );
-		}
-
 		return $connector;
 	}
 
 	/**
-	 * Bring the accounts' capabilities in line with a change. A capability
-	 * the account already had from elsewhere is left alone and not recorded,
-	 * so it is never taken away either.
+	 * A new key: its plain text, and the record kept for it.
 	 *
-	 * @param array|null $before Connector before the change, or null when new.
-	 * @param array|null $after  Connector after the change, or null when deleted.
-	 * @return array|null `$after` with `granted` updated.
+	 * @return array{plain:string,record:array}
 	 */
-	private static function sync_caps( $before, $after ) {
-		$old_user = $before ? (int) $before['user_id'] : 0;
-		$granted  = $before ? (array) $before['granted'] : array();
-		$new_user = $after ? (int) $after['user_id'] : 0;
-		$wanted   = array();
+	private static function make_key(): array {
+		$key_id = self::random_hex( 6 );
+		$secret = self::random_hex( 32 );
 
-		if ( $after && $after['enabled'] && $new_user > 0 ) {
-			foreach ( (array) $after['scopes'] as $scope ) {
-				if ( isset( self::SCOPES[ $scope ] ) ) {
-					$wanted[] = self::SCOPES[ $scope ];
-				}
-			}
-		}
-
-		// A different account: everything goes from the old one first.
-		if ( $old_user > 0 && $old_user !== $new_user ) {
-			self::remove_caps( $old_user, $granted );
-			$granted = array();
-		}
-
-		if ( $new_user > 0 ) {
-			self::remove_caps( $new_user, array_diff( $granted, $wanted ) );
-
-			$user = get_userdata( $new_user );
-			$keep = array();
-
-			foreach ( $wanted as $cap ) {
-				if ( ! $user instanceof WP_User ) {
-					break;
-				}
-
-				// Ours already: put it back if something removed it.
-				if ( in_array( $cap, $granted, true ) ) {
-					if ( empty( $user->caps[ $cap ] ) ) {
-						$user->add_cap( $cap );
-					}
-					$keep[] = $cap;
-				} elseif ( ! $user->has_cap( $cap ) ) {
-					$user->add_cap( $cap );
-					$keep[] = $cap;
-				}
-			}
-
-			$granted = $keep;
-		}
-
-		if ( null === $after ) {
-			return null;
-		}
-
-		$after['granted'] = array_values( array_unique( $granted ) );
-
-		return $after;
+		return array(
+			'plain'  => self::KEY_PREFIX . '_' . $key_id . '_' . $secret,
+			'record' => array(
+				'key_id'   => $key_id,
+				'key_hash' => hash_hmac( 'sha256', $secret, self::salt() ),
+				'key_hint' => substr( $secret, -4 ),
+				'created'  => time(),
+				'expires'  => 0,
+			),
+		);
 	}
 
 	/**
-	 * @param int      $user_id WordPress user id.
-	 * @param string[] $caps    Capabilities to remove.
+	 * @param string $presented The key as sent.
+	 * @return array{key_id:string,secret:string}|null
 	 */
-	private static function remove_caps( int $user_id, array $caps ): void {
-		$user = get_userdata( $user_id );
-
-		if ( ! $user instanceof WP_User ) {
-			return;
+	private static function parse_key( string $presented ) {
+		if ( 1 !== preg_match( '/^' . self::KEY_PREFIX . '_([0-9a-f]{12})_([0-9a-f]{64})$/', $presented, $m ) ) {
+			return null;
 		}
 
-		foreach ( $caps as $cap ) {
-			$user->remove_cap( $cap );
-		}
+		return array(
+			'key_id' => $m[1],
+			'secret' => $m[2],
+		);
 	}
 
-	private static function new_secret(): string {
-		return bin2hex( random_bytes( 32 ) );
+	/**
+	 * The plugin's own salt for key hashes, made on first use. It is not
+	 * WordPress's salts, so changing those does not break every key.
+	 */
+	private static function salt(): string {
+		$salt = (string) get_option( self::SALT_OPTION, '' );
+
+		if ( '' === $salt ) {
+			$salt = self::random_hex( 32 );
+			add_option( self::SALT_OPTION, $salt, '', false );
+			$salt = (string) get_option( self::SALT_OPTION, $salt );
+		}
+
+		return $salt;
+	}
+
+	/**
+	 * @param int $bytes Random bytes.
+	 */
+	private static function random_hex( int $bytes ): string {
+		return bin2hex( random_bytes( $bytes ) );
+	}
+
+	private static function missing(): WP_Error {
+		return new WP_Error( 'mofoline_not_found', __( 'That connector no longer exists.', 'moksa-for-line' ) );
 	}
 
 	/**
 	 * @param array $connector Connector to store.
 	 */
 	private static function put( array $connector ): void {
-		unset( $connector['secret_plain'] );
+		unset( $connector['key_plain'], $connector['secret_plain'] );
+
+		// Expired keys go on any write, so they need no cron.
+		$connector['keys'] = self::live_keys( $connector );
 
 		$all                     = self::all();
 		$all[ $connector['id'] ] = $connector;
 		self::write( $all );
+		self::prune_used( $connector );
 	}
 
 	/**

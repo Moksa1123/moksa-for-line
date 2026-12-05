@@ -139,15 +139,18 @@ class Webhooks {
 	 * @param array  $data Ids only.
 	 */
 	public static function emit( string $type, array $data ): void {
-		$envelope = null;
+		if ( ! Connectors::exists_any() ) {
+			return;
+		}
+
+		// One envelope for the event log and every webhook, so a receiver
+		// that reads both sees the same event id.
+		$envelope = self::envelope( $type, $data );
+		EventLog::record( $envelope );
 
 		foreach ( Connectors::all() as $connector ) {
 			if ( empty( $connector['enabled'] ) || '' === (string) $connector['webhook_url'] || ! in_array( $type, (array) $connector['events'], true ) ) {
 				continue;
-			}
-
-			if ( null === $envelope ) {
-				$envelope = self::envelope( $type, $data );
 			}
 
 			self::enqueue( $connector, $envelope );

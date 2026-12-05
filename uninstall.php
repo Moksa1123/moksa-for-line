@@ -11,32 +11,22 @@
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
-// Capabilities added to connector accounts mean nothing once the plugin is
-// gone, so they always go, and so does any delivery still waiting.
-$mofoline_connectors = get_option( 'mofoline_connectors', array() );
-
-foreach ( is_array( $mofoline_connectors ) ? $mofoline_connectors : array() as $mofoline_connector ) {
-	$mofoline_account = get_userdata( (int) ( $mofoline_connector['user_id'] ?? 0 ) );
-
-	if ( $mofoline_account instanceof WP_User ) {
-		foreach ( (array) ( $mofoline_connector['granted'] ?? array() ) as $mofoline_cap ) {
-			$mofoline_account->remove_cap( (string) $mofoline_cap );
-		}
-	}
-}
-
+// A delivery still waiting has nowhere to go once the plugin is gone.
 wp_unschedule_hook( 'mofoline_webhook_deliver' );
 
 if ( ! defined( 'MOFOLINE_REMOVE_DATA' ) || ! MOFOLINE_REMOVE_DATA ) {
 	return;
 }
 
+$mofoline_connectors = get_option( 'mofoline_connectors', array() );
+
 foreach ( is_array( $mofoline_connectors ) ? array_keys( $mofoline_connectors ) : array() as $mofoline_connector_id ) {
 	delete_option( 'mofoline_connector_calls_' . $mofoline_connector_id );
 	delete_option( 'mofoline_connector_failures_' . $mofoline_connector_id );
+	delete_option( 'mofoline_api_key_used_' . $mofoline_connector_id );
 }
 
-foreach ( array( 'mofoline_connectors', 'mofoline_connectors_seq', 'mofoline_webhook_queue_full' ) as $mofoline_option ) {
+foreach ( array( 'mofoline_connectors', 'mofoline_connectors_seq', 'mofoline_webhook_queue_full', 'mofoline_api_key_salt', 'mofoline_link_events_ready', 'mofoline_link_events_pruned' ) as $mofoline_option ) {
 	delete_option( $mofoline_option );
 }
 

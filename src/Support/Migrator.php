@@ -802,10 +802,40 @@ class Migrator {
 	}
 
 	/**
+	 * Create the connector event log. Not one of the tables every site
+	 * gets: it is made when the first connector is added, so a site that
+	 * never uses connectors never has it.
+	 */
+	public static function install_link_events(): void {
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+		$table   = self::table( 'link_events' );
+		$collate = Db::charset_collate();
+
+		// Ids only, never a name or an email address. The id is the cursor
+		// connectors read from, so it comes from AUTO_INCREMENT: two events
+		// written at once still get different, increasing numbers.
+		dbDelta(
+			"CREATE TABLE {$table} (
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				event_id char(36) NOT NULL DEFAULT '',
+				type varchar(40) NOT NULL DEFAULT '',
+				wp_user_id bigint(20) unsigned NOT NULL DEFAULT 0,
+				line_user_id varchar(64) NOT NULL DEFAULT '',
+				reason varchar(20) NOT NULL DEFAULT '',
+				occurred_at datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+				PRIMARY KEY  (id),
+				UNIQUE KEY event_id (event_id),
+				KEY occurred_at (occurred_at)
+			) {$collate};"
+		);
+	}
+
+	/**
 	 * Drop every plugin table. Only ever called from uninstall.php.
 	 */
 	public static function drop_all(): void {
-		foreach ( self::table_keys() as $key ) {
+		foreach ( array_merge( self::table_keys(), array( 'link_events' ) ) as $key ) {
 			$table = self::table( $key );
 			Db::query( Db::prepare( 'DROP TABLE IF EXISTS %i', $table ) );
 		}
