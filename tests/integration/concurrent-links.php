@@ -1,7 +1,10 @@
 <?php
 /**
- * Bindings written at the same moment by separate PHP processes, then read
- * back over the connector API, on a site with a real database (MySQL).
+ * Bindings written at the same moment by separate PHP processes (parallel
+ * `wp eval-file`, through the plugin's own bind call, so events are written
+ * as usual), then read back through the connector API with rest_do_request
+ * (key checked as on any call; no HTTP, so a site behind an IP allow-list
+ * can run it), on a site with a real database (MySQL).
  *
  * What it checks:
  *   1. /links/events after the writes has exactly one link.created per test
@@ -66,21 +69,31 @@ $check = function ( string $name, bool $pass, string $detail = '' ) use ( &$ok, 
 	$say( ( $pass ? 'PASS ' : 'FAIL ' ) . $name . ( '' !== $detail ? ' — ' . $detail : '' ) );
 };
 
-// $query is added with add_query_arg, which works with and without pretty permalinks.
+// The connector API, called inside this process with rest_do_request: the same
+// route, permission callback and key check as a call over the network, without
+// the site fetching its own public address (which an IP allow-list may refuse).
+// The site would only answer over HTTPS, so this request is marked as one.
 $api = function ( string $path, array $query = array() ) use ( $key ) {
-	$res = wp_remote_get(
-		add_query_arg( $query, rest_url( 'mofoline/v1' . $path ) ),
-		array(
-			'timeout' => 30,
-			'headers' => array( 'Authorization' => 'Bearer ' . $key ),
-		)
-	);
-	// Thrown, not WP_CLI::error(): that exits at once and would skip the clean-up.
-	if ( is_wp_error( $res ) ) {
-		throw new RuntimeException( 'API call failed: ' . $res->get_error_message() );
+	$was_https = $_SERVER['HTTPS'] ?? null;
+	$was_user  = get_current_user_id();
+	$_SERVER['HTTPS'] = 'on';
+	wp_set_current_user( 0 );
+	try {
+		$request = new WP_REST_Request( 'GET', '/mofoline/v1' . $path );
+		$request->set_query_params( $query );
+		$request->set_header( 'Authorization', 'Bearer ' . $key );
+		$response = rest_do_request( $request );
+	} finally {
+		if ( null === $was_https ) {
+			unset( $_SERVER['HTTPS'] );
+		} else {
+			$_SERVER['HTTPS'] = $was_https;
+		}
+		wp_set_current_user( $was_user );
 	}
-	$code = (int) wp_remote_retrieve_response_code( $res );
-	$json = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+	$code = (int) $response->get_status();
+	$json = rest_get_server()->response_to_data( $response, false );
+	// Thrown, not WP_CLI::error(): that exits at once and would skip the clean-up.
 	if ( 200 !== $code ) {
 		throw new RuntimeException( "API $path answered $code: " . wp_json_encode( $json ) );
 	}
@@ -139,6 +152,19 @@ $cleanup = function () use ( &$users, $say ) {
 };
 
 try {
+	// The calls below go through the key check: a wrong key is refused.
+	$bad = new WP_REST_Request( 'GET', '/mofoline/v1/links' );
+	$bad->set_header( 'Authorization', 'Bearer mfl_not_a_real_key_' . $run );
+	$was_https        = $_SERVER['HTTPS'] ?? null;
+	$_SERVER['HTTPS'] = 'on';
+	$bad_status       = (int) rest_do_request( $bad )->get_status();
+	if ( null === $was_https ) {
+		unset( $_SERVER['HTTPS'] );
+	} else {
+		$_SERVER['HTTPS'] = $was_https;
+	}
+	$check( 'a wrong key is refused (401)', 401 === $bad_status, "status $bad_status" );
+
 	list( , $cursor0 ) = $list_all();
 
 	// Test accounts and LINE ids, made inside the try so a failure still removes them.
@@ -187,6 +213,8 @@ try {
 	// Straight after: the listing and its cursor.
 	list( $listed, $cursor1 ) = $list_all();
 	$say( "events_cursor before: $cursor0, straight after the writes: $cursor1." );
+	$unlisted = array_keys( array_diff_key( $users, $listed ) );
+	$check( "listing straight after the writes shows all $n bindings", array() === $unlisted, $unlisted ? 'not listed: users ' . implode( ',', $unlisted ) : '' );
 
 	sleep( 6 );
 
