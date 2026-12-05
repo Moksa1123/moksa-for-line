@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Moksa for LINE 1.0.0\n"
 "Report-Msgid-Bugs-To: https://moksaweb.com/\n"
-"POT-Creation-Date: 2026-12-05 07:39+0000\n"
+"POT-Creation-Date: 2026-12-05 11:08+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -121,7 +121,7 @@ msgid_plural "%d settings changed"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/SettingsFields.php:1205
+#: src/Admin/SettingsFields.php:1213
 msgid "%d unsaved changes"
 msgstr ""
 
@@ -150,7 +150,7 @@ msgstr ""
 msgid "(Check the channel plan and that the feature is enabled for this channel.)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1212
+#: src/Admin/SettingsFields.php:1220
 msgid "(empty)"
 msgstr ""
 
@@ -179,7 +179,7 @@ msgstr ""
 msgid "-- choose --"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1203
+#: src/Admin/SettingsFields.php:1211
 msgid "1 unsaved change"
 msgstr ""
 
@@ -432,7 +432,7 @@ msgstr ""
 msgid "AI provider available"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1156
+#: src/Admin/SettingsFields.php:1164
 #: src/Support/Features.php:129
 #: views/settings.php:25
 msgid "AI replies"
@@ -446,7 +446,7 @@ msgstr ""
 msgid "AI replies are switched on, but the selected AI service is not available on this site."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1155
+#: src/Admin/SettingsFields.php:1163
 #: views/settings.php:715
 #: views/settings.php:724
 msgid "AI service"
@@ -581,7 +581,7 @@ msgstr ""
 msgid "Alias ID"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1145
+#: src/Admin/SettingsFields.php:1153
 #: views/settings.php:594
 msgid "Alignment"
 msgstr ""
@@ -727,7 +727,7 @@ msgstr ""
 msgid "Auto replies"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1175
+#: src/Admin/SettingsFields.php:1183
 #: src/Support/Features.php:128
 msgid "Auto replies and flows"
 msgstr ""
@@ -744,7 +744,7 @@ msgstr ""
 msgid "Back to the page they came from"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1141
+#: src/Admin/SettingsFields.php:1149
 #: views/settings.php:561
 msgid "Background"
 msgstr ""
@@ -783,13 +783,13 @@ msgstr ""
 
 #: src/Admin/AdminModule.php:78
 #: src/Admin/Menu.php:144
-#: src/Admin/SettingsFields.php:1176
+#: src/Admin/SettingsFields.php:1184
 #: src/Support/Features.php:130
 #: views/broadcast.php:37
 msgid "Broadcast"
 msgstr ""
 
-#: src/Admin/AdminModule.php:999
+#: src/Admin/AdminModule.php:1005
 msgid "Broadcast sent to every friend of the account."
 msgstr ""
 
@@ -838,7 +838,7 @@ msgstr ""
 msgid "Button link"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1140
+#: src/Admin/SettingsFields.php:1148
 #: views/settings.php:558
 msgid "Button text"
 msgstr ""
@@ -861,7 +861,7 @@ msgstr ""
 
 #: src/Admin/AdminModule.php:367
 #: src/Admin/AdminModule.php:409
-#: src/Admin/SettingsFields.php:1216
+#: src/Admin/SettingsFields.php:1224
 #: src/Bot/Flow.php:365
 #: src/Bot/Flow.php:366
 #: src/Bot/Flow.php:461
@@ -926,19 +926,19 @@ msgstr ""
 msgid "Channel ID"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1149
+#: src/Admin/SettingsFields.php:1157
 #: views/settings.php:683
 msgid "Channel access token"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1130
-#: src/Admin/SettingsFields.php:1148
+#: src/Admin/SettingsFields.php:1138
+#: src/Admin/SettingsFields.php:1156
 #: views/settings.php:424
 #: views/settings.php:680
 msgid "Channel secret"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1162
+#: src/Admin/SettingsFields.php:1170
 #: views/settings.php:808
 msgid "Chat LIFF ID"
 msgstr ""
@@ -951,7 +951,7 @@ msgstr ""
 msgid "Chat list and lock screen"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1157
+#: src/Admin/SettingsFields.php:1165
 #: views/settings.php:766
 msgid "Chatbot"
 msgstr ""
@@ -998,7 +998,7 @@ msgstr ""
 msgid "Choose in Settings › Features"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1236
+#: src/Admin/SettingsFields.php:1244
 msgid "Choose one of the listed options."
 msgstr ""
 
@@ -1083,7 +1083,7 @@ msgstr ""
 
 #: src/Admin/AdminModule.php:95
 #: src/Admin/Menu.php:155
-#: src/Admin/SettingsFields.php:1181
+#: src/Admin/SettingsFields.php:1189
 #: src/Integration/ConnectorsAdmin.php:44
 #: src/Integration/ConnectorsAdmin.php:45
 #: src/Support/Features.php:136
@@ -1151,7 +1151,7 @@ msgstr ""
 msgid "Could not download the message content (HTTP %d)."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1223
+#: src/Admin/SettingsFields.php:1231
 msgid "Could not load this section."
 msgstr ""
 
@@ -1176,7 +1176,7 @@ msgstr ""
 msgid "Could not read the image dimensions."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1218
+#: src/Admin/SettingsFields.php:1226
 msgid "Could not save. Check your connection and try again."
 msgstr ""
 
@@ -1214,7 +1214,7 @@ msgstr ""
 msgid "Credentials are encrypted at rest"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1186
+#: src/Admin/SettingsFields.php:1194
 #: views/settings.php:986
 msgid "Currency"
 msgstr ""
@@ -1235,7 +1235,7 @@ msgstr ""
 msgid "Customer note"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1158
+#: src/Admin/SettingsFields.php:1166
 #: views/settings.php:772
 msgid "Daily reply limit"
 msgstr ""
@@ -1276,7 +1276,7 @@ msgstr ""
 msgid "Debug only"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1161
+#: src/Admin/SettingsFields.php:1169
 #: views/settings.php:807
 msgid "Default LIFF ID"
 msgstr ""
@@ -1285,7 +1285,7 @@ msgstr ""
 msgid "Default chatbot"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1138
+#: src/Admin/SettingsFields.php:1146
 #: views/settings.php:518
 #: views/settings.php:519
 msgid "Default destination"
@@ -1300,7 +1300,7 @@ msgstr ""
 msgid "Default settings"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1166
+#: src/Admin/SettingsFields.php:1174
 #: views/settings.php:868
 msgid "Delay before sending"
 msgstr ""
@@ -1345,7 +1345,7 @@ msgid "Delivered in the last 30 days"
 msgstr ""
 
 #. translators: 1: delivered count, 2: failed count, 3: first error.
-#: src/Admin/AdminModule.php:1017
+#: src/Admin/AdminModule.php:1023
 msgid "Delivered to %1$d, failed for %2$d. %3$s"
 msgstr ""
 
@@ -1382,7 +1382,7 @@ msgstr ""
 msgid "Display name"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1146
+#: src/Admin/SettingsFields.php:1154
 #: views/settings.php:603
 msgid "Divider"
 msgstr ""
@@ -1465,7 +1465,7 @@ msgstr ""
 msgid "Editing"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1134
+#: src/Admin/SettingsFields.php:1142
 #: views/settings.php:441
 msgid "Email address"
 msgstr ""
@@ -1500,8 +1500,8 @@ msgstr ""
 msgid "Endpoints under %s: links/by-line/{line_user_id}, links/by-user/{wp_user_id}, links (full list), links/events (changes) and health. Answers hold ids and times only."
 msgstr ""
 
-#: src/Admin/AdminModule.php:966
-#: src/Woo/NotifyTemplates.php:658
+#: src/Admin/AdminModule.php:972
+#: src/Woo/NotifyTemplates.php:662
 msgid "Enter a LINE user id to send the test to."
 msgstr ""
 
@@ -1705,7 +1705,7 @@ msgstr ""
 msgid "For example @moksa. Used by the add-friend shortcode."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1153
+#: src/Admin/SettingsFields.php:1161
 #: views/settings.php:709
 msgid "Forward events to"
 msgstr ""
@@ -1789,7 +1789,7 @@ msgstr ""
 msgid "Go to the shop"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1152
+#: src/Admin/SettingsFields.php:1160
 #: views/settings.php:701
 #: views/settings.php:702
 msgid "Greeting message"
@@ -1799,7 +1799,7 @@ msgstr ""
 msgid "Half (2500 x 843)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1160
+#: src/Admin/SettingsFields.php:1168
 #: views/settings.php:774
 msgid "Hand-off keyword"
 msgstr ""
@@ -1895,14 +1895,14 @@ msgid "Imported, result unknown"
 msgstr ""
 
 #: src/Admin/AdminModule.php:53
-#: src/Admin/SettingsFields.php:1154
+#: src/Admin/SettingsFields.php:1162
 #: src/Support/Features.php:127
 #: views/inbox.php:19
 #: views/inbox.php:45
 msgid "Inbox"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1110
+#: src/Admin/SettingsFields.php:1118
 msgid "Incoming messages can no longer be verified, so the bot stops answering and the inbox stops receiving."
 msgstr ""
 
@@ -1918,7 +1918,7 @@ msgstr ""
 msgid "Install and activate AI Engine, then configure a chatbot in it. AI replies stay switched off until then."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1137
+#: src/Admin/SettingsFields.php:1145
 #: views/settings.php:467
 msgid "Invite to add the bot"
 msgstr ""
@@ -1944,7 +1944,7 @@ msgstr ""
 msgid "Just one person (a test)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1189
+#: src/Admin/SettingsFields.php:1197
 #: views/settings.php:1025
 msgid "Keep conversations for"
 msgstr ""
@@ -1953,16 +1953,16 @@ msgstr ""
 msgid "Keep it this way"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1188
+#: src/Admin/SettingsFields.php:1196
 #: views/settings.php:1024
 msgid "Keep logs for"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1214
+#: src/Admin/SettingsFields.php:1222
 msgid "Keep my changes"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1171
+#: src/Admin/SettingsFields.php:1179
 #: views/settings.php:909
 msgid "Keep notification history for"
 msgstr ""
@@ -1993,7 +1993,7 @@ msgstr ""
 msgid "Kind"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1180
+#: src/Admin/SettingsFields.php:1188
 #: src/Support/Features.php:135
 #: views/settings.php:26
 msgid "LIFF"
@@ -2017,7 +2017,7 @@ msgstr ""
 msgid "LINE Login"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1129
+#: src/Admin/SettingsFields.php:1137
 msgid "LINE Login Channel ID"
 msgstr ""
 
@@ -2041,8 +2041,8 @@ msgstr ""
 msgid "LINE Login is not set up yet"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1179
-#: src/Admin/SettingsFields.php:1182
+#: src/Admin/SettingsFields.php:1187
+#: src/Admin/SettingsFields.php:1190
 #: src/Pay/BlocksSupport.php:74
 #: src/Pay/PayModule.php:102
 #: src/Pay/WooGateway.php:25
@@ -2055,7 +2055,7 @@ msgstr ""
 msgid "LINE Pay"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1183
+#: src/Admin/SettingsFields.php:1191
 msgid "LINE Pay Channel ID"
 msgstr ""
 
@@ -2160,7 +2160,7 @@ msgstr ""
 msgid "LINE Pay returned a response this site could not read."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1114
+#: src/Admin/SettingsFields.php:1122
 msgid "LINE Pay stops taking payments until a new secret is saved."
 msgstr ""
 
@@ -2428,7 +2428,7 @@ msgstr ""
 msgid "List of items and quantities"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1222
+#: src/Admin/SettingsFields.php:1230
 msgid "Loading…"
 msgstr ""
 
@@ -2441,7 +2441,7 @@ msgstr ""
 msgid "Log in with LINE"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1187
+#: src/Admin/SettingsFields.php:1195
 #: views/settings.php:1015
 msgid "Log level"
 msgstr ""
@@ -2450,7 +2450,7 @@ msgstr ""
 msgid "Login button"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1173
+#: src/Admin/SettingsFields.php:1181
 #: views/settings.php:914
 msgid "Login buttons"
 msgstr ""
@@ -2465,7 +2465,7 @@ msgstr ""
 msgid "Logs and retention"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1150
+#: src/Admin/SettingsFields.php:1158
 #: views/settings.php:692
 msgid "Long-lived token"
 msgstr ""
@@ -2507,12 +2507,12 @@ msgstr ""
 msgid "Match"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1135
+#: src/Admin/SettingsFields.php:1143
 #: views/settings.php:442
 msgid "Match by email"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1159
+#: src/Admin/SettingsFields.php:1167
 #: views/settings.php:773
 msgid "Maximum reply length"
 msgstr ""
@@ -2541,7 +2541,7 @@ msgstr ""
 msgid "Member records are being updated. Please try again in a few minutes"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1174
+#: src/Admin/SettingsFields.php:1182
 #: src/Member/MemberModule.php:562
 #: src/Support/Features.php:134
 msgid "Membership card"
@@ -2606,7 +2606,7 @@ msgstr ""
 msgid "Messages are sent to and received from LINE (LY Corporation). If AI replies are switched on, your message text is passed to the AI service the site has configured. If webhook forwarding is set up, every message is also passed to the address the site owner chose."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1112
+#: src/Admin/SettingsFields.php:1120
 msgid "Messages sent with the long-lived token stop: replies, broadcasts and order notifications, unless short-lived tokens are selected above."
 msgstr ""
 
@@ -2618,7 +2618,7 @@ msgstr ""
 msgid "Messaging API"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1147
+#: src/Admin/SettingsFields.php:1155
 msgid "Messaging API Channel ID"
 msgstr ""
 
@@ -2680,7 +2680,7 @@ msgstr ""
 msgid "My Account"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1172
+#: src/Admin/SettingsFields.php:1180
 #: views/settings.php:913
 msgid "My Account tab"
 msgstr ""
@@ -2747,7 +2747,7 @@ msgstr ""
 msgid "New template"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1131
+#: src/Admin/SettingsFields.php:1139
 #: views/settings.php:426
 msgid "New visitors"
 msgstr ""
@@ -2793,7 +2793,7 @@ msgstr ""
 msgid "No LINE binding was found."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1136
+#: src/Admin/SettingsFields.php:1144
 #: views/settings.php:445
 #: views/settings.php:446
 msgid "No LINE sign-in for"
@@ -2819,7 +2819,7 @@ msgstr ""
 msgid "No conversations yet."
 msgstr ""
 
-#: src/Admin/AdminModule.php:1007
+#: src/Admin/AdminModule.php:1013
 msgid "No friends have been recorded on this site yet."
 msgstr ""
 
@@ -2979,7 +2979,7 @@ msgstr ""
 msgid "Notification templates"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1165
+#: src/Admin/SettingsFields.php:1173
 #: views/settings.php:833
 #: views/settings.php:834
 msgid "Notify on"
@@ -2989,7 +2989,7 @@ msgstr ""
 msgid "Number of items"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1211
+#: src/Admin/SettingsFields.php:1219
 #: views/connectors.php:135
 #: views/settings.php:1021
 msgid "Off"
@@ -3011,7 +3011,7 @@ msgstr ""
 msgid "Offers the official account while the visitor is logging in."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1151
+#: src/Admin/SettingsFields.php:1159
 #: views/settings.php:698
 msgid "Official account ID"
 msgstr ""
@@ -3020,7 +3020,7 @@ msgstr ""
 msgid "Old secret valid for"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1210
+#: src/Admin/SettingsFields.php:1218
 #: views/connectors.php:135
 #: views/connectors.php:188
 msgid "On"
@@ -3182,8 +3182,8 @@ msgstr ""
 
 #: src/Admin/AdminModule.php:85
 #: src/Admin/Menu.php:151
-#: src/Admin/SettingsFields.php:1164
-#: src/Admin/SettingsFields.php:1178
+#: src/Admin/SettingsFields.php:1172
+#: src/Admin/SettingsFields.php:1186
 #: src/Support/Features.php:132
 #: src/Woo/NotifyTemplates.php:48
 #: views/notifications.php:19
@@ -3195,6 +3195,11 @@ msgstr ""
 
 #: views/notifications.php:47
 msgid "Order notifications are switched off, so nothing is being sent."
+msgstr ""
+
+#: src/Admin/AdminModule.php:907
+#: src/Woo/NotifyTemplates.php:655
+msgid "Order notifications are switched off. Turn them on under Settings > Features."
 msgstr ""
 
 #: src/Woo/OrderContext.php:425
@@ -3277,7 +3282,7 @@ msgstr ""
 msgid "Pay Channel ID"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1184
+#: src/Admin/SettingsFields.php:1192
 #: views/settings.php:982
 msgid "Pay Channel secret"
 msgstr ""
@@ -3295,7 +3300,7 @@ msgstr ""
 msgid "Payment"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1163
+#: src/Admin/SettingsFields.php:1171
 #: views/settings.php:809
 msgid "Payment LIFF ID"
 msgstr ""
@@ -3397,7 +3402,7 @@ msgstr ""
 msgid "Point LINE at this site"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1144
+#: src/Admin/SettingsFields.php:1152
 #: views/settings.php:584
 msgid "Position"
 msgstr ""
@@ -3421,7 +3426,7 @@ msgstr ""
 msgid "Priority"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1133
+#: src/Admin/SettingsFields.php:1141
 #: views/settings.php:440
 msgid "Profile sync"
 msgstr ""
@@ -3549,7 +3554,7 @@ msgstr ""
 msgid "Refunded"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1202
+#: src/Admin/SettingsFields.php:1210
 msgid "Reload"
 msgstr ""
 
@@ -3670,13 +3675,13 @@ msgstr ""
 
 #: src/Admin/AdminModule.php:81
 #: src/Admin/Menu.php:147
-#: src/Admin/SettingsFields.php:1177
+#: src/Admin/SettingsFields.php:1185
 #: src/Support/Features.php:131
 #: views/richmenus.php:18
 msgid "Rich menus"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1132
+#: src/Admin/SettingsFields.php:1140
 #: views/settings.php:434
 msgid "Role for new accounts"
 msgstr ""
@@ -3697,7 +3702,7 @@ msgstr ""
 msgid "Sally"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1185
+#: src/Admin/SettingsFields.php:1193
 #: src/Pay/PayModule.php:176
 #: views/settings.php:983
 msgid "Sandbox"
@@ -3751,7 +3756,7 @@ msgstr ""
 msgid "Saved templates"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1221
+#: src/Admin/SettingsFields.php:1229
 msgid "Saved · %s"
 msgstr ""
 
@@ -3878,12 +3883,12 @@ msgstr ""
 msgid "Sent (30 days)"
 msgstr ""
 
-#: src/Admin/AdminModule.php:928
+#: src/Admin/AdminModule.php:934
 msgid "Sent again. The result is in the list below."
 msgstr ""
 
 #. translators: %d: number of recipients.
-#: src/Admin/AdminModule.php:1030
+#: src/Admin/AdminModule.php:1036
 msgid "Sent to %d people."
 msgstr ""
 
@@ -3892,7 +3897,7 @@ msgid "Sent when someone adds the account. You can use {display_name}, {site_nam
 msgstr ""
 
 #. translators: %s: order number used for the preview.
-#: src/Woo/NotifyTemplates.php:694
+#: src/Woo/NotifyTemplates.php:698
 msgid "Sent, using order %s for the values."
 msgstr ""
 
@@ -3925,12 +3930,12 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1200
+#: src/Admin/SettingsFields.php:1208
 #: views/settings.php:361
 msgid "Settings saved."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1201
+#: src/Admin/SettingsFields.php:1209
 msgid "Settings saved. Reload the page to see every change."
 msgstr ""
 
@@ -4012,7 +4017,7 @@ msgstr ""
 msgid "Sign in with one tap next time"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1108
+#: src/Admin/SettingsFields.php:1116
 msgid "Signing in with LINE stops working until a new secret is saved."
 msgstr ""
 
@@ -4024,7 +4029,7 @@ msgstr ""
 msgid "Signing secret — copy it now. It is not shown again."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1143
+#: src/Admin/SettingsFields.php:1151
 #: views/richmenus.php:126
 #: views/settings.php:573
 msgid "Size"
@@ -4034,11 +4039,11 @@ msgstr ""
 msgid "Small"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1206
+#: src/Admin/SettingsFields.php:1214
 msgid "Some values were not accepted. Check the highlighted settings; nothing was saved."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1240
+#: src/Admin/SettingsFields.php:1248
 msgid "Someone else changed this after you opened the page. Nothing was saved; check it and save again."
 msgstr ""
 
@@ -4103,7 +4108,7 @@ msgstr ""
 msgid "Statuses"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1139
+#: src/Admin/SettingsFields.php:1147
 #: views/settings.php:545
 msgid "Stay signed in for"
 msgstr ""
@@ -4258,7 +4263,7 @@ msgstr ""
 msgid "Test event queued. It is sent within a minute; failures show below."
 msgstr ""
 
-#: src/Admin/AdminModule.php:973
+#: src/Admin/AdminModule.php:979
 msgid "Test sent."
 msgstr ""
 
@@ -4267,7 +4272,7 @@ msgstr ""
 msgid "Text"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1142
+#: src/Admin/SettingsFields.php:1150
 #: views/settings.php:569
 msgid "Text colour"
 msgstr ""
@@ -4380,7 +4385,7 @@ msgstr ""
 msgid "That order could not be found."
 msgstr ""
 
-#: src/Admin/AdminModule.php:918
+#: src/Admin/AdminModule.php:924
 msgid "That order no longer exists."
 msgstr ""
 
@@ -4403,7 +4408,7 @@ msgstr ""
 msgid "That rich menu no longer exists."
 msgstr ""
 
-#: src/Admin/AdminModule.php:908
+#: src/Admin/AdminModule.php:914
 msgid "That row does not name an order and a status to resend."
 msgstr ""
 
@@ -4411,7 +4416,7 @@ msgstr ""
 msgid "That rule no longer exists."
 msgstr ""
 
-#: src/Admin/AdminModule.php:950
+#: src/Admin/AdminModule.php:956
 msgid "That template could not be loaded."
 msgstr ""
 
@@ -4765,15 +4770,15 @@ msgstr ""
 msgid "The title on card %1$d is longer than %2$d characters."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1239
+#: src/Admin/SettingsFields.php:1247
 msgid "The value is not in a valid format."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1237
+#: src/Admin/SettingsFields.php:1245
 msgid "The value is out of the allowed range."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1238
+#: src/Admin/SettingsFields.php:1246
 msgid "The value is too long."
 msgstr ""
 
@@ -4799,7 +4804,7 @@ msgid "Their answer"
 msgstr ""
 
 #: src/Woo/NotifyTemplates.php:609
-#: src/Woo/NotifyTemplates.php:674
+#: src/Woo/NotifyTemplates.php:678
 msgid "There are no orders yet to build a preview from."
 msgstr ""
 
@@ -4815,7 +4820,7 @@ msgstr ""
 msgid "These cover the common card. Anything else -- extra rows, colours, more buttons -- is edited in the JSON."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1207
+#: src/Admin/SettingsFields.php:1215
 msgid "These settings were changed by someone else"
 msgstr ""
 
@@ -4823,7 +4828,7 @@ msgstr ""
 msgid "They cannot reach you until you add the official account as a friend"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1208
+#: src/Admin/SettingsFields.php:1216
 msgid "They were saved after you opened this page. Nothing has been saved yet."
 msgstr ""
 
@@ -4994,7 +4999,7 @@ msgstr ""
 msgid "This rich menu has no tappable areas yet."
 msgstr ""
 
-#: src/Admin/AdminModule.php:1124
+#: src/Admin/AdminModule.php:1130
 msgid "This screen is missing."
 msgstr ""
 
@@ -5012,7 +5017,7 @@ msgstr ""
 msgid "This session could not be verified. Reopen the page from LINE."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1235
+#: src/Admin/SettingsFields.php:1243
 msgid "This setting cannot be empty."
 msgstr ""
 
@@ -5031,7 +5036,7 @@ msgid_plural "This site tracks %s."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Woo/NotifyTemplates.php:682
+#: src/Woo/NotifyTemplates.php:686
 msgid "This template did not produce a valid message. Check the JSON and the placeholders."
 msgstr ""
 
@@ -5101,9 +5106,9 @@ msgstr ""
 msgid "Tracking numbers are read from ECPay, RY Tools, Advanced Shipment Tracking and WooCommerce Shipment Tracking. After the last attempt the notification is sent anyway, without the number."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1168
-#: src/Admin/SettingsFields.php:1169
-#: src/Admin/SettingsFields.php:1170
+#: src/Admin/SettingsFields.php:1176
+#: src/Admin/SettingsFields.php:1177
+#: src/Admin/SettingsFields.php:1178
 #: views/settings.php:872
 msgid "Tracking wait"
 msgstr ""
@@ -5122,7 +5127,7 @@ msgstr ""
 msgid "Trigger text"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1219
+#: src/Admin/SettingsFields.php:1227
 msgid "Try again"
 msgstr ""
 
@@ -5142,7 +5147,7 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: src/Admin/AdminModule.php:981
+#: src/Admin/AdminModule.php:987
 msgid "Type SEND in the confirmation box to go ahead."
 msgstr ""
 
@@ -5200,7 +5205,7 @@ msgstr ""
 msgid "Use the sandbox environment (no real money moves)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1215
+#: src/Admin/SettingsFields.php:1223
 msgid "Use the saved values"
 msgstr ""
 
@@ -5241,7 +5246,7 @@ msgstr ""
 msgid "Voided"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1167
+#: src/Admin/SettingsFields.php:1175
 #: views/settings.php:869
 msgid "Wait for tracking"
 msgstr ""
@@ -5413,9 +5418,9 @@ msgstr ""
 msgid "WooCommerce is not active, so there is nothing to notify about."
 msgstr ""
 
-#: src/Admin/AdminModule.php:912
+#: src/Admin/AdminModule.php:918
 #: src/Woo/NotifyTemplates.php:597
-#: src/Woo/NotifyTemplates.php:662
+#: src/Woo/NotifyTemplates.php:666
 msgid "WooCommerce is not active."
 msgstr ""
 
@@ -5444,7 +5449,7 @@ msgstr ""
 msgid "Working..."
 msgstr ""
 
-#: src/Admin/AdminModule.php:961
+#: src/Admin/AdminModule.php:967
 msgid "Write a message or choose a template first."
 msgstr ""
 
@@ -5531,7 +5536,7 @@ msgstr ""
 msgid "You cannot resend notifications."
 msgstr ""
 
-#: src/Admin/AdminModule.php:935
+#: src/Admin/AdminModule.php:941
 msgid "You cannot send broadcasts."
 msgstr ""
 
@@ -5569,7 +5574,7 @@ msgstr ""
 msgid "You do not have permission to manage templates."
 msgstr ""
 
-#: src/Admin/AdminModule.php:1106
+#: src/Admin/AdminModule.php:1112
 msgid "You do not have permission to view this page."
 msgstr ""
 
@@ -5589,7 +5594,7 @@ msgstr ""
 msgid "Your account has no email address yet. Add one below so you can reset your password and receive mail from this site."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1217
+#: src/Admin/SettingsFields.php:1225
 msgid "Your login has expired. Log in again, then save; your changes are still on this page."
 msgstr ""
 
@@ -5814,7 +5819,7 @@ msgstr ""
 msgid "not published"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1209
+#: src/Admin/SettingsFields.php:1217
 msgid "now saved as:"
 msgstr ""
 
@@ -5833,7 +5838,7 @@ msgstr ""
 msgid "refunded %s"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1213
+#: src/Admin/SettingsFields.php:1221
 msgid "replaced by someone else"
 msgstr ""
 

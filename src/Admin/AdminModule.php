@@ -901,6 +901,12 @@ JS
 			wp_send_json_error( array( 'message' => __( 'You cannot resend notifications.', 'moksa-for-line' ) ), 403 );
 		}
 
+		// Checked before the duplicate guard below is cleared, so a refused
+		// resend leaves the order exactly as it was.
+		if ( ! Features::on( 'ordernotify' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Order notifications are switched off. Turn them on under Settings > Features.', 'moksa-for-line' ) ) );
+		}
+
 		$order_id = Ajax::int( 'order_id' );
 		$status   = Ajax::key( 'status' );
 

@@ -6,7 +6,7 @@ const NS = '/mofoline/v1/settings/';
 const MAIN = NS + 'main';
 // Tabs and how many settings each shows (all of them on the one REST page).
 const PAGES = {
-	general: 18, messaging: 8, ai: 6, liff: 3, woo: 11, pay: 5, advanced: 3,
+	general: 17, features: 10, messaging: 8, ai: 5, liff: 3, woo: 10, pay: 5, advanced: 3,
 };
 const TOTAL = Object.values(PAGES).reduce((a, b) => a + b, 0);
 
@@ -28,6 +28,11 @@ async function delRaw(name) {
 	return admin.rest('POST', '/g3/v1/set', { name, delete: true });
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// Every tab is drawn only while its feature is on: AI replies, LIFF, LINE Pay.
+const FEATURE_KEYS = ['mofoline_ai_enabled', 'mofoline_feature_liff', 'mofoline_feature_pay'];
+const featuresBefore = await opts();
+for (const k of FEATURE_KEYS) await setRaw(k, '1');
 
 // ---------- 1. pages render, fields registered ----------
 for (const page of Object.keys(PAGES)) {
@@ -282,11 +287,11 @@ async function noJs(page, edit) {
 	// a form drawn without the WooCommerce tab never switches its settings off
 	await setRaw('mofoline_woo_account_tab', '1');
 	await setRaw('mofoline_woo_notify_statuses', JSON.stringify(['wc-processing']));
-	const noWoo = all.filter(([k, v]) => !(k === 'panes[]' && v === 'woo') && !/^mofoline_(woo_|member_card)/.test(k));
+	const noWoo = all.filter(([k, v]) => !(k === 'panes[]' && v === 'woo') && !/^mofoline_woo_/.test(k));
 	const snapW = await opts();
 	const r3c = await admin.form('/wp-admin/admin-post.php', noWoo);
 	const afterW = await opts();
-	const wooKeys = Object.keys(snapW).filter((k) => /^mofoline_(woo_|member_card)/.test(k));
+	const wooKeys = Object.keys(snapW).filter((k) => /^mofoline_woo_/.test(k));
 	check('form without the woo pane: woo settings untouched', r3c.location.includes('updated=1') && wooKeys.length > 0 && wooKeys.every((k) => same(snapW[k], afterW[k])), wooKeys.filter((k) => !same(snapW[k], afterW[k])).join(','));
 
 	// a form from the per-tab screen (no panes) only reads its own tab
@@ -342,15 +347,16 @@ async function noJs(page, edit) {
 	check('form carries the versions it was drawn with', open.some(([k]) => /^moksa_shown\[mofoline_ai_enabled\]$/.test(k)));
 	check('form has novalidate', /<form [^>]*novalidate[^>]*data-moksa-screen/.test((await admin.req('/wp-admin/admin.php?page=moksa-for-line-settings&tab=general')).text));
 
-	// someone else switches AI replies off and changes the daily cap
-	await setRaw('mofoline_ai_enabled', '0');
+	// someone else switches automatic sign-up off and changes the daily cap
+	// (AI replies stay on: switching them off would also take the AI tab away)
+	await setRaw('mofoline_auto_register', '0');
 	await setRaw('mofoline_ai_daily_cap', '55');
 
 	// the open page only edits the button text
 	const r1 = await admin.form('/wp-admin/admin-post.php', open.map(([k, v]) => [k, k === 'mofoline_button_text' ? 'After' : v]));
 	const o1 = await opts();
 	check('open page: its own edit saved', r1.location.includes('updated=1') && o1.mofoline_button_text.v === 'After', r1.location);
-	check('open page: untouched settings saved by others are kept', o1.mofoline_ai_enabled.v === '0' && o1.mofoline_ai_daily_cap.v === '55', `${o1.mofoline_ai_enabled.v}/${o1.mofoline_ai_daily_cap.v}`);
+	check('open page: untouched settings saved by others are kept', o1.mofoline_auto_register.v === '0' && o1.mofoline_ai_daily_cap.v === '55', `${o1.mofoline_auto_register.v}/${o1.mofoline_ai_daily_cap.v}`);
 
 	// the open page edits the same setting someone else changed: reported, not overwritten
 	const r2 = await admin.form('/wp-admin/admin-post.php', open.map(([k, v]) => [k, k === 'mofoline_ai_daily_cap' ? '77' : v]));
@@ -361,8 +367,13 @@ async function noJs(page, edit) {
 	const legacy = open.filter(([k]) => !k.startsWith('moksa_shown['));
 	const r3 = await admin.form('/wp-admin/admin-post.php', legacy.map(([k, v]) => [k, k === 'mofoline_button_text' ? 'Legacy' : v]));
 	check('form without versions: saved as sent', r3.location.includes('updated=1') && (await opts()).mofoline_button_text.v === 'Legacy', r3.location);
-	await setRaw('mofoline_ai_enabled', '0');
 	await setRaw('mofoline_ai_daily_cap', '300');
+	await setRaw('mofoline_auto_register', '1');
+}
+
+for (const k of FEATURE_KEYS) {
+	if (featuresBefore[k]) await setRaw(k, featuresBefore[k].v);
+	else await delRaw(k);
 }
 
 process.exitCode = summary();

@@ -628,7 +628,7 @@ final class SettingsFields {
 	 * to remove it.
 	 *
 	 * Because silence means "off", only settings on the tabs the form was
-	 * drawn with are read. A form drawn while WooCommerce was off has no
+	 * drawn with are read, and of boxes and lists only those it drew. A form drawn while WooCommerce was off has no
 	 * WooCommerce tab, and a form that lists no panes holds a single tab;
 	 * neither may switch off what it never showed.
 	 *
@@ -645,6 +645,7 @@ final class SettingsFields {
 		$changes = array();
 		$drawn   = self::drawn_tabs();
 		$tab_of  = self::tab_of();
+		$bases   = self::posted_bases();
 
 		foreach ( Screen::fields( $screen, $page ) as $id => $field ) {
 			if ( ! Field::writable( $field ) ) {
@@ -652,6 +653,13 @@ final class SettingsFields {
 			}
 
 			if ( ! in_array( $tab_of[ self::key( (string) $id ) ] ?? '', $drawn, true ) ) {
+				continue;
+			}
+
+			// A box or list the form did not draw (its feature, or WooCommerce,
+			// was off when the page was opened) posts nothing too; that silence
+			// is not an "off". The form lists what it drew in moksa_shown.
+			if ( array() !== $bases && in_array( $field['type'], array( 'toggle', 'multiselect' ), true ) && ! isset( $bases[ (string) $id ] ) ) {
 				continue;
 			}
 

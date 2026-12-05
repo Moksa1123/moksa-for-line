@@ -8,7 +8,9 @@
  * registered. While the feature is off, binding events of existing
  * connectors are still written to the local event log (and nowhere else),
  * so a connector that reads the log after the feature is back on misses
- * nothing.
+ * nothing. Webhook deliveries are not held back: one due while the feature
+ * is off is recorded as a "disabled" failure and not retried, and the event
+ * log is where the receiver catches up.
  *
  * @package Mofoline
  */

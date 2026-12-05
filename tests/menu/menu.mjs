@@ -12,7 +12,7 @@
 //   - AJAX actions and REST routes of switched-off features are not registered.
 // Then the upgrade detection from db_version 1.0.4. Every option it changes
 // is put back at the end.
-import { Client, BASE, adminLogin, check, summary } from '../settings-kit/lib.mjs';
+import { Client, BASE, adminLogin, formFields, check, summary } from '../settings-kit/lib.mjs';
 
 const SLUG = 'moksa-for-line';
 const CPT = 'edit.php?post_type=moksa-order-notify';
@@ -140,6 +140,27 @@ try {
 		check(`${label}: REST connector routes ${on ? 'exist' : 'absent'} (connectors: ${st0.connectors})`, (await route('/mofoline/v1/health')) === (on && st0.connectors > 0));
 	}
 
+	// --- A form drawn before a feature was switched on ---------------------------
+	if (woo) {
+		await setAll(false);
+		await set('mofoline_woo_notify', '1');
+		const drawn = (await admin.req(url('-settings'))).text;
+		check('notification switch not drawn while order notifications are off', !drawn.includes('name="mofoline_woo_notify"'));
+		await set('mofoline_feature_ordernotify', '1');
+		const res = await admin.form('/wp-admin/admin-post.php', formFields(drawn));
+		const after = await raw();
+		check('saving that older form leaves the undrawn notification switch on', after.mofoline_woo_notify === '1', `status ${res.status}, woo_notify=${after.mofoline_woo_notify}`);
+
+		// Sending and resending refuse while the feature is off, before touching the order.
+		await set('mofoline_feature_ordernotify', '0');
+		const nonce = ((await admin.req(url(''))).text.match(/var mofoline = {[^;]*?"nonce":"([a-f0-9]+)"/) || [])[1] || '';
+		const resend = await admin.form('/wp-admin/admin-ajax.php', [['action', 'mofoline_resend_notification'], ['nonce', nonce], ['order_id', '1'], ['status', 'processing']]);
+		check('resend refused while order notifications are off', resend.json?.success === false && /switched off/.test(resend.json?.data?.message || ''), resend.text.slice(0, 120));
+		const test = await admin.form('/wp-admin/admin-ajax.php', [['action', 'mofoline_notify_test'], ['nonce', nonce], ['template_id', '1'], ['line_user_id', 'U0']]);
+		check('test send refused while order notifications are off', test.json?.success === false && /switched off/.test(test.json?.data?.message || ''), test.text.slice(0, 120));
+		await set('mofoline_woo_notify', saved.mofoline_woo_notify ?? null);
+	}
+
 	// --- Upgrade detection from db_version 1.0.4 ---------------------------------
 	for (const rawDefaults of [false, true]) {
 		const r = (await admin.rest('POST', '/g3/v1/menu/upgrade', { raw_defaults: rawDefaults })).json;
@@ -192,7 +213,7 @@ try {
 	// Put back every option this run touched.
 	const now = await raw();
 	for (const name of new Set([...Object.keys(now), ...Object.keys(saved)])) {
-		if (!/^mofoline_(inbox_enabled|member_card|ai_enabled|feature_|features_hidden|db_version)/.test(name)) continue;
+		if (!/^mofoline_(inbox_enabled|member_card|woo_notify|ai_enabled|feature_|features_hidden|db_version)/.test(name)) continue;
 		if (!(name in saved)) await set(name, null);
 		else if (saved[name] !== now[name]) await set(name, saved[name]);
 	}

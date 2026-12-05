@@ -651,6 +651,10 @@ class NotifyTemplates {
 			wp_send_json_error( array( 'message' => __( 'You cannot send test notifications.', 'moksa-for-line' ) ), 403 );
 		}
 
+		if ( ! \Mofoline\Support\Features::on( 'ordernotify' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Order notifications are switched off. Turn them on under Settings > Features.', 'moksa-for-line' ) ) );
+		}
+
 		$template_id  = Ajax::int( 'template_id' );
 		$line_user_id = Ajax::text( 'line_user_id' );
 

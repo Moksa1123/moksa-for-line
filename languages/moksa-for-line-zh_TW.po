@@ -114,7 +114,7 @@ msgid "%d setting changed"
 msgid_plural "%d settings changed"
 msgstr[0] "已變更 %d 項設定"
 
-#: src/Admin/SettingsFields.php:1205
+#: src/Admin/SettingsFields.php:1213
 msgid "%d unsaved changes"
 msgstr "%d 項未儲存"
 
@@ -142,7 +142,7 @@ msgstr "本月已送出 %s 則推播訊息。這個方案沒有月上限。"
 msgid "(Check the channel plan and that the feature is enabled for this channel.)"
 msgstr "（請確認頻道方案，以及這個功能是否已為該頻道開啟。）"
 
-#: src/Admin/SettingsFields.php:1212
+#: src/Admin/SettingsFields.php:1220
 msgid "(empty)"
 msgstr "（空白）"
 
@@ -170,7 +170,7 @@ msgstr "+ 新增問題"
 msgid "-- choose --"
 msgstr "-- 請選擇 --"
 
-#: src/Admin/SettingsFields.php:1203
+#: src/Admin/SettingsFields.php:1211
 msgid "1 unsaved change"
 msgstr "1 項未儲存"
 
@@ -423,7 +423,7 @@ msgstr "這個站台已關閉 AI 功能。"
 msgid "AI provider available"
 msgstr "AI 服務可用"
 
-#: src/Admin/SettingsFields.php:1156 src/Support/Features.php:129 views/settings.php:25
+#: src/Admin/SettingsFields.php:1164 src/Support/Features.php:129 views/settings.php:25
 msgid "AI replies"
 msgstr "AI 回覆"
 
@@ -435,7 +435,7 @@ msgstr "AI 回覆已開啟，但還沒有選擇要用哪個 AI 服務。"
 msgid "AI replies are switched on, but the selected AI service is not available on this site."
 msgstr "AI 回覆已開啟，但所選的 AI 服務在這個站台上並不存在。"
 
-#: src/Admin/SettingsFields.php:1155 views/settings.php:715 views/settings.php:724
+#: src/Admin/SettingsFields.php:1163 views/settings.php:715 views/settings.php:724
 msgid "AI service"
 msgstr "AI 服務"
 
@@ -564,7 +564,7 @@ msgstr "別名"
 msgid "Alias ID"
 msgstr "別名 ID"
 
-#: src/Admin/SettingsFields.php:1145 views/settings.php:594
+#: src/Admin/SettingsFields.php:1153 views/settings.php:594
 msgid "Alignment"
 msgstr "對齊"
 
@@ -701,7 +701,7 @@ msgstr "已授權，尚未請款"
 msgid "Auto replies"
 msgstr "自動回覆"
 
-#: src/Admin/SettingsFields.php:1175 src/Support/Features.php:128
+#: src/Admin/SettingsFields.php:1183 src/Support/Features.php:128
 msgid "Auto replies and flows"
 msgstr "自動回覆與對話流程"
 
@@ -717,7 +717,7 @@ msgstr "改回單張卡片"
 msgid "Back to the page they came from"
 msgstr "回到他們原本的頁面"
 
-#: src/Admin/SettingsFields.php:1141 views/settings.php:561
+#: src/Admin/SettingsFields.php:1149 views/settings.php:561
 msgid "Background"
 msgstr "背景色"
 
@@ -753,11 +753,11 @@ msgstr "機器人"
 msgid "Both pages are staff-only: anyone else who opens a card sees a sign-in prompt and nothing about the customer."
 msgstr "這兩個頁面只有店員能看：其他人打開會員卡只會看到登入畫面，看不到顧客資料。"
 
-#: src/Admin/AdminModule.php:78 src/Admin/Menu.php:144 src/Admin/SettingsFields.php:1176 src/Support/Features.php:130 views/broadcast.php:37
+#: src/Admin/AdminModule.php:78 src/Admin/Menu.php:144 src/Admin/SettingsFields.php:1184 src/Support/Features.php:130 views/broadcast.php:37
 msgid "Broadcast"
 msgstr "群發訊息"
 
-#: src/Admin/AdminModule.php:999
+#: src/Admin/AdminModule.php:1005
 msgid "Broadcast sent to every friend of the account."
 msgstr "已群發給帳號的所有好友。"
 
@@ -806,7 +806,7 @@ msgstr "按鈕文字"
 msgid "Button link"
 msgstr "按鈕連結"
 
-#: src/Admin/SettingsFields.php:1140 views/settings.php:558
+#: src/Admin/SettingsFields.php:1148 views/settings.php:558
 msgid "Button text"
 msgstr "按鈕文字"
 
@@ -826,7 +826,7 @@ msgstr "立即購買"
 msgid "Callback URL"
 msgstr "Callback URL"
 
-#: src/Admin/AdminModule.php:367 src/Admin/AdminModule.php:409 src/Admin/SettingsFields.php:1216 src/Bot/Flow.php:365 src/Bot/Flow.php:366 src/Bot/Flow.php:461 src/Frontend/ShortcodeModule.php:101
+#: src/Admin/AdminModule.php:367 src/Admin/AdminModule.php:409 src/Admin/SettingsFields.php:1224 src/Bot/Flow.php:365 src/Bot/Flow.php:366 src/Bot/Flow.php:461 src/Frontend/ShortcodeModule.php:101
 msgid "Cancel"
 msgstr "取消"
 
@@ -886,15 +886,15 @@ msgstr "置中"
 msgid "Channel ID"
 msgstr "Channel ID"
 
-#: src/Admin/SettingsFields.php:1149 views/settings.php:683
+#: src/Admin/SettingsFields.php:1157 views/settings.php:683
 msgid "Channel access token"
 msgstr "Channel access token"
 
-#: src/Admin/SettingsFields.php:1130 src/Admin/SettingsFields.php:1148 views/settings.php:424 views/settings.php:680
+#: src/Admin/SettingsFields.php:1138 src/Admin/SettingsFields.php:1156 views/settings.php:424 views/settings.php:680
 msgid "Channel secret"
 msgstr "Channel Secret"
 
-#: src/Admin/SettingsFields.php:1162 views/settings.php:808
+#: src/Admin/SettingsFields.php:1170 views/settings.php:808
 msgid "Chat LIFF ID"
 msgstr "聊天用 LIFF ID"
 
@@ -906,7 +906,7 @@ msgstr "聊天列文字"
 msgid "Chat list and lock screen"
 msgstr "聊天列表與鎖定畫面"
 
-#: src/Admin/SettingsFields.php:1157 views/settings.php:766
+#: src/Admin/SettingsFields.php:1165 views/settings.php:766
 msgid "Chatbot"
 msgstr "聊天機器人"
 
@@ -950,7 +950,7 @@ msgstr "選擇圖片"
 msgid "Choose in Settings › Features"
 msgstr "到「設定 › 功能」自己選"
 
-#: src/Admin/SettingsFields.php:1236
+#: src/Admin/SettingsFields.php:1244
 msgid "Choose one of the listed options."
 msgstr "請從清單裡選一個。"
 
@@ -1031,7 +1031,7 @@ msgstr "串接對象已停用"
 msgid "Connector saved."
 msgstr "已儲存串接對象。"
 
-#: src/Admin/AdminModule.php:95 src/Admin/Menu.php:155 src/Admin/SettingsFields.php:1181 src/Integration/ConnectorsAdmin.php:44 src/Integration/ConnectorsAdmin.php:45 src/Support/Features.php:136 views/connectors.php:76
+#: src/Admin/AdminModule.php:95 src/Admin/Menu.php:155 src/Admin/SettingsFields.php:1189 src/Integration/ConnectorsAdmin.php:44 src/Integration/ConnectorsAdmin.php:45 src/Support/Features.php:136 views/connectors.php:76
 msgid "Connectors"
 msgstr "串接對象"
 
@@ -1092,7 +1092,7 @@ msgstr "無法建立存放圖片訊息圖檔的資料夾。"
 msgid "Could not download the message content (HTTP %d)."
 msgstr "無法下載訊息內容（HTTP %d）。"
 
-#: src/Admin/SettingsFields.php:1223
+#: src/Admin/SettingsFields.php:1231
 msgid "Could not load this section."
 msgstr "這個區塊載入失敗。"
 
@@ -1116,7 +1116,7 @@ msgstr "無法連上 LINE 驗證這次的連線。"
 msgid "Could not read the image dimensions."
 msgstr "無法讀取圖片尺寸。"
 
-#: src/Admin/SettingsFields.php:1218
+#: src/Admin/SettingsFields.php:1226
 msgid "Could not save. Check your connection and try again."
 msgstr "無法儲存，請檢查網路後再試一次。"
 
@@ -1152,7 +1152,7 @@ msgstr "憑證"
 msgid "Credentials are encrypted at rest"
 msgstr "憑證已加密儲存"
 
-#: src/Admin/SettingsFields.php:1186 views/settings.php:986
+#: src/Admin/SettingsFields.php:1194 views/settings.php:986
 msgid "Currency"
 msgstr "幣別"
 
@@ -1172,7 +1172,7 @@ msgstr "客人姓名"
 msgid "Customer note"
 msgstr "客人備註"
 
-#: src/Admin/SettingsFields.php:1158 views/settings.php:772
+#: src/Admin/SettingsFields.php:1166 views/settings.php:772
 msgid "Daily reply limit"
 msgstr "每日回覆上限"
 
@@ -1208,7 +1208,7 @@ msgstr "除錯"
 msgid "Debug only"
 msgstr "只看除錯"
 
-#: src/Admin/SettingsFields.php:1161 views/settings.php:807
+#: src/Admin/SettingsFields.php:1169 views/settings.php:807
 msgid "Default LIFF ID"
 msgstr "預設 LIFF ID"
 
@@ -1216,7 +1216,7 @@ msgstr "預設 LIFF ID"
 msgid "Default chatbot"
 msgstr "預設聊天機器人"
 
-#: src/Admin/SettingsFields.php:1138 views/settings.php:518 views/settings.php:519
+#: src/Admin/SettingsFields.php:1146 views/settings.php:518 views/settings.php:519
 msgid "Default destination"
 msgstr "預設導向"
 
@@ -1229,7 +1229,7 @@ msgstr "預設選單：%s，和這個網站記錄的一致。"
 msgid "Default settings"
 msgstr "預設設定"
 
-#: src/Admin/SettingsFields.php:1166 views/settings.php:868
+#: src/Admin/SettingsFields.php:1174 views/settings.php:868
 msgid "Delay before sending"
 msgstr "送出前延遲"
 
@@ -1266,7 +1266,7 @@ msgid "Delivered in the last 30 days"
 msgstr "近 30 天已送達"
 
 #. translators: 1: delivered count, 2: failed count, 3: first error.
-#: src/Admin/AdminModule.php:1017
+#: src/Admin/AdminModule.php:1023
 msgid "Delivered to %1$d, failed for %2$d. %3$s"
 msgstr "成功 %1$d 筆，失敗 %2$d 筆。%3$s"
 
@@ -1302,7 +1302,7 @@ msgstr "關閉"
 msgid "Display name"
 msgstr "顯示名稱"
 
-#: src/Admin/SettingsFields.php:1146 views/settings.php:603
+#: src/Admin/SettingsFields.php:1154 views/settings.php:603
 msgid "Divider"
 msgstr "分隔線"
 
@@ -1374,7 +1374,7 @@ msgstr "直接編輯 JSON"
 msgid "Editing"
 msgstr "編輯中"
 
-#: src/Admin/SettingsFields.php:1134 views/settings.php:441
+#: src/Admin/SettingsFields.php:1142 views/settings.php:441
 msgid "Email address"
 msgstr "Email 地址"
 
@@ -1407,7 +1407,7 @@ msgstr "端點網址"
 msgid "Endpoints under %s: links/by-line/{line_user_id}, links/by-user/{wp_user_id}, links (full list), links/events (changes) and health. Answers hold ids and times only."
 msgstr "%s 底下的端點：links/by-line/{line_user_id}、links/by-user/{wp_user_id}、links（全部列表）、links/events（變動）和 health。回應只有 ID 和時間。"
 
-#: src/Admin/AdminModule.php:966 src/Woo/NotifyTemplates.php:658
+#: src/Admin/AdminModule.php:972 src/Woo/NotifyTemplates.php:662
 msgid "Enter a LINE user id to send the test to."
 msgstr "請輸入要接收測試訊息的 LINE 使用者 ID。"
 
@@ -1593,7 +1593,7 @@ msgstr "回診"
 msgid "For example @moksa. Used by the add-friend shortcode."
 msgstr "例如 @moksa。加好友短代碼會用到。"
 
-#: src/Admin/SettingsFields.php:1153 views/settings.php:709
+#: src/Admin/SettingsFields.php:1161 views/settings.php:709
 msgid "Forward events to"
 msgstr "轉送事件到"
 
@@ -1674,7 +1674,7 @@ msgstr "請幫這個範本取個名稱。"
 msgid "Go to the shop"
 msgstr "前往商店"
 
-#: src/Admin/SettingsFields.php:1152 views/settings.php:701 views/settings.php:702
+#: src/Admin/SettingsFields.php:1160 views/settings.php:701 views/settings.php:702
 msgid "Greeting message"
 msgstr "歡迎訊息"
 
@@ -1682,7 +1682,7 @@ msgstr "歡迎訊息"
 msgid "Half (2500 x 843)"
 msgstr "一半（2500 x 843）"
 
-#: src/Admin/SettingsFields.php:1160 views/settings.php:774
+#: src/Admin/SettingsFields.php:1168 views/settings.php:774
 msgid "Hand-off keyword"
 msgstr "轉真人關鍵字"
 
@@ -1772,11 +1772,11 @@ msgstr "圖片訊息"
 msgid "Imported, result unknown"
 msgstr "匯入資料，結果不明"
 
-#: src/Admin/AdminModule.php:53 src/Admin/SettingsFields.php:1154 src/Support/Features.php:127 views/inbox.php:19 views/inbox.php:45
+#: src/Admin/AdminModule.php:53 src/Admin/SettingsFields.php:1162 src/Support/Features.php:127 views/inbox.php:19 views/inbox.php:45
 msgid "Inbox"
 msgstr "收件匣"
 
-#: src/Admin/SettingsFields.php:1110
+#: src/Admin/SettingsFields.php:1118
 msgid "Incoming messages can no longer be verified, so the bot stops answering and the inbox stops receiving."
 msgstr "清除後無法驗證收到的訊息，機器人會停止回覆，收件匣也收不到新訊息。"
 
@@ -1792,7 +1792,7 @@ msgstr "只看資訊"
 msgid "Install and activate AI Engine, then configure a chatbot in it. AI replies stay switched off until then."
 msgstr "請先安裝並啟用 AI Engine，再在裡面設定一個聊天機器人。在那之前 AI 回覆都不會運作。"
 
-#: src/Admin/SettingsFields.php:1137 views/settings.php:467
+#: src/Admin/SettingsFields.php:1145 views/settings.php:467
 msgid "Invite to add the bot"
 msgstr "邀請加入好友"
 
@@ -1817,7 +1817,7 @@ msgstr "%s 加入"
 msgid "Just one person (a test)"
 msgstr "只發給一個人（測試）"
 
-#: src/Admin/SettingsFields.php:1189 views/settings.php:1025
+#: src/Admin/SettingsFields.php:1197 views/settings.php:1025
 msgid "Keep conversations for"
 msgstr "對話保留"
 
@@ -1825,15 +1825,15 @@ msgstr "對話保留"
 msgid "Keep it this way"
 msgstr "就這樣"
 
-#: src/Admin/SettingsFields.php:1188 views/settings.php:1024
+#: src/Admin/SettingsFields.php:1196 views/settings.php:1024
 msgid "Keep logs for"
 msgstr "紀錄保留"
 
-#: src/Admin/SettingsFields.php:1214
+#: src/Admin/SettingsFields.php:1222
 msgid "Keep my changes"
 msgstr "用我的覆蓋"
 
-#: src/Admin/SettingsFields.php:1171 views/settings.php:909
+#: src/Admin/SettingsFields.php:1179 views/settings.php:909
 msgid "Keep notification history for"
 msgstr "通知記錄保留"
 
@@ -1861,7 +1861,7 @@ msgstr "關鍵字回覆、快速回覆和一步一步問答的對話流程。"
 msgid "Kind"
 msgstr "類型"
 
-#: src/Admin/SettingsFields.php:1180 src/Support/Features.php:135 views/settings.php:26
+#: src/Admin/SettingsFields.php:1188 src/Support/Features.php:135 views/settings.php:26
 msgid "LIFF"
 msgstr "LIFF"
 
@@ -1877,7 +1877,7 @@ msgstr "LINE"
 msgid "LINE Login"
 msgstr "LINE Login"
 
-#: src/Admin/SettingsFields.php:1129
+#: src/Admin/SettingsFields.php:1137
 msgid "LINE Login Channel ID"
 msgstr "LINE Login Channel ID"
 
@@ -1901,11 +1901,11 @@ msgstr "這個網站還沒設定好 LINE 登入。"
 msgid "LINE Login is not set up yet"
 msgstr "LINE 登入還沒設定完成"
 
-#: src/Admin/SettingsFields.php:1179 src/Admin/SettingsFields.php:1182 src/Pay/BlocksSupport.php:74 src/Pay/PayModule.php:102 src/Pay/WooGateway.php:25 src/Pay/WooGateway.php:35 src/Pay/WooGateway.php:54 src/Support/Features.php:133 views/settings.php:28 views/settings.php:976 views/settings.php:980
+#: src/Admin/SettingsFields.php:1187 src/Admin/SettingsFields.php:1190 src/Pay/BlocksSupport.php:74 src/Pay/PayModule.php:102 src/Pay/WooGateway.php:25 src/Pay/WooGateway.php:35 src/Pay/WooGateway.php:54 src/Support/Features.php:133 views/settings.php:28 views/settings.php:976 views/settings.php:980
 msgid "LINE Pay"
 msgstr "LINE Pay"
 
-#: src/Admin/SettingsFields.php:1183
+#: src/Admin/SettingsFields.php:1191
 msgid "LINE Pay Channel ID"
 msgstr "LINE Pay Channel ID"
 
@@ -2009,7 +2009,7 @@ msgstr "LINE Pay 回傳 %1$s：%2$s"
 msgid "LINE Pay returned a response this site could not read."
 msgstr "LINE Pay 回傳了本站無法解析的內容。"
 
-#: src/Admin/SettingsFields.php:1114
+#: src/Admin/SettingsFields.php:1122
 msgid "LINE Pay stops taking payments until a new secret is saved."
 msgstr "清除後 LINE Pay 無法收款，直到存入新的 Channel secret。"
 
@@ -2266,7 +2266,7 @@ msgstr "已連結到 %s"
 msgid "List of items and quantities"
 msgstr "商品與數量清單"
 
-#: src/Admin/SettingsFields.php:1222
+#: src/Admin/SettingsFields.php:1230
 msgid "Loading…"
 msgstr "載入中…"
 
@@ -2278,7 +2278,7 @@ msgstr "位置"
 msgid "Log in with LINE"
 msgstr "使用 LINE 登入"
 
-#: src/Admin/SettingsFields.php:1187 views/settings.php:1015
+#: src/Admin/SettingsFields.php:1195 views/settings.php:1015
 msgid "Log level"
 msgstr "紀錄等級"
 
@@ -2286,7 +2286,7 @@ msgstr "紀錄等級"
 msgid "Login button"
 msgstr "登入按鈕"
 
-#: src/Admin/SettingsFields.php:1173 views/settings.php:914
+#: src/Admin/SettingsFields.php:1181 views/settings.php:914
 msgid "Login buttons"
 msgstr "登入按鈕"
 
@@ -2298,7 +2298,7 @@ msgstr "紀錄"
 msgid "Logs and retention"
 msgstr "紀錄與保存期限"
 
-#: src/Admin/SettingsFields.php:1150 views/settings.php:692
+#: src/Admin/SettingsFields.php:1158 views/settings.php:692
 msgid "Long-lived token"
 msgstr "長效 Token"
 
@@ -2338,11 +2338,11 @@ msgstr "管理範本"
 msgid "Match"
 msgstr "比對方式"
 
-#: src/Admin/SettingsFields.php:1135 views/settings.php:442
+#: src/Admin/SettingsFields.php:1143 views/settings.php:442
 msgid "Match by email"
 msgstr "以 Email 比對"
 
-#: src/Admin/SettingsFields.php:1159 views/settings.php:773
+#: src/Admin/SettingsFields.php:1167 views/settings.php:773
 msgid "Maximum reply length"
 msgstr "回覆長度上限"
 
@@ -2366,7 +2366,7 @@ msgstr "會員代碼"
 msgid "Member records are being updated. Please try again in a few minutes"
 msgstr "會員資料更新中，請過幾分鐘再試一次"
 
-#: src/Admin/SettingsFields.php:1174 src/Member/MemberModule.php:562 src/Support/Features.php:134
+#: src/Admin/SettingsFields.php:1182 src/Member/MemberModule.php:562 src/Support/Features.php:134
 msgid "Membership card"
 msgstr "會員卡"
 
@@ -2420,7 +2420,7 @@ msgstr "訊息和紀錄超過網站管理員設定的保存期限後會自動刪
 msgid "Messages are sent to and received from LINE (LY Corporation). If AI replies are switched on, your message text is passed to the AI service the site has configured. If webhook forwarding is set up, every message is also passed to the address the site owner chose."
 msgstr "訊息會經由 LINE（LY Corporation）傳送和接收。如果開啟了 AI 回覆，你的訊息文字會傳給本站設定的 AI 服務。如果設定了 Webhook 轉送，每則訊息也會轉送到網站管理員指定的網址。"
 
-#: src/Admin/SettingsFields.php:1112
+#: src/Admin/SettingsFields.php:1120
 msgid "Messages sent with the long-lived token stop: replies, broadcasts and order notifications, unless short-lived tokens are selected above."
 msgstr "清除後，用長效權杖送出的訊息都會停止（回覆、群發、訂單通知），除非上方改選短效權杖。"
 
@@ -2432,7 +2432,7 @@ msgstr "你傳給我們 LINE 官方帳號的訊息，以及我們的回覆都會
 msgid "Messaging API"
 msgstr "Messaging API"
 
-#: src/Admin/SettingsFields.php:1147
+#: src/Admin/SettingsFields.php:1155
 msgid "Messaging API Channel ID"
 msgstr "Messaging API Channel ID"
 
@@ -2492,7 +2492,7 @@ msgstr "必須同時符合 LINE Pay 商家幣別和 WooCommerce 商店幣別，�
 msgid "My Account"
 msgstr "我的帳號"
 
-#: src/Admin/SettingsFields.php:1172 views/settings.php:913
+#: src/Admin/SettingsFields.php:1180 views/settings.php:913
 msgid "My Account tab"
 msgstr "我的帳戶分頁"
 
@@ -2548,7 +2548,7 @@ msgstr "已產生新的簽章密鑰。"
 msgid "New template"
 msgstr "新增範本"
 
-#: src/Admin/SettingsFields.php:1131 views/settings.php:426
+#: src/Admin/SettingsFields.php:1139 views/settings.php:426
 msgid "New visitors"
 msgstr "新訪客"
 
@@ -2592,7 +2592,7 @@ msgstr "沒有連結 LINE"
 msgid "No LINE binding was found."
 msgstr "找不到 LINE 綁定。"
 
-#: src/Admin/SettingsFields.php:1136 views/settings.php:445 views/settings.php:446
+#: src/Admin/SettingsFields.php:1144 views/settings.php:445 views/settings.php:446
 msgid "No LINE sign-in for"
 msgstr "不能用 LINE 登入的角色"
 
@@ -2616,7 +2616,7 @@ msgstr "還沒有串接對象。"
 msgid "No conversations yet."
 msgstr "還沒有對話。"
 
-#: src/Admin/AdminModule.php:1007
+#: src/Admin/AdminModule.php:1013
 msgid "No friends have been recorded on this site yet."
 msgstr "這個站台還沒有記錄到任何好友。"
 
@@ -2768,7 +2768,7 @@ msgstr "還沒有任何事件。如果你已經在 LINE Console 按過 Verify �
 msgid "Notification templates"
 msgstr "通知範本"
 
-#: src/Admin/SettingsFields.php:1165 views/settings.php:833 views/settings.php:834
+#: src/Admin/SettingsFields.php:1173 views/settings.php:833 views/settings.php:834
 msgid "Notify on"
 msgstr "通知時機"
 
@@ -2776,7 +2776,7 @@ msgstr "通知時機"
 msgid "Number of items"
 msgstr "商品件數"
 
-#: src/Admin/SettingsFields.php:1211 views/connectors.php:135 views/settings.php:1021
+#: src/Admin/SettingsFields.php:1219 views/connectors.php:135 views/settings.php:1021
 msgid "Off"
 msgstr "關閉"
 
@@ -2796,7 +2796,7 @@ msgstr "在帳戶頁與結帳頁提供 LINE 登入"
 msgid "Offers the official account while the visitor is logging in."
 msgstr "在訪客登入的過程中順帶推薦官方帳號。"
 
-#: src/Admin/SettingsFields.php:1151 views/settings.php:698
+#: src/Admin/SettingsFields.php:1159 views/settings.php:698
 msgid "Official account ID"
 msgstr "官方帳號 ID"
 
@@ -2804,7 +2804,7 @@ msgstr "官方帳號 ID"
 msgid "Old secret valid for"
 msgstr "舊密鑰有效時間"
 
-#: src/Admin/SettingsFields.php:1210 views/connectors.php:135 views/connectors.php:188
+#: src/Admin/SettingsFields.php:1218 views/connectors.php:135 views/connectors.php:188
 msgid "On"
 msgstr "開"
 
@@ -2959,13 +2959,17 @@ msgstr "訂單編號"
 msgid "Order notification"
 msgstr "訂單通知"
 
-#: src/Admin/AdminModule.php:85 src/Admin/Menu.php:151 src/Admin/SettingsFields.php:1164 src/Admin/SettingsFields.php:1178 src/Support/Features.php:132 src/Woo/NotifyTemplates.php:48 views/notifications.php:19 views/notifications.php:42 views/settings.php:827 views/settings.php:830
+#: src/Admin/AdminModule.php:85 src/Admin/Menu.php:151 src/Admin/SettingsFields.php:1172 src/Admin/SettingsFields.php:1186 src/Support/Features.php:132 src/Woo/NotifyTemplates.php:48 views/notifications.php:19 views/notifications.php:42 views/settings.php:827 views/settings.php:830
 msgid "Order notifications"
 msgstr "訂單通知"
 
 #: views/notifications.php:47
 msgid "Order notifications are switched off, so nothing is being sent."
 msgstr "訂單通知已關閉，目前不會送出任何訊息。"
+
+#: src/Admin/AdminModule.php:907 src/Woo/NotifyTemplates.php:655
+msgid "Order notifications are switched off. Turn them on under Settings > Features."
+msgstr "訂單通知已關閉，請到「設定 › 功能」開啟。"
 
 #: src/Woo/OrderContext.php:425 views/notifications.php:97
 msgid "Order number"
@@ -3043,7 +3047,7 @@ msgstr "把這個貼到 Messaging API 頻道，開啟「Use webhook」，然後�
 msgid "Pay Channel ID"
 msgstr "Pay Channel ID"
 
-#: src/Admin/SettingsFields.php:1184 views/settings.php:982
+#: src/Admin/SettingsFields.php:1192 views/settings.php:982
 msgid "Pay Channel secret"
 msgstr "Pay Channel Secret"
 
@@ -3059,7 +3063,7 @@ msgstr "可使用 LINE Pay、LINE Points 或已綁定的信用卡付款。"
 msgid "Payment"
 msgstr "付款"
 
-#: src/Admin/SettingsFields.php:1163 views/settings.php:809
+#: src/Admin/SettingsFields.php:1171 views/settings.php:809
 msgid "Payment LIFF ID"
 msgstr "付款用 LIFF ID"
 
@@ -3155,7 +3159,7 @@ msgstr "另外還會附上 Flex 卡片「%s」，顯示在這則訊息下方。"
 msgid "Point LINE at this site"
 msgstr "把 LINE 指向這個網站"
 
-#: src/Admin/SettingsFields.php:1144 views/settings.php:584
+#: src/Admin/SettingsFields.php:1152 views/settings.php:584
 msgid "Position"
 msgstr "位置"
 
@@ -3171,7 +3175,7 @@ msgstr "預覽"
 msgid "Priority"
 msgstr "優先順序"
 
-#: src/Admin/SettingsFields.php:1133 views/settings.php:440
+#: src/Admin/SettingsFields.php:1141 views/settings.php:440
 msgid "Profile sync"
 msgstr "個人資料同步"
 
@@ -3294,7 +3298,7 @@ msgstr "重新整理預覽"
 msgid "Refunded"
 msgstr "已退款"
 
-#: src/Admin/SettingsFields.php:1202
+#: src/Admin/SettingsFields.php:1210
 msgid "Reload"
 msgstr "重新整理"
 
@@ -3406,11 +3410,11 @@ msgstr "圖文選單圖片必須小於或等於 1 MB。"
 msgid "Rich menu images must be JPEG or PNG."
 msgstr "圖文選單圖片必須是 JPEG 或 PNG。"
 
-#: src/Admin/AdminModule.php:81 src/Admin/Menu.php:147 src/Admin/SettingsFields.php:1177 src/Support/Features.php:131 views/richmenus.php:18
+#: src/Admin/AdminModule.php:81 src/Admin/Menu.php:147 src/Admin/SettingsFields.php:1185 src/Support/Features.php:131 views/richmenus.php:18
 msgid "Rich menus"
 msgstr "圖文選單"
 
-#: src/Admin/SettingsFields.php:1132 views/settings.php:434
+#: src/Admin/SettingsFields.php:1140 views/settings.php:434
 msgid "Role for new accounts"
 msgstr "新帳號的角色"
 
@@ -3430,7 +3434,7 @@ msgstr "規則先比對強度（完全相符、開頭、比對式、包含、萬
 msgid "Sally"
 msgstr "莎莉"
 
-#: src/Admin/SettingsFields.php:1185 src/Pay/PayModule.php:176 views/settings.php:983
+#: src/Admin/SettingsFields.php:1193 src/Pay/PayModule.php:176 views/settings.php:983
 msgid "Sandbox"
 msgstr "沙盒"
 
@@ -3478,7 +3482,7 @@ msgstr "已儲存的圖片訊息"
 msgid "Saved templates"
 msgstr "已儲存的範本"
 
-#: src/Admin/SettingsFields.php:1221
+#: src/Admin/SettingsFields.php:1229
 msgid "Saved · %s"
 msgstr "已儲存 · %s"
 
@@ -3594,12 +3598,12 @@ msgstr "傳送中…"
 msgid "Sent (30 days)"
 msgstr "近 30 天已送出"
 
-#: src/Admin/AdminModule.php:928
+#: src/Admin/AdminModule.php:934
 msgid "Sent again. The result is in the list below."
 msgstr "已重新發送，結果在下方列表。"
 
 #. translators: %d: number of recipients.
-#: src/Admin/AdminModule.php:1030
+#: src/Admin/AdminModule.php:1036
 msgid "Sent to %d people."
 msgstr "已送出給 %d 個人。"
 
@@ -3608,7 +3612,7 @@ msgid "Sent when someone adds the account. You can use {display_name}, {site_nam
 msgstr "有人加入好友時送出。可以使用 {display_name}、{site_name} 和 {site_url}。"
 
 #. translators: %s: order number used for the preview.
-#: src/Woo/NotifyTemplates.php:694
+#: src/Woo/NotifyTemplates.php:698
 msgid "Sent, using order %s for the values."
 msgstr "已送出，變數取自訂單 %s。"
 
@@ -3636,11 +3640,11 @@ msgstr "已設定"
 msgid "Settings"
 msgstr "設定"
 
-#: src/Admin/SettingsFields.php:1200 views/settings.php:361
+#: src/Admin/SettingsFields.php:1208 views/settings.php:361
 msgid "Settings saved."
 msgstr "設定已儲存。"
 
-#: src/Admin/SettingsFields.php:1201
+#: src/Admin/SettingsFields.php:1209
 msgid "Settings saved. Reload the page to see every change."
 msgstr "設定已儲存，重新整理頁面才會看到全部變更。"
 
@@ -3720,7 +3724,7 @@ msgstr "用 LINE 登入"
 msgid "Sign in with one tap next time"
 msgstr "下次用 LINE 一鍵登入"
 
-#: src/Admin/SettingsFields.php:1108
+#: src/Admin/SettingsFields.php:1116
 msgid "Signing in with LINE stops working until a new secret is saved."
 msgstr "清除後無法用 LINE 登入，直到存入新的 Channel secret。"
 
@@ -3732,7 +3736,7 @@ msgstr "簽章密鑰"
 msgid "Signing secret — copy it now. It is not shown again."
 msgstr "簽章密鑰：請現在複製，之後不會再顯示。"
 
-#: src/Admin/SettingsFields.php:1143 views/richmenus.php:126 views/settings.php:573
+#: src/Admin/SettingsFields.php:1151 views/richmenus.php:126 views/settings.php:573
 msgid "Size"
 msgstr "尺寸"
 
@@ -3740,11 +3744,11 @@ msgstr "尺寸"
 msgid "Small"
 msgstr "小"
 
-#: src/Admin/SettingsFields.php:1206
+#: src/Admin/SettingsFields.php:1214
 msgid "Some values were not accepted. Check the highlighted settings; nothing was saved."
 msgstr "有些值不符合規則，請看標示的欄位；這次什麼都沒有儲存。"
 
-#: src/Admin/SettingsFields.php:1240
+#: src/Admin/SettingsFields.php:1248
 msgid "Someone else changed this after you opened the page. Nothing was saved; check it and save again."
 msgstr "你開啟這頁之後，有人改了這一項。這次什麼都沒有儲存，請確認後再存一次。"
 
@@ -3800,7 +3804,7 @@ msgstr "狀態代碼"
 msgid "Statuses"
 msgstr "狀態"
 
-#: src/Admin/SettingsFields.php:1139 views/settings.php:545
+#: src/Admin/SettingsFields.php:1147 views/settings.php:545
 msgid "Stay signed in for"
 msgstr "登入狀態保留"
 
@@ -3943,7 +3947,7 @@ msgstr "範本"
 msgid "Test event queued. It is sent within a minute; failures show below."
 msgstr "測試事件已排入佇列，一分鐘內送出；送失敗會列在下方。"
 
-#: src/Admin/AdminModule.php:973
+#: src/Admin/AdminModule.php:979
 msgid "Test sent."
 msgstr "測試訊息已送出。"
 
@@ -3951,7 +3955,7 @@ msgstr "測試訊息已送出。"
 msgid "Text"
 msgstr "文字"
 
-#: src/Admin/SettingsFields.php:1142 views/settings.php:569
+#: src/Admin/SettingsFields.php:1150 views/settings.php:569
 msgid "Text colour"
 msgstr "文字顏色"
 
@@ -4057,7 +4061,7 @@ msgstr "這個通知信箱格式不正確。"
 msgid "That order could not be found."
 msgstr "找不到這張訂單。"
 
-#: src/Admin/AdminModule.php:918
+#: src/Admin/AdminModule.php:924
 msgid "That order no longer exists."
 msgstr "這張訂單已經不存在了。"
 
@@ -4077,7 +4081,7 @@ msgstr "這組快速回覆已經不存在了。"
 msgid "That rich menu no longer exists."
 msgstr "這個圖文選單已經不存在了。"
 
-#: src/Admin/AdminModule.php:908
+#: src/Admin/AdminModule.php:914
 msgid "That row does not name an order and a status to resend."
 msgstr "這一列沒有指明要重送哪張訂單、哪個狀態。"
 
@@ -4085,7 +4089,7 @@ msgstr "這一列沒有指明要重送哪張訂單、哪個狀態。"
 msgid "That rule no longer exists."
 msgstr "這條規則已經不存在了。"
 
-#: src/Admin/AdminModule.php:950
+#: src/Admin/AdminModule.php:956
 msgid "That template could not be loaded."
 msgstr "無法載入這個範本。"
 
@@ -4433,15 +4437,15 @@ msgstr "標題上限為 %d 字。"
 msgid "The title on card %1$d is longer than %2$d characters."
 msgstr "第 %1$d 張卡片的標題超過 %2$d 字。"
 
-#: src/Admin/SettingsFields.php:1239
+#: src/Admin/SettingsFields.php:1247
 msgid "The value is not in a valid format."
 msgstr "格式不正確。"
 
-#: src/Admin/SettingsFields.php:1237
+#: src/Admin/SettingsFields.php:1245
 msgid "The value is out of the allowed range."
 msgstr "數值超出允許範圍。"
 
-#: src/Admin/SettingsFields.php:1238
+#: src/Admin/SettingsFields.php:1246
 msgid "The value is too long."
 msgstr "內容太長。"
 
@@ -4465,7 +4469,7 @@ msgstr "整則訊息剛好等於這段文字"
 msgid "Their answer"
 msgstr "客人的回答"
 
-#: src/Woo/NotifyTemplates.php:609 src/Woo/NotifyTemplates.php:674
+#: src/Woo/NotifyTemplates.php:609 src/Woo/NotifyTemplates.php:678
 msgid "There are no orders yet to build a preview from."
 msgstr "還沒有訂單可以用來產生預覽。"
 
@@ -4481,7 +4485,7 @@ msgstr "這幾項套用到每一張卡片。LINE 會拒絕卡片結構不一致�
 msgid "These cover the common card. Anything else -- extra rows, colours, more buttons -- is edited in the JSON."
 msgstr "這幾欄涵蓋最常見的卡片。其他的（多幾列、顏色、更多按鈕）請在 JSON 裡編輯。"
 
-#: src/Admin/SettingsFields.php:1207
+#: src/Admin/SettingsFields.php:1215
 msgid "These settings were changed by someone else"
 msgstr "這些設定剛被別人改過"
 
@@ -4489,7 +4493,7 @@ msgstr "這些設定剛被別人改過"
 msgid "They cannot reach you until you add the official account as a friend"
 msgstr "還沒加好友的話，訊息會送不到"
 
-#: src/Admin/SettingsFields.php:1208
+#: src/Admin/SettingsFields.php:1216
 msgid "They were saved after you opened this page. Nothing has been saved yet."
 msgstr "在你開啟這頁之後，有人存了新的值。你的變更還沒儲存。"
 
@@ -4657,7 +4661,7 @@ msgstr "這個回傳不屬於這筆付款。"
 msgid "This rich menu has no tappable areas yet."
 msgstr "這個圖文選單還沒有設定任何可點擊區塊。"
 
-#: src/Admin/AdminModule.php:1124
+#: src/Admin/AdminModule.php:1130
 msgid "This screen is missing."
 msgstr "找不到這個畫面。"
 
@@ -4673,7 +4677,7 @@ msgstr "這次的連線屬於另一個頻道。"
 msgid "This session could not be verified. Reopen the page from LINE."
 msgstr "這次的連線無法驗證，請從 LINE 重新開啟頁面。"
 
-#: src/Admin/SettingsFields.php:1235
+#: src/Admin/SettingsFields.php:1243
 msgid "This setting cannot be empty."
 msgstr "這個設定不能空白。"
 
@@ -4691,7 +4695,7 @@ msgid "This site tracks %s."
 msgid_plural "This site tracks %s."
 msgstr[0] "這個網站記錄了 %s 個。"
 
-#: src/Woo/NotifyTemplates.php:682
+#: src/Woo/NotifyTemplates.php:686
 msgid "This template did not produce a valid message. Check the JSON and the placeholders."
 msgstr "這個範本沒有產生有效的訊息，請檢查 JSON 和變數。"
 
@@ -4755,7 +4759,7 @@ msgstr "物流單號，來自綠界、RY Tools、AST 或 Shipment Tracking"
 msgid "Tracking numbers are read from ECPay, RY Tools, Advanced Shipment Tracking and WooCommerce Shipment Tracking. After the last attempt the notification is sent anyway, without the number."
 msgstr "物流單號會從綠界、RY Tools、Advanced Shipment Tracking 和 WooCommerce Shipment Tracking 讀取。試到最後一次仍然沒有的話，通知還是會送出，只是不含單號。"
 
-#: src/Admin/SettingsFields.php:1168 src/Admin/SettingsFields.php:1169 src/Admin/SettingsFields.php:1170 views/settings.php:872
+#: src/Admin/SettingsFields.php:1176 src/Admin/SettingsFields.php:1177 src/Admin/SettingsFields.php:1178 views/settings.php:872
 msgid "Tracking wait"
 msgstr "等待設定"
 
@@ -4771,7 +4775,7 @@ msgstr "觸發"
 msgid "Trigger text"
 msgstr "觸發文字"
 
-#: src/Admin/SettingsFields.php:1219
+#: src/Admin/SettingsFields.php:1227
 msgid "Try again"
 msgstr "再試一次"
 
@@ -4791,7 +4795,7 @@ msgstr "最多兩把金鑰，請先作廢一把再產生新的。"
 msgid "Type"
 msgstr "類型"
 
-#: src/Admin/AdminModule.php:981
+#: src/Admin/AdminModule.php:987
 msgid "Type SEND in the confirmation box to go ahead."
 msgstr "請在確認欄位輸入 SEND 才會送出。"
 
@@ -4849,7 +4853,7 @@ msgstr "設為所有人的預設選單"
 msgid "Use the sandbox environment (no real money moves)"
 msgstr "使用沙盒環境（不會有實際金流）"
 
-#: src/Admin/SettingsFields.php:1215
+#: src/Admin/SettingsFields.php:1223
 msgid "Use the saved values"
 msgstr "改用目前存的值"
 
@@ -4890,7 +4894,7 @@ msgstr "訪客"
 msgid "Voided"
 msgstr "已作廢"
 
-#: src/Admin/SettingsFields.php:1167 views/settings.php:869
+#: src/Admin/SettingsFields.php:1175 views/settings.php:869
 msgid "Wait for tracking"
 msgstr "等待物流單號"
 
@@ -5059,7 +5063,7 @@ msgstr "WooCommerce 沒有啟用，沒有商品可以建立卡片。"
 msgid "WooCommerce is not active, so there is nothing to notify about."
 msgstr "WooCommerce 沒有啟用，因此沒有可以通知的內容。"
 
-#: src/Admin/AdminModule.php:912 src/Woo/NotifyTemplates.php:597 src/Woo/NotifyTemplates.php:662
+#: src/Admin/AdminModule.php:918 src/Woo/NotifyTemplates.php:597 src/Woo/NotifyTemplates.php:666
 msgid "WooCommerce is not active."
 msgstr "WooCommerce 沒有啟用。"
 
@@ -5088,7 +5092,7 @@ msgstr "WordPress 有 AI Client，但還沒接上任何供應商，所以目前�
 msgid "Working..."
 msgstr "處理中…"
 
-#: src/Admin/AdminModule.php:961
+#: src/Admin/AdminModule.php:967
 msgid "Write a message or choose a template first."
 msgstr "請先輸入訊息內容或選擇一個範本。"
 
@@ -5173,7 +5177,7 @@ msgstr "你沒有權限回覆對話。"
 msgid "You cannot resend notifications."
 msgstr "你沒有權限重新發送通知。"
 
-#: src/Admin/AdminModule.php:935
+#: src/Admin/AdminModule.php:941
 msgid "You cannot send broadcasts."
 msgstr "你沒有權限群發訊息。"
 
@@ -5209,7 +5213,7 @@ msgstr "你沒有權限管理圖文選單。"
 msgid "You do not have permission to manage templates."
 msgstr "你沒有權限管理範本。"
 
-#: src/Admin/AdminModule.php:1106
+#: src/Admin/AdminModule.php:1112
 msgid "You do not have permission to view this page."
 msgstr "你沒有權限檢視這個頁面。"
 
@@ -5229,7 +5233,7 @@ msgstr "你的帳號還沒有 Email 地址。請在下方填寫，才收得到�
 msgid "Your account has no email address yet. Add one below so you can reset your password and receive mail from this site."
 msgstr "你的帳號還沒有 Email 地址。請在下方填寫，才能重設密碼，也才收得到本站寄出的信。"
 
-#: src/Admin/SettingsFields.php:1217
+#: src/Admin/SettingsFields.php:1225
 msgid "Your login has expired. Log in again, then save; your changes are still on this page."
 msgstr "登入已過期，請重新登入後再儲存；你的變更還留在這頁。"
 
@@ -5439,7 +5443,7 @@ msgstr "沒有提供詳細說明"
 msgid "not published"
 msgstr "尚未發布"
 
-#: src/Admin/SettingsFields.php:1209
+#: src/Admin/SettingsFields.php:1217
 msgid "now saved as:"
 msgstr "目前存的是："
 
@@ -5458,7 +5462,7 @@ msgstr "Y年n月j日"
 msgid "refunded %s"
 msgstr "已退款 %s"
 
-#: src/Admin/SettingsFields.php:1213
+#: src/Admin/SettingsFields.php:1221
 msgid "replaced by someone else"
 msgstr "已被別人換過"
 
