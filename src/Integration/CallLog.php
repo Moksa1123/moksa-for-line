@@ -7,6 +7,7 @@
  * Successful calls are not logged one by one: for each request (method and
  * route) only the last success is kept, written at most once a minute, so
  * the time shown can be up to a minute earlier than the real last success.
+ * A success that follows a failure is written at once.
  * Failed calls (after the key was accepted) are kept one by one.
  *
  * Neither log holds a request or response body, a person's details or an IP
@@ -62,7 +63,12 @@ class CallLog {
 		$key  = $method . ' ' . $template;
 		$last = $ok[ $key ] ?? null;
 
-		if ( is_array( $last ) && (int) $last[3] === $status && (int) $last[0] > time() - self::OK_EVERY ) {
+		// A success older than the newest failure is written at once, so the
+		// newest call shown is not a failure that has since recovered.
+		$fails       = self::read( self::CALLS_PREFIX . $id );
+		$newest_fail = $fails ? (int) end( $fails )[0] : 0;
+
+		if ( is_array( $last ) && (int) $last[3] === $status && (int) $last[0] > time() - self::OK_EVERY && (int) $last[0] > $newest_fail ) {
 			return;
 		}
 

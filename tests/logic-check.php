@@ -342,6 +342,26 @@ Options::set( 'feature_broadcast', false );
 $switch_on->invoke( null );
 check( false === (bool) get_option( $broadcast ), 'broadcast the owner switched off stays off' );
 
+// Connector call log: successes are written at most once a minute, except
+// one that follows a failure.
+require_once $base . '/src/Integration/CallLog.php';
+
+$cl = \Mofoline\Integration\CallLog::class;
+$cl::forget( 't' );
+$cl::call( 't', 'GET', '/links', 200, '', 5 );
+$ok_key = $cl::OK_PREFIX . 't';
+$GLOBALS['stub_options'][ $ok_key ]['GET /links'][0] = time() - 30;
+$cl::call( 't', 'GET', '/links', 200, '', 5 );
+check( time() - 30 === (int) $cl::successes( 't' )[0][0], 'a repeat success within a minute is not written' );
+
+$cl::call( 't', 'POST', '/links', 500, 'mofoline_error', 5 );
+$calls_key = $cl::CALLS_PREFIX . 't';
+$GLOBALS['stub_options'][ $calls_key ][0][0] = time() - 10;
+$cl::call( 't', 'GET', '/links', 200, '', 5 );
+$last = $cl::last( 't' );
+check( 200 === (int) $last[3] && time() === (int) $last[0], 'a success within a minute of a failure is written, and last() shows it' );
+$cl::forget( 't' );
+
 echo "\n";
 echo 0 === $failures ? "All checks passed.\n" : "{$failures} check(s) failed.\n";
 exit( 0 === $failures ? 0 : 1 );
