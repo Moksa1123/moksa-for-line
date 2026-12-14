@@ -598,8 +598,8 @@ class PayModule {
 	}
 
 	/**
-	 * Load an order bypassing the object cache, so a status another request
-	 * wrote a moment ago is seen.
+	 * Load an order straight from the database, not the object cache, so a
+	 * status another request wrote a moment ago is seen.
 	 *
 	 * @param int $order_id WooCommerce order id.
 	 * @return \WC_Order|null
