@@ -209,7 +209,22 @@ try {
 	} else {
 		console.log('   (this site uses every feature; card not shown)');
 	}
+
+	// LINE Pay switched on but never used: no payments yet. The upgrade keeps
+	// it on, and checkout still offers it on the next request.
+	const up = await admin.rest('POST', '/g3/v1/menu/upgrade', { pay: true });
+	if (up.status === 409) {
+		console.log('   (payments table has rows; pay-without-payments case skipped)');
+	} else {
+		const pa = up.json;
+		check('pay case: set up with pay_enabled 1 and no payments', pa.before.raw.pay_enabled === '1' && !pa.before.rows.payments, JSON.stringify([pa.before.raw.pay_enabled, pa.before.rows.payments]));
+		check('pay case: upgrade stores LINE Pay on', pa.after.stored.pay === '1', String(pa.after.stored.pay));
+		check('pay case: LINE Pay not on the switched-off card', !(pa.after.hidden?.features || []).includes('pay'), JSON.stringify(pa.after.hidden));
+		const co = (await admin.rest('POST', '/g3/v1/menu/pay-checkout')).json;
+		check('pay case: LINE Pay gateway registered and offered at checkout', co.registered && co.available, JSON.stringify(co));
+	}
 } finally {
+	await admin.rest('POST', '/g3/v1/menu/pay-restore');
 	// Put back every option this run touched.
 	const now = await raw();
 	for (const name of new Set([...Object.keys(now), ...Object.keys(saved)])) {
