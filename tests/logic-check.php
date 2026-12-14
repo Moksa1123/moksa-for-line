@@ -314,6 +314,34 @@ $long_label['contents']['body']['contents'][] = array(
 );
 check( count( Validator::check_message( $long_label ) ) > 0, 'an over-long action label is caught' );
 
+// Broadcast comes on the first time the Messaging API credentials are
+// complete, unless the owner has saved the switch already.
+require_once $base . '/src/Api/TokenManager.php';
+require_once $base . '/src/Admin/SettingsFields.php';
+
+$switch_on = new ReflectionMethod( \Mofoline\Admin\SettingsFields::class, 'switch_on_broadcast' );
+$switch_on->setAccessible( true );
+$broadcast = Options::PREFIX . 'feature_broadcast';
+$set_creds = static function ( string $id, string $secret ): void {
+	Options::set( 'token_mode', 'stateless' );
+	Options::set( 'messaging_channel_id', $id );
+	Options::set( 'messaging_secret', $secret );
+	Options::flush_cache();
+};
+
+unset( $GLOBALS['stub_options'][ $broadcast ] );
+$set_creds( '', '' );
+$switch_on->invoke( null );
+check( null === get_option( $broadcast, null ), 'broadcast stays unset while the Messaging API is not set up' );
+
+$set_creds( '1234567890', 'abcdef0123456789abcdef0123456789' );
+$switch_on->invoke( null );
+check( true === (bool) get_option( $broadcast ), 'broadcast comes on once the Messaging API is set up' );
+
+Options::set( 'feature_broadcast', false );
+$switch_on->invoke( null );
+check( false === (bool) get_option( $broadcast ), 'broadcast the owner switched off stays off' );
+
 echo "\n";
 echo 0 === $failures ? "All checks passed.\n" : "{$failures} check(s) failed.\n";
 exit( 0 === $failures ? 0 : 1 );

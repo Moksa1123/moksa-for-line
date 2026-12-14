@@ -1099,10 +1099,28 @@ final class SettingsFields {
 		// A cached token was issued for the old channel credentials.
 		if ( array_intersect( $written, self::TOKEN_KEYS ) ) {
 			\Mofoline\Api\TokenManager::forget();
+			self::switch_on_broadcast();
 		}
 
 		// Turning a module on can need its tables.
 		Migrator::maybe_upgrade();
+	}
+
+	/**
+	 * Broadcast needs the Messaging API, so it comes on by itself the first
+	 * time the Messaging API credentials are complete. A switch the owner
+	 * has already saved, either way, is left as it is.
+	 */
+	private static function switch_on_broadcast(): void {
+		if ( null !== get_option( Options::PREFIX . 'feature_broadcast', null ) ) {
+			return;
+		}
+
+		if ( ! \Mofoline\Api\TokenManager::is_configured() ) {
+			return;
+		}
+
+		Options::set( 'feature_broadcast', true );
 	}
 
 	/**
