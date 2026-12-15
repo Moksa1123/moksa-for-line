@@ -4,7 +4,7 @@ Tags: line, line login, line pay, chatbot, woocommerce
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.7.0-rc4
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -163,9 +163,8 @@ First release. If you previously ran the Moksa LINE Login plugin, this imports i
 
 == Changelog ==
 
-= 1.7.0-rc4 =
+= 1.7.0 =
 
-* Test build, not released on WordPress.org.
 * A shorter menu: at most five entries (Dashboard, Inbox, Messages, Orders, Settings). Related screens open as tabs of their entry, and every screen keeps its address, so bookmarks and links still work.
 * Sites that arrange their admin menu with a menu editor (such as Admin Menu Editor) keep their own names and order; screens of switched-off features are still taken out of the menu. A switched-off screen opened from an old link shows a notice with a button to switch it on.
 * New Settings › Features tab: switch the inbox, auto replies, AI replies, broadcast, rich menus, order notifications, LINE Pay, membership card, LIFF and connectors on or off. A switched-off feature leaves the menu and its settings; its data is kept.
