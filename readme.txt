@@ -4,7 +4,7 @@ Tags: line, line login, line pay, chatbot, woocommerce
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.7.0-rc3
+Stable tag: 1.7.0-rc4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -160,7 +160,7 @@ First release. If you previously ran the Moksa LINE Login plugin, this imports i
 
 == Changelog ==
 
-= 1.7.0-rc3 =
+= 1.7.0-rc4 =
 
 * Test build, not released on WordPress.org.
 * A shorter menu: at most five entries (Dashboard, Inbox, Messages, Orders, Settings). Related screens open as tabs of their entry, and every screen keeps its address, so bookmarks and links still work.
@@ -171,6 +171,9 @@ First release. If you previously ran the Moksa LINE Login plugin, this imports i
 * Connectors: an outside system such as an ERP can read LINE bindings over REST with an API key made by the plugin. Keys are shown once, stored only as a hash, and can be replaced with a one-day overlap or at once.
 * New endpoints for connectors: every binding a page at a time, binding changes since a given point, and a health check. They exist only while the Connectors feature is on and a connector has been added.
 * Binding changes are kept in a table of their own (the last 1000, up to 30 days), made when the first connector is added.
+* Broadcast switches on by itself the first time the Messaging API settings are complete, unless it was already switched on or off by hand.
+* A connector's call log shows a successful call right away when it follows a failed one, so a recovered connector no longer looks failed for up to a minute.
+* Fewer database reads: the settings read on every page load are loaded together in one query, shared with other Moksa plugins on the site.
 
 = 1.6.0 =
 
