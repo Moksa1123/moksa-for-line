@@ -80,6 +80,37 @@ Mofoline\Support\BundledTranslations::init();
 // on the site is the one that runs.
 require_once MOFOLINE_DIR . 'lib/moksa-kit/moksa-kit.php';
 
+// Settings read on every request (feature switches, login button, account
+// tab) and on every admin screen. The kit loads them with one query, so the
+// ones never saved do not cost a query each.
+if ( function_exists( 'moksa_kit_register_options' ) ) {
+	moksa_kit_register_options(
+		'mofoline',
+		array(
+			'mofoline_db_version',
+			'mofoline_inbox_enabled',
+			'mofoline_feature_autoreply',
+			'mofoline_ai_enabled',
+			'mofoline_feature_broadcast',
+			'mofoline_feature_richmenu',
+			'mofoline_feature_ordernotify',
+			'mofoline_feature_pay',
+			'mofoline_pay_enabled',
+			'mofoline_member_card',
+			'mofoline_feature_liff',
+			'mofoline_feature_connectors',
+			'mofoline_woo_account_tab',
+			'mofoline_woo_login_buttons',
+			'mofoline_button_position',
+			'mofoline_account_endpoint',
+			'mofoline_features_hidden',
+			'mofoline_channel_id',
+			'mofoline_token_mode',
+			'mofoline_messaging_channel_id',
+		)
+	);
+}
+
 register_activation_hook( __FILE__, array( 'Mofoline\\Plugin', 'activate' ) );
 register_deactivation_hook( __FILE__, array( 'Mofoline\\Plugin', 'deactivate' ) );
 
