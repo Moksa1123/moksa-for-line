@@ -131,6 +131,9 @@ with LINE's published APIs; you supply your own channel credentials.
 
 == Upgrade Notice ==
 
+= 1.7.0 =
+Shorter menu and a Features tab. Features your site uses stay on; a one-time notice lists any that were switched off and can restore them. Broadcast appears once the Messaging API is set up; nothing is sent automatically.
+
 = 1.6.0 =
 When someone signs in with LINE and their LINE email address already has an account, LINE is now linked to that account and they are signed in. Sites that switched Match by email off keep it off. To keep some roles on passwords only, tick them under "No LINE sign-in for".
 
@@ -171,7 +174,7 @@ First release. If you previously ran the Moksa LINE Login plugin, this imports i
 * Connectors: an outside system such as an ERP can read LINE bindings over REST with an API key made by the plugin. Keys are shown once, stored only as a hash, and can be replaced with a one-day overlap or at once.
 * New endpoints for connectors: every binding a page at a time, binding changes since a given point, and a health check. They exist only while the Connectors feature is on and a connector has been added.
 * Binding changes are kept in a table of their own (the last 1000, up to 30 days), made when the first connector is added.
-* Broadcast switches on by itself the first time the Messaging API settings are complete, unless it was already switched on or off by hand.
+* Broadcast switches on by itself the first time the Messaging API settings are complete, unless it was already switched on or off by hand. This only adds the Broadcast screen to the menu; nothing is sent until you send a broadcast yourself.
 * A connector's call log shows a successful call right away when it follows a failed one, so a recovered connector no longer looks failed for up to a minute.
 * Fewer database reads: the settings read on every page load are loaded together in one query, shared with other Moksa plugins on the site.
 
