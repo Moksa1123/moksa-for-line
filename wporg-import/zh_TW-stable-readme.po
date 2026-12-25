@@ -22,8 +22,8 @@ msgid "Moksa for LINE"
 msgstr "Moksa for LINE"
 
 #. Found in faq paragraph.
-msgid "That depends on the two-factor plugin. Once LINE has confirmed who the visitor is, WordPress completes the sign-in the usual way, so a plugin that asks for its second step after any WordPress sign-in asks for it here too. One that only covers the password form may not. Try it with a test account first. If your administrator accounts rely on two-factor authentication and your plugin does not ask after a LINE sign-in, do not link them to LINE: sign them in with a password instead."
-msgstr "要看你用的是哪一支兩步驟驗證外掛。LINE 確認訪客的身分之後，WordPress 會照一般方式完成登入，所以只要是登入後就會要求第二步的外掛，用 LINE 登入一樣會要求；只管密碼登入表單的外掛就不一定會。請先用測試帳號試一次。如果你的管理員帳號有用兩步驟驗證，而你的外掛在 LINE 登入後不會要求第二步，就不要把這些帳號連結到 LINE，請改用密碼登入。"
+msgid "That depends on the two-factor plugin. Once LINE has confirmed who the visitor is, WordPress completes the sign-in the usual way, so a plugin that asks for its second step after any WordPress sign-in asks for it here too. One that only covers the password form may not, and one that expects its code together with the password may refuse the LINE sign-in. Try it with a test account first. If your administrator accounts rely on two-factor authentication and your plugin does not ask after a LINE sign-in, do not link them to LINE: sign them in with a password instead."
+msgstr "要看你用的是哪一支兩步驟驗證外掛。LINE 確認訪客的身分之後，WordPress 會照一般方式完成登入，所以只要是登入後就會要求第二步的外掛，用 LINE 登入一樣會要求；只管密碼登入表單的外掛就不一定會；要求驗證碼跟密碼一起送出的外掛，可能會直接擋下 LINE 登入。請先用測試帳號試一次。如果你的管理員帳號有用兩步驟驗證，而你的外掛在 LINE 登入後不會要求第二步，就不要把這些帳號連結到 LINE，請改用密碼登入。"
 
 #. Found in faq header.
 msgid "Does signing in with LINE go through my two-factor plugin?"
@@ -577,11 +577,11 @@ msgstr "修正後台有些連結、篩選和搜尋會開到不存在的頁面，
 
 #. Found in changelog list item.
 msgid "Links on the Order notifications, Payments and WooCommerce LINE Pay screens open the right settings tab."
-msgstr "「訂單通知」、「付款」和 WooCommerce 的 LINE Pay 設定頁上的連結，會打開正確的設定分頁。"
+msgstr "「訂單通知」、「收款」和 WooCommerce 的 LINE Pay 設定頁上的連結，會打開正確的設定分頁。"
 
 #. Found in changelog list item.
-msgid "Filters, search and page links on the Inbox, LINE users, Order notifications and Logs screens work again, and so does the inbox link on Auto replies."
-msgstr "「收件匣」、「LINE 會員」、「訂單通知」和「紀錄」頁的篩選、搜尋和換頁恢復正常，「自動回覆」頁的收件匣連結也是。"
+msgid "Filters and search on the Inbox, LINE users, Order notifications and Logs screens work again, and so do the page links on Logs and the inbox link on Auto replies."
+msgstr "「收件匣」、「LINE 使用者」、「訂單通知」和「紀錄」頁的篩選和搜尋恢復正常，「紀錄」頁的換頁和「自動回覆」頁的收件匣連結也是。"
 
 #. Found in changelog list item.
 msgid "The unread count in the menu updates while the inbox is open."

@@ -67,7 +67,7 @@ Somebody arriving through LINE has proven only that they hold a LINE account. Th
 
 = Does signing in with LINE go through my two-factor plugin? =
 
-That depends on the two-factor plugin. Once LINE has confirmed who the visitor is, WordPress completes the sign-in the usual way, so a plugin that asks for its second step after any WordPress sign-in asks for it here too. One that only covers the password form may not. Try it with a test account first. If your administrator accounts rely on two-factor authentication and your plugin does not ask after a LINE sign-in, do not link them to LINE: sign them in with a password instead.
+That depends on the two-factor plugin. Once LINE has confirmed who the visitor is, WordPress completes the sign-in the usual way, so a plugin that asks for its second step after any WordPress sign-in asks for it here too. One that only covers the password form may not, and one that expects its code together with the password may refuse the LINE sign-in. Try it with a test account first. If your administrator accounts rely on two-factor authentication and your plugin does not ask after a LINE sign-in, do not link them to LINE: sign them in with a password instead.
 
 = I already use the Moksa LINE Login plugin. What happens to my data? =
 
@@ -169,7 +169,7 @@ First release. If you previously ran the Moksa LINE Login plugin, this imports i
 = 1.7.1 =
 
 * Links on the Order notifications, Payments and WooCommerce LINE Pay screens open the right settings tab.
-* Filters, search and page links on the Inbox, LINE users, Order notifications and Logs screens work again, and so does the inbox link on Auto replies.
+* Filters and search on the Inbox, LINE users, Order notifications and Logs screens work again, and so do the page links on Logs and the inbox link on Auto replies.
 * The unread count in the menu updates while the inbox is open.
 * The order notification history shows order statuses and results in your site language.
 * FAQ: whether a LINE sign-in asks for a second step depends on your two-factor plugin.

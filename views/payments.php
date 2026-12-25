@@ -8,15 +8,18 @@
 use Mofoline\Admin\AdminModule;
 use Mofoline\Pay\LinePayClient;
 use Mofoline\Pay\Payments;
+use Mofoline\Support\Features;
 use Mofoline\Support\Options;
 
 defined( 'ABSPATH' ) || exit;
 
 ( static function (): void {
 	// Switched off is a normal state, not an error. Say so, and link straight
-	// to the settings page that turns it on.
+	// to the settings tab that turns it on. While the feature itself is off, the
+	// LINE Pay tab is not there and the switch is on the Features tab.
 	if ( ! Options::get( 'pay_enabled' ) ) {
-		$settings_url = admin_url( 'admin.php?page=' . AdminModule::SLUG . '-settings&tab=pay' );
+		$feature_on   = Features::on( 'pay' );
+		$settings_url = admin_url( 'admin.php?page=' . AdminModule::SLUG . '-settings&tab=' . ( $feature_on ? 'pay' : 'features' ) );
 		?>
 		<div class="wrap mofoline-wrap">
 			<h1><?php esc_html_e( 'Payments', 'moksa-for-line' ); ?></h1>
@@ -24,7 +27,7 @@ defined( 'ABSPATH' ) || exit;
 			<div class="notice notice-info inline">
 				<p>
 					<?php esc_html_e( 'LINE Pay is switched off, so nothing is being charged and there is nothing to show here yet.', 'moksa-for-line' ); ?>
-					<a href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Turn it on in the LINE Pay settings', 'moksa-for-line' ); ?></a>
+					<a href="<?php echo esc_url( $settings_url ); ?>"><?php echo esc_html( $feature_on ? __( 'Turn it on in the LINE Pay settings', 'moksa-for-line' ) : __( 'Switch it on in Settings › Features', 'moksa-for-line' ) ); ?></a>
 				</p>
 			</div>
 		</div>
