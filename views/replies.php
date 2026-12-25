@@ -5,6 +5,7 @@
  * @package Mofoline
  */
 
+use Mofoline\Admin\AdminModule;
 use Mofoline\Bot\AutoReply;
 use Mofoline\Bot\Flow;
 use Mofoline\Data\Flex;
@@ -50,7 +51,7 @@ defined( 'ABSPATH' ) || exit;
 						esc_html( number_format_i18n( $held ) )
 					);
 					?>
-					<a href="<?php echo esc_url( admin_url( 'admin.php?page=mofoline-inbox' ) ); ?>"><?php esc_html_e( 'Open the inbox', 'moksa-for-line' ); ?></a>
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=' . AdminModule::SLUG . '-inbox' ) ); ?>"><?php esc_html_e( 'Open the inbox', 'moksa-for-line' ); ?></a>
 				</p>
 			</div>
 		<?php endif; ?>

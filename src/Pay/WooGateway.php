@@ -11,6 +11,7 @@
 
 namespace Mofoline\Pay;
 
+use Mofoline\Admin\AdminModule;
 use Mofoline\Data\Users;
 use Mofoline\Support\Logger;
 use Mofoline\Support\Options;
@@ -65,7 +66,7 @@ class WooGateway extends WC_Payment_Gateway {
 				'description' => sprintf(
 					/* translators: %s: settings page URL. */
 					__( 'The Channel ID, Channel Secret and sandbox switch live on the <a href="%s">LINE Pay settings screen</a>, so they are stored encrypted and shared with payment links.', 'moksa-for-line' ),
-					esc_url( admin_url( 'admin.php?page=mofoline-settings&tab=pay' ) )
+					esc_url( admin_url( 'admin.php?page=' . AdminModule::SLUG . '-settings&tab=pay' ) )
 				),
 			),
 		);

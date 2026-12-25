@@ -5,6 +5,7 @@
  * @package Mofoline
  */
 
+use Mofoline\Admin\AdminModule;
 use Mofoline\Admin\Ajax;
 use Mofoline\Support\Options;
 use Mofoline\Woo\NotifyHistory;
@@ -37,6 +38,13 @@ defined( 'ABSPATH' ) || exit;
 	);
 	$tally = NotifyHistory::tally( 30 );
 	$pages = (int) ceil( $list['total'] / 30 );
+
+	$results = array(
+		'sent'    => __( 'Delivered', 'moksa-for-line' ),
+		'failed'  => __( 'Failed', 'moksa-for-line' ),
+		'pending' => __( 'Never settled', 'moksa-for-line' ),
+		'unknown' => __( 'Imported, result unknown', 'moksa-for-line' ),
+	);
 	?>
 	<div class="wrap mofoline-wrap">
 		<h1><?php esc_html_e( 'Order notifications', 'moksa-for-line' ); ?></h1>
@@ -45,7 +53,7 @@ defined( 'ABSPATH' ) || exit;
 			<div class="notice notice-warning">
 				<p>
 					<?php esc_html_e( 'Order notifications are switched off, so nothing is being sent.', 'moksa-for-line' ); ?>
-					<a href="<?php echo esc_url( admin_url( 'admin.php?page=mofoline-settings&tab=woo' ) ); ?>">
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=' . AdminModule::SLUG . '-settings&tab=woo' ) ); ?>">
 						<?php esc_html_e( 'Turn them on', 'moksa-for-line' ); ?>
 					</a>
 				</p>
@@ -85,14 +93,13 @@ defined( 'ABSPATH' ) || exit;
 		</p>
 
 		<form method="get" class="moksa-inbox__filters">
-			<input type="hidden" name="page" value="mofoline-notifications" />
+			<input type="hidden" name="page" value="<?php echo esc_attr( AdminModule::SLUG . '-notifications' ); ?>" />
 			<label for="moksa-notify-status" class="screen-reader-text"><?php esc_html_e( 'Which results to show', 'moksa-for-line' ); ?></label>
 			<select id="moksa-notify-status" name="status">
 				<option value=""><?php esc_html_e( 'All results', 'moksa-for-line' ); ?></option>
-				<option value="sent" <?php selected( $status, 'sent' ); ?>><?php esc_html_e( 'Delivered', 'moksa-for-line' ); ?></option>
-				<option value="failed" <?php selected( $status, 'failed' ); ?>><?php esc_html_e( 'Failed', 'moksa-for-line' ); ?></option>
-				<option value="pending" <?php selected( $status, 'pending' ); ?>><?php esc_html_e( 'Never settled', 'moksa-for-line' ); ?></option>
-				<option value="unknown" <?php selected( $status, 'unknown' ); ?>><?php esc_html_e( 'Imported, result unknown', 'moksa-for-line' ); ?></option>
+				<?php foreach ( $results as $slug => $label ) : ?>
+					<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $status, $slug ); ?>><?php echo esc_html( $label ); ?></option>
+				<?php endforeach; ?>
 			</select>
 			<label for="moksa-notify-order" class="screen-reader-text"><?php esc_html_e( 'Order number', 'moksa-for-line' ); ?></label>
 			<input type="number" id="moksa-notify-order" name="order_id" value="<?php echo esc_attr( $order_id ? (string) $order_id : '' ); ?>"
@@ -125,6 +132,11 @@ defined( 'ABSPATH' ) || exit;
 					} elseif ( 'failed' === $row->status ) {
 						$pill = 'bad';
 					}
+
+					// Imported rows carry no order status. A value neither list
+					// knows is shown as it was stored.
+					$order_status = '' !== (string) $row->order_status ? wc_get_order_status_name( (string) $row->order_status ) : '—';
+					$result       = '' !== (string) $row->status ? ( $results[ (string) $row->status ] ?? (string) $row->status ) : '—';
 					?>
 					<tr>
 						<td><?php echo esc_html( mysql2date( 'Y-m-d H:i', get_date_from_gmt( (string) $row->created_at ) ) ); ?></td>
@@ -135,7 +147,7 @@ defined( 'ABSPATH' ) || exit;
 								</a>
 							<?php endif; ?>
 						</td>
-						<td><?php echo esc_html( (string) $row->order_status ); ?></td>
+						<td><?php echo esc_html( $order_status ); ?></td>
 						<td>
 							<?php echo esc_html( (string) $row->recipient ); ?>
 							<?php if ( '' !== (string) $row->line_user_id ) : ?>
@@ -158,7 +170,7 @@ defined( 'ABSPATH' ) || exit;
 							?>
 						</td>
 						<td>
-							<span class="moksa-pill moksa-pill--<?php echo esc_attr( $pill ); ?>"><?php echo esc_html( (string) $row->status ); ?></span>
+							<span class="moksa-pill moksa-pill--<?php echo esc_attr( $pill ); ?>"><?php echo esc_html( $result ); ?></span>
 							<?php if ( '' !== (string) $row->error ) : ?>
 								<br /><span class="description"><?php echo esc_html( (string) $row->error ); ?></span>
 							<?php endif; ?>

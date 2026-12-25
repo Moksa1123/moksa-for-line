@@ -4,7 +4,7 @@ Tags: line, line login, line pay, chatbot, woocommerce
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.7.0
+Stable tag: 1.7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,7 +67,7 @@ Somebody arriving through LINE has proven only that they hold a LINE account. Th
 
 = Does signing in with LINE go through my two-factor plugin? =
 
-No. LINE has already confirmed who the visitor is, so WordPress completes the sign-in without asking for a second step, as most social login plugins do. If your administrator accounts rely on two-factor authentication, do not link them to LINE: sign them in with a password instead.
+That depends on the two-factor plugin. Once LINE has confirmed who the visitor is, WordPress completes the sign-in the usual way, so a plugin that asks for its second step after any WordPress sign-in asks for it here too. One that only covers the password form may not. Try it with a test account first. If your administrator accounts rely on two-factor authentication and your plugin does not ask after a LINE sign-in, do not link them to LINE: sign them in with a password instead.
 
 = I already use the Moksa LINE Login plugin. What happens to my data? =
 
@@ -131,6 +131,9 @@ with LINE's published APIs; you supply your own channel credentials.
 
 == Upgrade Notice ==
 
+= 1.7.1 =
+Fixes admin links, filters and search that opened a missing page, and shows the order notification history in your site language. No settings change when you update.
+
 = 1.7.0 =
 Shorter menu and a Features tab. Features your site uses stay on; a one-time notice lists any that were switched off and can restore them. Broadcast appears once the Messaging API is set up; nothing is sent automatically.
 
@@ -162,6 +165,14 @@ Fixes LINE Pay payments that could be marked paid without being captured, or cha
 First release. If you previously ran the Moksa LINE Login plugin, this imports its settings and data automatically on activation; deactivate that plugin afterwards so the two are not both answering the same webhook.
 
 == Changelog ==
+
+= 1.7.1 =
+
+* Links on the Order notifications, Payments and WooCommerce LINE Pay screens open the right settings tab.
+* Filters, search and page links on the Inbox, LINE users, Order notifications and Logs screens work again, and so does the inbox link on Auto replies.
+* The unread count in the menu updates while the inbox is open.
+* The order notification history shows order statuses and results in your site language.
+* FAQ: whether a LINE sign-in asks for a second step depends on your two-factor plugin.
 
 = 1.7.0 =
 

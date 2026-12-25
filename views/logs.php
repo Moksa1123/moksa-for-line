@@ -10,6 +10,7 @@
  * @package Mofoline
  */
 
+use Mofoline\Admin\AdminModule;
 use Mofoline\Admin\Ajax;
 use Mofoline\Support\Logger;
 use Mofoline\Support\Options;
@@ -118,7 +119,7 @@ defined( 'ABSPATH' ) || exit;
 		<h2><?php esc_html_e( 'Plugin log', 'moksa-for-line' ); ?></h2>
 
 		<form method="get" class="moksa-filters">
-			<input type="hidden" name="page" value="mofoline-logs" />
+			<input type="hidden" name="page" value="<?php echo esc_attr( AdminModule::SLUG . '-logs' ); ?>" />
 
 			<label for="moksa-log-level" class="screen-reader-text"><?php esc_html_e( 'Show which entries', 'moksa-for-line' ); ?></label>
 			<select id="moksa-log-level" name="level">
@@ -225,7 +226,7 @@ defined( 'ABSPATH' ) || exit;
 						array(
 							'base'      => add_query_arg(
 								array(
-									'page'    => 'mofoline-logs',
+									'page'    => AdminModule::SLUG . '-logs',
 									'level'   => $level,
 									'channel' => $channel,
 									'paged'   => '%#%',

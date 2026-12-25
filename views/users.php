@@ -5,6 +5,7 @@
  * @package Mofoline
  */
 
+use Mofoline\Admin\AdminModule;
 use Mofoline\Admin\Ajax;
 use Mofoline\Data\Users;
 
@@ -27,7 +28,7 @@ defined( 'ABSPATH' ) || exit;
 		<h1><?php esc_html_e( 'LINE users', 'moksa-for-line' ); ?></h1>
 
 		<form method="get">
-			<input type="hidden" name="page" value="mofoline-users" />
+			<input type="hidden" name="page" value="<?php echo esc_attr( AdminModule::SLUG . '-users' ); ?>" />
 			<p class="search-box">
 				<label for="moksa-users-search" class="screen-reader-text"><?php esc_html_e( 'Search LINE users', 'moksa-for-line' ); ?></label>
 				<input type="search" id="moksa-users-search" class="moksa-search" name="s" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php esc_attr_e( 'Name, LINE id or email', 'moksa-for-line' ); ?>" />

@@ -5,6 +5,7 @@
  * @package Mofoline
  */
 
+use Mofoline\Admin\AdminModule;
 use Mofoline\Admin\Ajax;
 use Mofoline\Inbox\Conversations;
 use Mofoline\Inbox\Messages;
@@ -50,7 +51,7 @@ defined( 'ABSPATH' ) || exit;
 		</p>
 
 		<form method="get" class="moksa-inbox__filters">
-			<input type="hidden" name="page" value="mofoline-inbox" />
+			<input type="hidden" name="page" value="<?php echo esc_attr( AdminModule::SLUG . '-inbox' ); ?>" />
 			<label for="moksa-inbox-status" class="screen-reader-text"><?php esc_html_e( 'Which conversations to show', 'moksa-for-line' ); ?></label>
 			<select id="moksa-inbox-status" name="status">
 				<option value=""><?php esc_html_e( 'All conversations', 'moksa-for-line' ); ?></option>

@@ -5,6 +5,7 @@
  * @package Mofoline
  */
 
+use Mofoline\Admin\AdminModule;
 use Mofoline\Pay\LinePayClient;
 use Mofoline\Pay\Payments;
 use Mofoline\Support\Options;
@@ -15,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 	// Switched off is a normal state, not an error. Say so, and link straight
 	// to the settings page that turns it on.
 	if ( ! Options::get( 'pay_enabled' ) ) {
-		$settings_url = admin_url( 'admin.php?page=mofoline-settings&tab=pay' );
+		$settings_url = admin_url( 'admin.php?page=' . AdminModule::SLUG . '-settings&tab=pay' );
 		?>
 		<div class="wrap mofoline-wrap">
 			<h1><?php esc_html_e( 'Payments', 'moksa-for-line' ); ?></h1>

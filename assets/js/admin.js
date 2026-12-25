@@ -1010,7 +1010,7 @@
 
 			// Scoped to the inbox's own menu entry: core's Comments item uses the
 			// same awaiting-mod markup, and the first match on the page is that.
-			var $bubble = $('#adminmenu a[href$="page=mofoline-inbox"] .pending-count');
+			var $bubble = $('#adminmenu a[href$="page=moksa-for-line-inbox"] .pending-count');
 
 			if ($bubble.length) {
 				$bubble.text(waiting).closest('.awaiting-mod').toggle(waiting > 0);

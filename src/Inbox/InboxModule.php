@@ -18,6 +18,7 @@ use Mofoline\Support\Features;
 use Mofoline\Support\Logger;
 use Mofoline\Support\Options;
 use Mofoline\Webhook\Dispatcher;
+use Mofoline\Admin\AdminModule;
 use Mofoline\Admin\Ajax;
 
 defined( 'ABSPATH' ) || exit;
@@ -61,7 +62,7 @@ class InboxModule {
 	public function heartbeat_interval( $settings ) {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 
-		if ( $screen && false !== strpos( (string) $screen->id, 'mofoline-inbox' ) ) {
+		if ( $screen && false !== strpos( (string) $screen->id, AdminModule::SLUG . '-inbox' ) ) {
 			$settings['interval'] = 15;
 		}
 
